@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>5th Class – REVS Test 3</title>
+  <title>5th Grade – REVS Test 3</title>
   <link rel="stylesheet" href="/fonts/fonts.css?v=2">
   <style>
     * {
@@ -417,8 +417,8 @@
   <script src="/navbar.js"></script>
 
   <div id="splash">
-    <p>5th Class</p>
-    <h1 lang="en">5th Class – REVS Test 3</h1>
+    <p>5th Grade</p>
+    <h1 lang="en">5th Grade – REVS Test 3</h1>
     <button class="start" onclick="begin()"><span>▶</span><span>BAŞLAT</span></button>
     <ol class="steps">
   <li>Soruları sırayla oku.</li>
@@ -431,138 +431,19 @@
   <main class="wrap hide" id="game"></main>
   <script>
     const Q = [
-      {
-       "t": "The teacher gives an instruction in the classroom. Look at the students below.",
-       "c": "Öğretmenin yönergesi ve dört öğrencinin yaptıkları",
-       "q": "According to the pictures above, who follows the teacher's instruction?",
-       "o": [
-        "Ada",
-        "Ben",
-        "Cem",
-        "Dina"
-       ],
-       "a": 2,
-       "w": "Öğretmen “Write this down, please!” (Bunu yazın lütfen!) diyor. Yazı yazan tek öğrenci Cem. Ada ekrana bakıyor, Ben kitap okuyor, Dina konuşuyor."
-      },
-      {
-       "t": "Read the two situations below.",
-       "c": "İki durum: yağmurlu hava ve yeni tanışma",
-       "q": "Which of the following fills in the blanks (1) and (2)?",
-       "o": [
-        "(1) It's raining cats and dogs! (2) Let's break the ice!",
-        "(1) It fits like a glove! (2) Let's break the ice!",
-        "(1) It's raining cats and dogs! (2) I'm glad to hear that.",
-        "(1) Let's break the ice! (2) It's raining cats and dogs!"
-       ],
-       "a": 0,
-       "w": "(1) Dışarıda şiddetli yağmur var: “It's raining cats and dogs!”. (2) Yeni biriyle tanışırken buzları eritmek için: “Let's break the ice!”."
-      },
-      {
-       "t": "Three students talk about clothes. Use the key and look at the table below.",
-       "c": "Giysi tablosu ve simge anahtarı",
-       "q": "Which of the following is correct according to the table above?",
-       "o": [
-        "Ela hates wearing sandals.",
-        "Mert likes wearing a hoodie.",
-        "Can loves wearing sandals.",
-        "Ela dislikes wearing a hoodie."
-       ],
-       "a": 1,
-       "w": "Mert’in hoodie satırında “like” (gülen yüz) var. Ela sandaletten hoşlanmıyor (dislike), hoodie’yi seviyor (love). Can sandaleti seviyor ama “love” değil “like”."
-      },
-      {
-       "t": "Read what four students say about their weekend.",
-       "c": "Dört öğrencinin hafta sonu planları",
-       "q": "According to the comments above, which two students need to go to the same place?",
-       "o": [
-        "Ela and Can",
-        "Can and Mert",
-        "Mert and Deniz",
-        "Ela and Mert"
-       ],
-       "a": 3,
-       "w": "Ela pasta (cake), Mert taze ekmek (fresh bread) almak istiyor: ikisi de fırına (bakery) gider. Can eczaneye, Deniz sinemaya gider."
-      },
-      {
-       "t": "Look at the table about clothes and seasons below.",
-       "c": "Kışlık ve yazlık kıyafetler tablosu",
-       "q": "According to the table above, which two words should change places to be in the correct group?",
-       "o": [
-        "sandals and scarf",
-        "coat and shorts",
-        "gloves and flip-flops",
-        "coat and sandals"
-       ],
-       "a": 0,
-       "w": "Sandals yazlık, scarf kışlık kıyafet. Bu ikisi yer değiştirmeli."
-      },
-      {
-       "t": "Read Sandra's blog below.",
-       "c": "Sandra’nın blogu",
-       "q": "Which of the following questions has Sandra answered in her blog?",
-       "o": [
-        "What do you like doing at the weekend?",
-        "What do you do at school on Fridays?",
-        "What is your favourite lesson?",
-        "What does your mother do for a living?"
-       ],
-       "a": 2,
-       "w": "Sandra “My favourite lesson is Science…” diyor; bu “What is your favourite lesson?” sorusunun cevabı."
-      },
-      {
-       "t": "Mina sends a postcard to her friend. Read it below.",
-       "c": "Mina’nın Ela’ya kartpostalı",
-       "q": "Which of the following fills in the blanks (1), (2) and (3) correctly?",
-       "o": [
-        "was – was – ate",
-        "is – are – eat",
-        "were – were – eat",
-        "was – were – ate"
-       ],
-       "a": 3,
-       "w": "Geçen yaz (Last summer) anlatıldığı için geçmiş zaman: weather was, cousins were, we ate."
-      },
-      {
-       "t": "Elif wants to ask a guest a question. Read what she says and look at the poster below.",
-       "c": "Elif ve kariyer günü afişi",
-       "q": "According to the poster above, which guest should Elif ask?",
-       "o": [
-        "Mr. Arslan",
-        "Ms. Kaya",
-        "Mrs. Demir",
-        "Mr. Yılmaz"
-       ],
-       "a": 1,
-       "w": "Elif’in kedisi hasta. Hasta hayvanlara yardım eden (I help sick animals.) misafir Ms. Kaya."
-      },
-      {
-       "t": "Kaan is new in the class. Read what he says and look at the awards below.",
-       "c": "Kaan ve sınıf ödülleri",
-       "q": "According to the awards above, who will Kaan talk to?",
-       "o": [
-        "Deniz",
-        "Ela",
-        "Can",
-        "Mert"
-       ],
-       "a": 2,
-       "w": "Kaan’ı hep güldüren biriyle konuşmak istiyor: en komik (the funniest) olan Can."
-      },
-      {
-       "t": "A boy is at the beach with a plastic bag. Look at the sign below.",
-       "c": "Sahildeki çocuk ve “Keep the ocean clean” levhası",
-       "q": "According to the sign above, which of the following should you <u>NOT</u> say to the boy?",
-       "o": [
-        "You must keep the sea clean.",
-        "You should throw the bag into the sea.",
-        "You shouldn't throw rubbish into the sea.",
-        "You should use the rubbish bin."
-       ],
-       "a": 1,
-       "w": "Levhada çöpü denize atmamalıyız (shouldn't throw rubbish into the sea) yazıyor. “Torbayı denize at” demek levhaya aykırı."
-      }
-];
-    const IMG = ["img/g5_rev_test_3_q01.webp", "img/g5_rev_test_3_q02.webp", "img/g5_rev_test_3_q03.webp", "img/g5_rev_test_3_q04.webp", "img/g5_rev_test_3_q05.webp", "img/g5_rev_test_3_q06.webp", "img/g5_rev_test_3_q07.webp", "img/g5_rev_test_3_q08.webp", "img/g5_rev_test_3_q09.webp", "img/g5_rev_test_3_q10.webp"];
+      { "t": "Mrs Aydın is an English teacher. Read what she says to her class.", "c": "Mrs Aydın’ın sınıfa söyledikleri", "q": "According to the situation above, which instruction does Mrs Aydın give?", "o": ["Write this down, please!", "Check your answers, please!", "Look at the screen, please!", "Talk with your peers, please!"], "a": 2, "w": "Mrs Aydın akıllı tahtada yunuslarla ilgili kısa bir video olduğunu söylüyor. Öğrencilerin ekrana bakması gerekir: “Look at the screen, please!” (Lütfen ekrana bakın!). Diğer yönergeler yazmak, cevapları kontrol etmek ve arkadaşlarla konuşmak içindir." },
+      { "t": "Read the two situations below.", "c": "İki durum: dedesi hasta olan Leyla ve kalem isteyen Ben", "q": "Which of the following fills in the blanks (1) and (2)?", "o": ["(1) I'm sorry to hear that! (2) Feel free to use this!", "(1) That's great! (2) Don't worry!", "(1) Feel free to use this! (2) I'm sorry to hear that!", "(1) Amazing! (2) It fits like a glove!"], "a": 0, "w": "(1) Dedesi hastanede olan Leyla’ya üzüntümüzü “I'm sorry to hear that!” (Bunu duyduğuma üzüldüm!) ile söyleriz. (2) Kalem isteyen Ben’e “Feel free to use this!” (Bunu rahatça kullanabilirsin!) deriz." },
+      { "t": "Three students talk about clothes. Look at the table below.", "c": "Üç öğrencinin kıyafet tercihleri tablosu", "q": "Which of the following is correct according to the table above?", "o": ["Ela hates wearing sandals.", "Kaan likes wearing a hoodie.", "Nil loves wearing sandals.", "Ela dislikes wearing a hoodie."], "a": 1, "w": "Tabloya göre Kaan kapüşonlu giymeyi seviyor (like). Ela sandalet giymekten hoşlanmıyor (dislike) ama nefret etmiyor (hate değil). Nil sandaleti “love” değil “like” ile seviyor. Ela kapüşonluyu çok seviyor (love)." },
+      { "t": "Four students visited an aquarium. Read what they say about their favourite sea animals.", "c": "Akvaryum gezisi: dört öğrencinin anlattığı deniz canlıları", "q": "According to the comments above, which sea animal does nobody talk about?", "o": ["an octopus", "a crab", "a sea turtle", "a jellyfish"], "a": 3, "w": "Ada sekiz uzun kolu olan ahtapotu (octopus), Elif küçük ve kırmızı yengeci (crab), Cem zeki ve dost canlısı yunusu (dolphin), Dina sert kabuklu deniz kaplumbağasını (sea turtle) anlatıyor. Denizanasından (jellyfish) kimse söz etmiyor." },
+      { "t": "Look at the table about winter and summer clothes.", "c": "Kışlık ve yazlık kıyafetler tablosu", "q": "According to the table above, which two words should change places?", "o": ["coat and shorts", "gloves and sandals", "flip-flops and scarf", "boots and sunglasses"], "a": 2, "w": "Flip-flops (parmak arası terlik) yazlık, scarf (atkı) kışlık bir giysidir. Bu iki kelime yer değiştirmelidir." },
+      { "t": "Read Derya's blog below.", "c": "Derya’nın blogu", "q": "Which of the following questions has Derya answered in her blog?", "o": ["What is your favourite lesson?", "What time do you get up?", "What do you like doing at the weekend?", "Which sports do you like the most?"], "a": 0, "w": "Derya “My favourite lesson is Science.” (En sevdiğim ders Fen Bilimleri.) diyor; bu, “What is your favourite lesson?” sorusunun cevabıdır. Blogda kalkış saati, hafta sonu ve spor hakkında bilgi yok." },
+      { "t": "Mina sends a postcard to her friend. Read it below.", "c": "Mina’nın Ela’ya kartpostalı", "q": "Which of the following fills in the blanks (1), (2) and (3) correctly?", "o": ["was – was – ate", "is – are – eat", "were – were – eat", "was – were – ate"], "a": 3, "w": "Mina geçen yazı (Last summer) anlatıyor, bu yüzden geçmiş zaman kullanılır: the weather was, my cousins were, we ate." },
+      { "t": "Elif's grandfather talks about his childhood. Read what he says.", "c": "Elif’in dedesinin çocukluğu", "q": "According to the text above, what could Elif's grandfather do when he was a child?", "o": ["ride a bike", "swim very well", "play the guitar", "drive a car"], "a": 1, "w": "Dede çocukken çok iyi yüzebildiğini söylüyor (I could swim very well). Bisiklete binemiyor ve gitar çalamıyordu (couldn't); araba kullanmaktan hiç söz etmiyor." },
+      { "t": "Kaan is new in the class. Read what he says and look at the class awards below.", "c": "Kaan ve sınıf ödülleri", "q": "According to the awards above, who will Kaan talk to?", "o": ["Nil", "Tuna", "Sam", "Mia"], "a": 1, "w": "Kaan herkesi hep güldüren biriyle konuşmak istiyor. Bu, sınıfın en komiği (the funniest) olan Tuna’dır." },
+      { "t": "Sam is at the swimming pool. Read what he says and look at the pool rules.", "c": "Sam ve yüzme havuzu kuralları", "q": "According to the rules above, what should the lifeguard say to Sam?", "o": ["You mustn't eat in the pool.", "You must wear a swimming cap.", "You must have a shower first.", "You mustn't run around the pool."], "a": 0, "w": "Sam duş almış ve bonesi var; kurallara uyuyor. Ama havuzda sandviç yemek istiyor. Kurallara göre havuzda yiyip içmek yasak, bu yüzden cankurtaran “You mustn't eat in the pool.” (Havuzda yemek yememelisin.) demelidir." }
+    ];
+    const IMGV = 2;
+    const IMG = ["img/g5_rev_test_3_q01.webp", "img/g5_rev_test_3_q02.webp", "img/g5_rev_test_3_q03.webp", "img/g5_rev_test_3_q04.webp", "img/g5_rev_test_3_q05.webp", "img/g5_rev_test_3_q06.webp", "img/g5_rev_test_3_q07.webp", "img/g5_rev_test_3_q08.webp", "img/g5_rev_test_3_q09.webp", "img/g5_rev_test_3_q10.webp"].map(s => s + "?v=" + IMGV);
     /* Tüm soru görsellerini sayfa açılır açılmaz arka planda indirir; "Sonraki" denince hazır bekler */
     const PRE = IMG.map(src => { const im = new Image(); im.decoding = "async"; im.src = src; return im });
     const LO = []; // sadece harf şıkkı olan sorular (şıklar görselin içinde)
@@ -618,7 +499,7 @@
       rv = false;
       const ok = Q.filter((d, k) => sel[k] === d.a).length, b = sel.filter(s => s === null).length, nb = bad().length;
       const w = $("game"); w.classList.add("resmode");
-      w.innerHTML = `<div class="card res"><div class="rhead"><h2>🏆 Test bitti!</h2><div class="big">${ok} / ${Q.length}</div><p class="cnt"><b>${ok}</b> doğru • <b>${Q.length - ok - b}</b> yanlış • <b>${b}</b> boş</p><div class="rbtns"><button class="btn g" onclick="restart()">🔄 Yeniden Başlat</button><a class="btn" href="https://cdn.teachermurat.com/5/rev_lgstests/g5_rev_test_3.pdf?v=1" download>📄 Testi indir (PDF)</a><a class="btn bk" href="g5_rev_tests.html">↩ Testlere dön</a></div></div>
+      w.innerHTML = `<div class="card res"><div class="rhead"><h2>🏆 Test bitti!</h2><div class="big">${ok} / ${Q.length}</div><p class="cnt"><b>${ok}</b> doğru • <b>${Q.length - ok - b}</b> yanlış • <b>${b}</b> boş</p><div class="rbtns"><button class="btn g" onclick="restart()">🔄 Yeniden Başlat</button><a class="btn" href="https://cdn.teachermurat.com/5/rev_lgstests/g5_rev_test_3.pdf?v=3" download>📄 Testi indir (PDF)</a><a class="btn bk" href="g5_rev_tests.html">↩ Testlere dön</a></div></div>
   <p class="hint">${nb ? "👆 Yanlış ve boş soruların üzerine tıkla: soruya dön, doğru cevabı ve açıklamayı gör." : "🎉 Hepsi doğru, tebrikler! İstersen herhangi bir soruya tıklayıp tekrar bakabilirsin."}</p>
   <div class="rgrid">${Q.map((d, k) => { const s = sel[k], c = s === d.a; return `<button class="tile ${s === null ? "bl" : c ? "ok" : "no"}" onclick="review(${k})" aria-label="Soru ${k + 1}"><span class="th"><span class="tn">${k + 1}</span><span class="ti">${c ? "✅" : s === null ? "➖" : "❌"}</span></span><span class="tb">${c ? "<span class=\"tok\">Doğru</span>" : "<span class=\"ra\"><i>Senin</i><b class=\"mine\">" + (s === null ? "–" : L[s]) + "</b></span><span class=\"ra\"><i>Doğru</i><b class=\"rt\">" + L[d.a] + "</b></span>"}</span>${c ? "" : "<span class=\"tgo\">🔍 Soruya dön</span>"}</button>` }).join("")}</div></div>`;
       window.scrollTo(0, 0); fitRes();

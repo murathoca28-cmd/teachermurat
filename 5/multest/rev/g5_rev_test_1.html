@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>5th Class – REVS Test 1</title>
+  <title>5th Grade – REVS Test 1</title>
   <link rel="stylesheet" href="/fonts/fonts.css?v=2">
   <style>
     * {
@@ -417,8 +417,8 @@
   <script src="/navbar.js"></script>
 
   <div id="splash">
-    <p>5th Class</p>
-    <h1 lang="en">5th Class – REVS Test 1</h1>
+    <p>5th Grade</p>
+    <h1 lang="en">5th Grade – REVS Test 1</h1>
     <button class="start" onclick="begin()"><span>▶</span><span>BAŞLAT</span></button>
     <ol class="steps">
   <li>Soruları sırayla oku.</li>
@@ -432,8 +432,8 @@
   <script>
     const Q = [
       { "t": "Read what four students say about Art lessons.", "c": "Dört öğrencinin Art dersi hakkındaki yorumları", "q": "According to the comments above, who says something negative about Art lessons?", "o": ["Ada", "Ben", "Cem", "Dina"], "a": 2, "w": "Cem “I dislike Art lessons.” diyerek Art dersi hakkında olumsuz konuşuyor. Ben ise Science deneylerinden nefret ediyor." },
-      { "t": "Mert invites his friends. Read their replies below.", "c": "Mert’in sinema daveti ve cevaplar", "q": "Who refuses Mert's invitation with <u>NO</u> excuse?", "o": ["A", "B", "C", "D"], "a": 1, "w": "Can (B) “Sorry, I can't come. Maybe next time.” diyor, hiçbir sebep söylemiyor. Diğerleri sebep söylüyor ya da kabul ediyor." },
-      { "t": "Defne invites her friends to the park. Look at their plans in the table below.", "c": "Defne’nin parka daveti ve arkadaşlarının planları", "q": "According to the table above, which friend can accept Defne's invitation?", "o": ["Ali", "Bora", "Ceren", "Deniz"], "a": 3, "w": "Cuma öğleden sonra yalnızca Deniz’in planı yok (No plans)." },
+      { "t": "Four students talk about the things they could do at the age of six.", "c": "Dört öğrencinin altı yaşındayken yapabildikleri", "q": "According to the comments above, who could swim at the age of six?", "o": ["Derya", "Kaan", "Tuna", "Nil"], "a": 1, "w": "Kaan “I could swim, but I couldn't ride a bike.” diyor. Derya bisiklete binebiliyordu ama yüzemiyordu; Tuna ikisini de yapamıyordu; Nil iyi resim çizebiliyordu ama yüzemiyordu." },
+      { "t": "Elif writes about her family. Read her notes below.", "c": "Elif’in ailesi hakkındaki notları", "q": "According to the notes above, which job is <u>NOT</u> in Elif's family?", "o": ["a farmer", "a teacher", "a doctor", "a dentist"], "a": 3, "w": "Elif’in annesi öğretmen (Maths), babası doktor (hospital), ablası şarkıcı (sings on stage), dedesi çiftçi (grows fruit and vegetables). Ailede diş hekimi (a dentist) yok." },
       { "t": "Look at the poster below.", "c": "School Talent Show afişi", "q": "Which of the following information is <u>NOT</u> given on the poster?", "o": ["what the students should wear", "which day it is", "what time it starts", "where it is"], "a": 0, "w": "Afişte gün, saat ve yer var; ne giyileceği yazmıyor (Bring: your family)." },
       { "t": "Read the sentences from a conversation in a clothes shop. They are NOT in the correct order.", "c": "Giyim mağazası konuşması", "q": "Which of the following is the correct order of the sentences in the conversation above?", "o": ["III – II – IV – I", "III – IV – II – I", "II – III – IV – I", "IV – III – I – II"], "a": 0, "w": "İzin isteme (III), izin verme (II), nasıl olduğunu sorma (IV), beğenip alma (I)." },
       { "t": "Nora talks to her friend Sam after school. Read their conversation.", "c": "Nora ve Sam’in konuşması", "q": "Which of the following completes the conversation above?", "o": ["It fits like a glove!", "Let's break the ice.", "I'm sorry to hear that.", "I'm glad to hear that."], "a": 3, "w": "Kedi iyileşmiş; buna “I'm glad to hear that.” (Buna sevindim.) denir." },
@@ -442,10 +442,11 @@
       { "t": "Ada sends a message to her friend Kerem. Read the message below.", "c": "Ada’nın Kerem’e mesajı", "q": "Why did Ada write this message? To – – – –.", "o": ["invite Kerem to school", "ask Kerem for a calculator", "say sorry to Kerem", "tell Kerem about a Maths lesson"], "a": 1, "w": "Ada hesap makinesi kullanıp kullanamayacağını soruyor (Can I use yours, please?)." },
       { "t": "Mia looks at the lunch menu at school. Read what she says.", "c": "Mia ve okul yemek menüsü", "q": "According to the menu above, which meal should Mia choose?", "o": ["Meal 1", "Meal 2", "Meal 3", "Meal 4"], "a": 2, "w": "Mia sağlıklı yemek istiyor ve balıktan nefret ediyor: Meal 3 (yumurta, ıspanak, yoğurt)." }
     ];
-    const IMG = ["img/g5_rev_test_1_q01.webp", "img/g5_rev_test_1_q02.webp", "img/g5_rev_test_1_q03.webp", "img/g5_rev_test_1_q04.webp", "img/g5_rev_test_1_q05.webp", "img/g5_rev_test_1_q06.webp", "img/g5_rev_test_1_q07.webp", "img/g5_rev_test_1_q08.webp", "img/g5_rev_test_1_q09.webp", "img/g5_rev_test_1_q10.webp"];
+    const IMGV = 2;
+    const IMG = ["img/g5_rev_test_1_q01.webp", "img/g5_rev_test_1_q02.webp", "img/g5_rev_test_1_q03.webp", "img/g5_rev_test_1_q04.webp", "img/g5_rev_test_1_q05.webp", "img/g5_rev_test_1_q06.webp", "img/g5_rev_test_1_q07.webp", "img/g5_rev_test_1_q08.webp", "img/g5_rev_test_1_q09.webp", "img/g5_rev_test_1_q10.webp"].map(s => s + "?v=" + IMGV);
     /* Tüm soru görsellerini sayfa açılır açılmaz arka planda indirir; "Sonraki" denince hazır bekler */
     const PRE = IMG.map(src => { const im = new Image(); im.decoding = "async"; im.src = src; return im });
-    const LO = [1]; // sadece harf şıkkı olan sorular (şıklar görselin içinde)
+    const LO = []; // sadece harf şıkkı olan sorular (şıklar görselin içinde)
     const L = "ABCD", $ = s => document.getElementById(s), strip = h => h.replace(/<[^>]+>/g, ""), alt = d => d.c.replace(/"/g, "&quot;");
     let i = 0, sel = [], zoom = false, rv = false;
 
@@ -498,7 +499,7 @@
       rv = false;
       const ok = Q.filter((d, k) => sel[k] === d.a).length, b = sel.filter(s => s === null).length, nb = bad().length;
       const w = $("game"); w.classList.add("resmode");
-      w.innerHTML = `<div class="card res"><div class="rhead"><h2>🏆 Test bitti!</h2><div class="big">${ok} / ${Q.length}</div><p class="cnt"><b>${ok}</b> doğru • <b>${Q.length - ok - b}</b> yanlış • <b>${b}</b> boş</p><div class="rbtns"><button class="btn g" onclick="restart()">🔄 Yeniden Başlat</button><a class="btn" href="https://cdn.teachermurat.com/5/rev_lgstests/g5_rev_test_1.pdf?v=1" download>📄 Testi indir (PDF)</a><a class="btn bk" href="g5_rev_tests.html">↩ Testlere dön</a></div></div>
+      w.innerHTML = `<div class="card res"><div class="rhead"><h2>🏆 Test bitti!</h2><div class="big">${ok} / ${Q.length}</div><p class="cnt"><b>${ok}</b> doğru • <b>${Q.length - ok - b}</b> yanlış • <b>${b}</b> boş</p><div class="rbtns"><button class="btn g" onclick="restart()">🔄 Yeniden Başlat</button><a class="btn" href="https://cdn.teachermurat.com/5/rev_lgstests/g5_rev_test_1.pdf?v=3" download>📄 Testi indir (PDF)</a><a class="btn bk" href="g5_rev_tests.html">↩ Testlere dön</a></div></div>
   <p class="hint">${nb ? "👆 Yanlış ve boş soruların üzerine tıkla: soruya dön, doğru cevabı ve açıklamayı gör." : "🎉 Hepsi doğru, tebrikler! İstersen herhangi bir soruya tıklayıp tekrar bakabilirsin."}</p>
   <div class="rgrid">${Q.map((d, k) => { const s = sel[k], c = s === d.a; return `<button class="tile ${s === null ? "bl" : c ? "ok" : "no"}" onclick="review(${k})" aria-label="Soru ${k + 1}"><span class="th"><span class="tn">${k + 1}</span><span class="ti">${c ? "✅" : s === null ? "➖" : "❌"}</span></span><span class="tb">${c ? "<span class=\"tok\">Doğru</span>" : "<span class=\"ra\"><i>Senin</i><b class=\"mine\">" + (s === null ? "–" : L[s]) + "</b></span><span class=\"ra\"><i>Doğru</i><b class=\"rt\">" + L[d.a] + "</b></span>"}</span>${c ? "" : "<span class=\"tgo\">🔍 Soruya dön</span>"}</button>` }).join("")}</div></div>`;
       window.scrollTo(0, 0); fitRes();

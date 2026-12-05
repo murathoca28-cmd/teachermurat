@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>5th Class – REVS Test 2</title>
+  <title>5th Grade – REVS Test 2</title>
   <link rel="stylesheet" href="/fonts/fonts.css?v=2">
   <style>
     * {
@@ -417,8 +417,8 @@
   <script src="/navbar.js"></script>
 
   <div id="splash">
-    <p>5th Class</p>
-    <h1 lang="en">5th Class – REVS Test 2</h1>
+    <p>5th Grade</p>
+    <h1 lang="en">5th Grade – REVS Test 2</h1>
     <button class="start" onclick="begin()"><span>▶</span><span>BAŞLAT</span></button>
     <ol class="steps">
   <li>Soruları sırayla oku.</li>
@@ -431,138 +431,19 @@
   <main class="wrap hide" id="game"></main>
   <script>
     const Q = [
-      {
-       "t": "Read what four people say about their jobs.",
-       "c": "Dört kişinin işleri hakkındaki yorumları",
-       "q": "According to the comments above, who says something about safety?",
-       "o": [
-        "Ece",
-        "Can",
-        "Selin",
-        "Arda"
-       ],
-       "a": 0,
-       "w": "Ece “I wear a uniform. I help people and keep the city safe.” diyerek güvenlikten (safety) söz ediyor. Can çiftçi, Selin diş hekimi, Arda şarkıcı."
-      },
-      {
-       "t": "Leyla and Zeynep are talking at school. Read their conversation.",
-       "c": "Leyla ve Zeynep’in okuldaki konuşması",
-       "q": "Which of the following does <u>NOT</u> fill in any of the blanks in the conversation above?",
-       "o": [
-        "fits like a glove",
-        "Feel free to use it!",
-        "Go ahead!",
-        "I'm sorry to hear that."
-       ],
-       "a": 3,
-       "w": "(1) için “fits like a glove”, (2) için “Feel free to use it!” ya da “Go ahead!” uygun. “I'm sorry to hear that.” (Buna üzüldüm.) hiçbir boşluğa uymaz."
-      },
-      {
-       "t": "Jenny wants to join a school club. Read what she says and look at the table below.",
-       "c": "Jenny’nin söyledikleri ve kulüp tablosu",
-       "q": "According to the information above, which club should Jenny join?",
-       "o": [
-        "Art Club",
-        "Story Club",
-        "Drama Club",
-        "Science Club"
-       ],
-       "a": 1,
-       "w": "Jenny İngilizce hikâye yazmayı seviyor ve çarşamba günü boş. Story Club çarşamba günü İngilizce hikâye yazıyor."
-      },
-      {
-       "t": "Read what four students say about their lunch.",
-       "c": "Dört öğrencinin öğle yemeği hakkındaki yorumları",
-       "q": "According to the comments above, which two students had a healthy lunch?",
-       "o": [
-        "Lara and Mark",
-        "Mark and Oz",
-        "Lara and Nil",
-        "Nil and Oz"
-       ],
-       "a": 2,
-       "w": "Lara (ızgara balık, ıspanak) ve Nil (yumurta, üzüm, yoğurt) sağlıklı yemiş. Hamburger–patates kızartması ile noodle–gazlı içecek sağlıklı değil."
-      },
-      {
-       "t": "Ali writes a plan for Saturday. Read his note below.",
-       "c": "Ali’nin cumartesi planı",
-       "q": "According to the note above, which place will Ali <u>NOT</u> visit?",
-       "o": [
-        "the bakery",
-        "the cinema",
-        "the museum",
-        "the greengrocer's"
-       ],
-       "a": 3,
-       "w": "Taze ekmek → bakery, film → cinema, tarih öğrenmek → museum. Planda manav (greengrocer's) yok."
-      },
-      {
-       "t": "Read the diary page below.",
-       "c": "Günlük sayfası",
-       "q": "Which of the following is correct according to the text above?",
-       "o": [
-        "The weather was cold and rainy.",
-        "The writer saw a dolphin.",
-        "The writer was sad about a plastic bag.",
-        "The family went to the museum."
-       ],
-       "a": 2,
-       "w": "Yazar denizde plastik torba görünce üzülmüş (I was sad). Hava sıcak ve güneşliydi; yazar yunus değil kaplumbağa ve yengeç görmüş; aile dalışa gitmiş."
-      },
-      {
-       "t": "A teacher asks four students about their hobbies. Look at the survey table below.",
-       "c": "Hobi anketi tablosu",
-       "q": "Which of the following is <u>NOT</u> correct according to the table above?",
-       "o": [
-        "Zeynep never plays football.",
-        "Ece goes for a walk three times a week.",
-        "Ali often plays football.",
-        "Can always goes for a walk."
-       ],
-       "a": 1,
-       "w": "Tabloda Ece’nin yürüyüşe çıkma sıklığı “twice a week” (haftada iki kez); üç kez değil. Diğer cümleler tabloyla uyuşuyor."
-      },
-      {
-       "t": "Mrs. Aydın talks to four students. Look at the clocks, too.",
-       "c": "Mrs. Aydın ve dört öğrencinin saatleri",
-       "q": "According to the clocks above, who comes to the lesson on time?",
-       "o": [
-        "Ada",
-        "Ben",
-        "Cem",
-        "Dina"
-       ],
-       "a": 0,
-       "w": "Ders “quarter to eleven” yani 10:45’te başlıyor. Ada’nın saatinde yelkovan 9’da, akrep 11’e yakın: 10:45."
-      },
-      {
-       "t": "Mrs. Kaya is an English teacher. Read what she says to her class.",
-       "c": "Mrs. Kaya ve sınıf araçları",
-       "q": "According to the situation above, which object does Mrs. Kaya need?",
-       "o": [
-        "headphones",
-        "a speaker",
-        "a projector",
-        "a printer"
-       ],
-       "a": 1,
-       "w": "Herkesin konuşmayı duyması gerekiyor (Everybody must hear it.). Bunun için hoparlör (speaker) gerekir; kulaklığı yalnızca bir kişi duyar."
-      },
-      {
-       "t": "Mina describes her best friend. Look at the cards below.",
-       "c": "Mina’nın en yakın arkadaşı ve dört kart",
-       "q": "According to the information above, who is Mina's best friend?",
-       "o": [
-        "Berk",
-        "Kaan",
-        "Deniz",
-        "Kübra"
-       ],
-       "a": 0,
-       "w": "Kısa kahverengi saçlı (short brown hair) olan Berk. Kaan ve Deniz’in saçı koyu renk, Kübra başörtülü."
-      }
-];
-    const IMG = ["img/g5_rev_test_2_q01.webp", "img/g5_rev_test_2_q02.webp", "img/g5_rev_test_2_q03.webp", "img/g5_rev_test_2_q04.webp", "img/g5_rev_test_2_q05.webp", "img/g5_rev_test_2_q06.webp", "img/g5_rev_test_2_q07.webp", "img/g5_rev_test_2_q08.webp", "img/g5_rev_test_2_q09.webp", "img/g5_rev_test_2_q10.webp"];
+      { "t": "Look at the Careers Day board at school.", "c": "Okuldaki Kariyer Günü panosu", "q": "According to the board above, who can tell the students about life in a village?", "o": ["Mr Aksu", "Mrs Tunç", "Mr Bulut", "Mrs Erol"], "a": 0, "w": "Mr Aksu çiftlikte çalışıyor, domates yetiştiriyor ve ineklerine bakıyor; köy hayatını öğrencilere o anlatabilir. Mrs Tunç hastanede, Mr Bulut okulda, Mrs Erol stüdyoda çalışıyor." },
+      { "t": "Defne and Leyla are talking on the phone. Read their conversation.", "c": "Defne ile Leyla’nın telefon konuşması", "q": "Which of the following does <u>NOT</u> fill in any of the blanks in the conversation above?", "o": ["It's raining cats and dogs!", "Feel free to use it!", "Go ahead!", "Let's break the ice!"], "a": 3, "w": "(1) numaralı boşluğa “It's raining cats and dogs!”, (2) numaralı boşluğa “Feel free to use it!” ya da “Go ahead!” uygun düşer. “Let's break the ice!” yeni tanışılan biriyle sohbeti başlatmak için söylenir; hiçbir boşluğa uymaz." },
+      { "t": "Jenny wants to join a school club. Read what she says and look at the table below.", "c": "Jenny’nin söyledikleri ve okul kulüpleri tablosu", "q": "According to the information above, which club should Jenny join?", "o": ["Art Club", "Story Club", "Drama Club", "Science Club"], "a": 1, "w": "Jenny İngilizce hikâye yazmayı seviyor ve çarşambaları boş. Tabloya göre Story Club çarşamba günü İngilizce hikâye yazıyor." },
+      { "t": "Read what four students say about their lunch.", "c": "Dört öğrencinin öğle yemeği hakkında söyledikleri", "q": "According to the comments above, which two students had a healthy lunch?", "o": ["Lara and Mert", "Mert and Ozan", "Lara and Pelin", "Pelin and Ozan"], "a": 2, "w": "Lara ızgara balık ve yeşil salata, Pelin yumurta, ıspanak ve yoğurt yemiş; ikisi de sağlıklı. Hamburgerle patates kızartması (Mert) ve noodle ile gazlı içecek (Ozan) sağlıksız." },
+      { "t": "Arda writes a plan for Saturday. Read his note below.", "c": "Arda’nın cumartesi planı", "q": "According to the note above, which place will Arda <u>NOT</u> visit?", "o": ["the bakery", "the museum", "the cinema", "the greengrocer's"], "a": 3, "w": "Taze ekmek → fırın (bakery), çok eski eserler ve tarih → müze (museum), yeni film → sinema (cinema). Planda manav (greengrocer's) yok." },
+      { "t": "Read the diary page below.", "c": "Günlük sayfası", "q": "Which of the following is correct according to the text above?", "o": ["The weather was cold and rainy.", "The writer saw a dolphin.", "The writer was sad about a plastic bag.", "The family went to the museum."], "a": 2, "w": "Yazar suda plastik torba görünce üzülmüş (I was sad). Hava sıcak ve güneşliydi; yazar yunus değil deniz kaplumbağası ve iki yengeç görmüş; aile müzeye değil dalışa gitmiş." },
+      { "t": "A teacher asks four students about their hobbies. Look at the survey table below.", "c": "Hobi anketi tablosu", "q": "Which of the following is <u>NOT</u> correct according to the table above?", "o": ["Burak never plays football.", "Esra often plays football.", "Tarık always goes for a walk.", "Melis sometimes plays football."], "a": 2, "w": "Tabloya göre Tarık yürüyüşe hiç çıkmıyor (never); futbolu her zaman (always) oynuyor. Diğer üç cümle tabloyla uyuşuyor." },
+      { "t": "Mrs Ergin talks to her students. Look at their arrival times, too.", "c": "Mrs Ergin ve dört öğrencinin geliş saatleri", "q": "According to the clocks above, who comes to the lesson on time?", "o": ["Sıla", "Yiğit", "Ece", "Kuzey"], "a": 0, "w": "Ders “a quarter to eleven”, yani 10.45’te başlıyor. Sıla’nın saati 10.45’i gösteriyor. Yiğit 11.00’de, Ece 11.10’da, Kuzey 11.20’de gelmiş; üçü de geç kalmış." },
+      { "t": "Mr Şahin is an English teacher. Read what he says to his class.", "c": "Mr Şahin’in sınıfa söyledikleri", "q": "According to the situation above, which object does Mr Şahin need?", "o": ["headphones", "a speaker", "a projector", "a printer"], "a": 1, "w": "Mr Şahin bir şarkıyı bütün sınıfa dinletmek istiyor ve herkesin duyması gerekiyor (Everybody must hear it.). Bunun için hoparlör (a speaker) gerekir; kulaklığı yalnızca bir kişi duyar." },
+      { "t": "Nora describes her best friend. Look at the cards below.", "c": "Nora’nın anlattığı arkadaşı ve dört kart", "q": "According to the information above, who is Nora's best friend?", "o": ["Berk", "Emir", "Doruk", "Onat"], "a": 0, "w": "Nora’nın en yakın arkadaşının saçları kısa ve kıvırcık. Kartlardaki dört çocuktan yalnızca Berk’in saçı kıvırcık; diğer üçünün saçı düz." }
+    ];
+    const IMGV = 5;
+    const IMG = ["img/g5_rev_test_2_q01.webp", "img/g5_rev_test_2_q02.webp", "img/g5_rev_test_2_q03.webp", "img/g5_rev_test_2_q04.webp", "img/g5_rev_test_2_q05.webp", "img/g5_rev_test_2_q06.webp", "img/g5_rev_test_2_q07.webp", "img/g5_rev_test_2_q08.webp", "img/g5_rev_test_2_q09.webp", "img/g5_rev_test_2_q10.webp"].map(s => s + "?v=" + IMGV);
     /* Tüm soru görsellerini sayfa açılır açılmaz arka planda indirir; "Sonraki" denince hazır bekler */
     const PRE = IMG.map(src => { const im = new Image(); im.decoding = "async"; im.src = src; return im });
     const LO = []; // sadece harf şıkkı olan sorular (şıklar görselin içinde)
@@ -618,7 +499,7 @@
       rv = false;
       const ok = Q.filter((d, k) => sel[k] === d.a).length, b = sel.filter(s => s === null).length, nb = bad().length;
       const w = $("game"); w.classList.add("resmode");
-      w.innerHTML = `<div class="card res"><div class="rhead"><h2>🏆 Test bitti!</h2><div class="big">${ok} / ${Q.length}</div><p class="cnt"><b>${ok}</b> doğru • <b>${Q.length - ok - b}</b> yanlış • <b>${b}</b> boş</p><div class="rbtns"><button class="btn g" onclick="restart()">🔄 Yeniden Başlat</button><a class="btn" href="https://cdn.teachermurat.com/5/rev_lgstests/g5_rev_test_2.pdf?v=1" download>📄 Testi indir (PDF)</a><a class="btn bk" href="g5_rev_tests.html">↩ Testlere dön</a></div></div>
+      w.innerHTML = `<div class="card res"><div class="rhead"><h2>🏆 Test bitti!</h2><div class="big">${ok} / ${Q.length}</div><p class="cnt"><b>${ok}</b> doğru • <b>${Q.length - ok - b}</b> yanlış • <b>${b}</b> boş</p><div class="rbtns"><button class="btn g" onclick="restart()">🔄 Yeniden Başlat</button><a class="btn" href="https://cdn.teachermurat.com/5/rev_lgstests/g5_rev_test_2.pdf?v=3" download>📄 Testi indir (PDF)</a><a class="btn bk" href="g5_rev_tests.html">↩ Testlere dön</a></div></div>
   <p class="hint">${nb ? "👆 Yanlış ve boş soruların üzerine tıkla: soruya dön, doğru cevabı ve açıklamayı gör." : "🎉 Hepsi doğru, tebrikler! İstersen herhangi bir soruya tıklayıp tekrar bakabilirsin."}</p>
   <div class="rgrid">${Q.map((d, k) => { const s = sel[k], c = s === d.a; return `<button class="tile ${s === null ? "bl" : c ? "ok" : "no"}" onclick="review(${k})" aria-label="Soru ${k + 1}"><span class="th"><span class="tn">${k + 1}</span><span class="ti">${c ? "✅" : s === null ? "➖" : "❌"}</span></span><span class="tb">${c ? "<span class=\"tok\">Doğru</span>" : "<span class=\"ra\"><i>Senin</i><b class=\"mine\">" + (s === null ? "–" : L[s]) + "</b></span><span class=\"ra\"><i>Doğru</i><b class=\"rt\">" + L[d.a] + "</b></span>"}</span>${c ? "" : "<span class=\"tgo\">🔍 Soruya dön</span>"}</button>` }).join("")}</div></div>`;
       window.scrollTo(0, 0); fitRes();
