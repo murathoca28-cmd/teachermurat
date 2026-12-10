@@ -198,7 +198,7 @@
   </div>
   <div class="btn-row">
     <button class="big-btn" onclick="startGame('solo')">Solo</button>
-    <button class="big-btn" onclick="startGame('team')">3 Teams</button>
+    <button class="big-btn" id="b-team" onclick="startGame('team')">3 Teams</button>
   </div>
   <div id="best-start" class="subtitle" style="font-size:clamp(1rem,2.4vw,1.6rem)"></div>
 </div>
@@ -242,9 +242,11 @@
 
 <div class="screen" id="s-settings">
   <h2 class="title" style="font-size:clamp(2rem,6vw,3.6rem)">Settings</h2>
-  <div class="srow"><div>Turn time (seconds)<small>Tur süresi (saniye) - 3 Teams</small></div>
+  <div class="srow"><div>Number of teams<small>Takım sayısı - Teams</small></div>
+    <div class="sc"><button class="step" onclick="adj('teams',-1)">-</button><b id="v-teams">3</b><button class="step" onclick="adj('teams',1)">+</button></div></div>
+  <div class="srow"><div>Turn time (seconds)<small>Tur süresi (saniye) - Teams</small></div>
     <div class="sc"><button class="step" onclick="adj('sec',-5)">-</button><b id="v-sec">20</b><button class="step" onclick="adj('sec',5)">+</button></div></div>
-  <div class="srow"><div>Moves per turn<small>Tur başına hamle - 3 Teams</small></div>
+  <div class="srow"><div>Moves per turn<small>Tur başına hamle - Teams</small></div>
     <div class="sc"><button class="step" onclick="adj('moves',-1)">-</button><b id="v-moves">2</b><button class="step" onclick="adj('moves',1)">+</button></div></div>
   <div class="srow"><div>Combos<small>Kombo - Solo</small></div>
     <div class="sc"><button class="hbtn cbtn" id="v-combo" onclick="cycleCombo()">Normal</button></div></div>
@@ -314,11 +316,15 @@ var COMBO_LEVELS = {
   off:    { min: 0, chain: 0, label: 'Off',    en: 'No combos - points only from known words',     tr: 'Kombo yok - puan sadece bilinen kelimelerden' }
 };
 var COMBO_MIN = 3, MAX_CHAIN = 2;
-var TEAMS = [
+var TEAM_COUNT = 3;      /* default number of teams (2-4, changeable in Settings) */
+var TEAMS_ALL = [
   { name: 'Red Team', short: 'RED', color: '#D62828' },
   { name: 'Blue Team', short: 'BLUE', color: '#1F5FBF' },
-  { name: 'Green Team', short: 'GREEN', color: '#0A7A2F' }
+  { name: 'Green Team', short: 'GREEN', color: '#0A7A2F' },
+  { name: 'Purple Team', short: 'PURPLE', color: '#7B2FA8' }
 ];
+var TEAMS = TEAMS_ALL.slice(0, TEAM_COUNT);
+function applyTeams() { TEAMS = TEAMS_ALL.slice(0, TEAM_COUNT); var b = document.getElementById('b-team'); if (b) b.textContent = TEAM_COUNT + ' Teams'; }
 /* ======================================================================== */
 
 var COLS = 3, ROWS = 5, PER_ROUND = 15, ROUNDS = 2, CLEAR_BONUS = 500, WRONG_PENALTY = 25;
@@ -497,7 +503,7 @@ function startGame(mode) {
   document.body.className = mode;
   S = { mode: mode, score: 0, round: 1, streak: 0, miss: 0, bestChain: 0, missed: {}, elapsed: 0, running: true, last: Date.now(),
         order: shuffle(WORDS.map(function (_, i) { return i; })), busy: true,
-        cur: 0, tstreak: [0, 0, 0], tscore: [0, 0, 0], tmiss: [0, 0, 0], turnActive: false, moves: TURN_MOVES, turnLeft: TURN_SECONDS * 1000,
+        cur: 0, tstreak: TEAMS.map(function () { return 0; }), tscore: TEAMS.map(function () { return 0; }), tmiss: TEAMS.map(function () { return 0; }), turnActive: false, moves: TURN_MOVES, turnLeft: TURN_SECONDS * 1000,
         bk: { match: 0, chain: 0, clear: 0, pen: 0 } };
   if (mode === 'team') {
     var box = $('h-teams'); box.innerHTML = '';
@@ -717,8 +723,8 @@ function endGame() {
     var max = Math.max.apply(null, S.tscore), winners = [];
     S.tscore.forEach(function (v, i) { if (v === max) winners.push(i); });
     $('e-title').textContent = winners.length > 1 ? "It's a Tie!" : TEAMS[winners[0]].name + ' Wins!';
-    var order = [0, 1, 2].sort(function (a, b) { return S.tscore[b] - S.tscore[a]; });
-    var ranks = ['1ST', '2ND', '3RD'], h = '';
+    var order = TEAMS.map(function (_, i) { return i; }).sort(function (a, b) { return S.tscore[b] - S.tscore[a]; });
+    var ranks = ['1ST', '2ND', '3RD', '4TH'], h = '';
     order.forEach(function (ti, pos) {
       var t = TEAMS[ti], first = S.tscore[ti] === max;
       h += '<div class="tstat' + (first ? ' win' : '') + '" style="background:' + t.color + '"><small>' + ranks[pos] + ' - ' + t.short + '</small><b>' + S.tscore[ti] + '</b><small>Mistakes: ' + S.tmiss[ti] + '</small></div>';
@@ -758,23 +764,25 @@ function loadSettings() {
     var o = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
     if (o.sec >= 5 && o.sec <= 90) TURN_SECONDS = o.sec | 0;
     if (o.moves >= 1 && o.moves <= 9) TURN_MOVES = o.moves | 0;
+    if (o.teams >= 2 && o.teams <= 4) TEAM_COUNT = o.teams | 0;
     if (COMBO_LEVELS[o.combo]) COMBO_LEVEL = o.combo;
   } catch (e) {}
-  applyCombo();
+  applyCombo(); applyTeams();
 }
 function saveSettings() {
-  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ sec: TURN_SECONDS, moves: TURN_MOVES, combo: COMBO_LEVEL })); } catch (e) {}
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ sec: TURN_SECONDS, moves: TURN_MOVES, combo: COMBO_LEVEL, teams: TEAM_COUNT })); } catch (e) {}
 }
 function renderSettings() {
   var L = COMBO_LEVELS[COMBO_LEVEL];
-  $('v-sec').textContent = TURN_SECONDS; $('v-moves').textContent = TURN_MOVES;
+  $('v-teams').textContent = TEAM_COUNT; $('v-sec').textContent = TURN_SECONDS; $('v-moves').textContent = TURN_MOVES;
   $('v-combo').textContent = L.label;
   $('v-combo-d').innerHTML = L.en + '<br>' + L.tr;
 }
 function showSettings() { renderSettings(); $('s-settings').classList.add('on'); }
 function closeSettings() { $('s-settings').classList.remove('on'); updateHow(); }
 function adj(k, d) {
-  if (k === 'sec') TURN_SECONDS = Math.min(90, Math.max(5, TURN_SECONDS + d));
+  if (k === 'teams') { TEAM_COUNT = Math.min(4, Math.max(2, TEAM_COUNT + d)); applyTeams(); }
+  else if (k === 'sec') TURN_SECONDS = Math.min(90, Math.max(5, TURN_SECONDS + d));
   else TURN_MOVES = Math.min(9, Math.max(1, TURN_MOVES + d));
   saveSettings(); renderSettings();
 }
@@ -783,7 +791,7 @@ function cycleCombo() {
   COMBO_LEVEL = keys[(keys.indexOf(COMBO_LEVEL) + 1) % keys.length];
   applyCombo(); saveSettings(); renderSettings();
 }
-function resetSettings() { TURN_SECONDS = 20; TURN_MOVES = 2; COMBO_LEVEL = 'normal'; applyCombo(); saveSettings(); renderSettings(); }
+function resetSettings() { TURN_SECONDS = 20; TURN_MOVES = 2; TEAM_COUNT = 3; COMBO_LEVEL = 'normal'; applyCombo(); applyTeams(); saveSettings(); renderSettings(); }
 function updateHow() {
   var en = 'Match each gem with its Turkish meaning. ', tr = 'Her taşı Türkçe karşılığıyla eşleştir. ';
   if (COMBO_MIN) {
