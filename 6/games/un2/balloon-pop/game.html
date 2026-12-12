@@ -56,7 +56,9 @@
 img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object-fit:contain}
 .eiw{display:inline-block;line-height:0;vertical-align:-.15em}
 .eiw svg.ei{width:1em;height:1em;display:inline-block}
-.preview svg.bl{height:1.7em;width:auto;vertical-align:middle;margin:0 .1em}#fb .eiw svg.ei path{stroke:#fff}.ln-card .le .eiw svg.ei{width:clamp(2.8rem,9vh,4.6rem);height:clamp(2.8rem,9vh,4.6rem)}</style>
+.preview svg.bl{height:1.7em;width:auto;vertical-align:middle;margin:0 .1em}#fb .eiw svg.ei path{stroke:#fff}.ln-card .le .eiw svg.ei{width:clamp(2.8rem,9vh,4.6rem);height:clamp(2.8rem,9vh,4.6rem)}/*baslik-tek-satir*/@media (min-aspect-ratio:1/1) and (max-height:800px){#start-screen .title br{display:none}#start-screen .title{font-size:min(9vh,3.4rem);line-height:1}}
+/*baslik-yatay-tek-satir*/@media (min-aspect-ratio:1/1){#start-screen .title br{display:none}}
+</style>
 <style id="phone-fix">
 @media (max-width:700px) and (max-aspect-ratio:1/1) {
   #main { gap: 6px; }
@@ -92,7 +94,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
 </button>
 <div id="start-screen">
-  <h1 class="title">Balloon<br>Pop</h1>
+  <h1 class="title">Balloon <br>Pop</h1>
   <p class="subtitle">Read the clue and pop the right balloon!</p>
   <div class="preview"><svg class="bl" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 29c-1 1.5 1 2 0 3" fill="none" stroke="#0B3D41" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="12" cy="11" rx="8.6" ry="10" fill="#E5484D" stroke="#0B3D41" stroke-width="2"/><path d="M12 21l-2.2 3.4h4.4z" fill="#E5484D" stroke="#0B3D41" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.2 8c.6-2.2 2.2-3.4 4-3.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".8"/></svg> <svg class="bl" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 29c-1 1.5 1 2 0 3" fill="none" stroke="#0B3D41" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="12" cy="11" rx="8.6" ry="10" fill="#FFD23F" stroke="#0B3D41" stroke-width="2"/><path d="M12 21l-2.2 3.4h4.4z" fill="#FFD23F" stroke="#0B3D41" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.2 8c.6-2.2 2.2-3.4 4-3.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".8"/></svg> <svg class="bl" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 29c-1 1.5 1 2 0 3" fill="none" stroke="#0B3D41" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="12" cy="11" rx="8.6" ry="10" fill="#2F6FDE" stroke="#0B3D41" stroke-width="2"/><path d="M12 21l-2.2 3.4h4.4z" fill="#2F6FDE" stroke="#0B3D41" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.2 8c.6-2.2 2.2-3.4 4-3.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".8"/></svg></div>
   <button class="big-btn" onclick="startGame()">Start</button>

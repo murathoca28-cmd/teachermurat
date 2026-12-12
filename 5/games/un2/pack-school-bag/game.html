@@ -68,7 +68,9 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
 .eiw{display:inline-block;line-height:0;vertical-align:-.15em}
 .eiw svg.ei{width:1em;height:1em;display:inline-block}
 img.ci{object-fit:contain}
-.preview img.ei{height:1.15em;margin:0 .08em}#scene img.ei{height:clamp(3rem,13vh,6.5rem)}@media(max-width:700px){#scene img.ei{height:2.3rem}}@media(max-width:700px) and (max-height:700px){#scene{display:none}#scene img.ei{height:1.5rem}#t-en{font-size:.88rem}#t-tr{font-size:.7rem}#ask{font-size:.8rem}}</style>
+.preview img.ei{height:1.15em;margin:0 .08em}#scene img.ei{height:clamp(3rem,13vh,6.5rem)}@media(max-width:700px){#scene img.ei{height:2.3rem}}@media(max-width:700px) and (max-height:700px){#scene{display:none}#scene img.ei{height:1.5rem}#t-en{font-size:.88rem}#t-tr{font-size:.7rem}#ask{font-size:.8rem}}/*baslik-tek-satir*/@media (min-aspect-ratio:1/1) and (max-height:800px){#start-screen .title br{display:none}#start-screen .title{font-size:min(9vh,3.4rem);line-height:1}}
+/*baslik-yatay-tek-satir*/@media (min-aspect-ratio:1/1){#start-screen .title br{display:none}}
+</style>
 <style id="phone-fix">
 @media (max-width: 700px) and (max-aspect-ratio: 1/1) {
   #trip { padding: 4px 10px; gap: 2px; } #scene { font-size: 2rem; } #t-en { font-size: 1rem; } #t-tr { font-size: .8rem; } #ask { font-size: .9rem; }
@@ -100,7 +102,7 @@ img.ci{object-fit:contain}
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
 </button>
 <div id="start-screen">
-  <h1 class="title">Pack the<br>School Bag</h1>
+  <h1 class="title">Pack the <br>School Bag</h1>
   <p class="subtitle">Pack the right things for the lesson!</p>
   <div class="preview">⟦school_bag⟧ ⟦pencil⟧ ⟦ruler⟧ ⟦paintbrush⟧</div>
   <button class="big-btn" onclick="startGame()">Start</button>

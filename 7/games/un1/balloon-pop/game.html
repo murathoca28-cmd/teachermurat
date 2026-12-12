@@ -56,7 +56,9 @@
 img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object-fit:contain}
 .eiw{display:inline-block;line-height:0;vertical-align:-.15em}
 .eiw svg.ei{width:1em;height:1em;display:inline-block}
-.preview svg.pv{height:1.15em;width:auto;vertical-align:middle;margin:0 .1em}.preview .eiw svg.ei{width:1.1em;height:1.1em}.win-title svg.pv{height:.85em;width:auto;vertical-align:-.15em;margin:0 .15em}#ln-close .eiw svg.ei path,#fb .eiw svg.ei path,#bt .eiw svg.ei path,#bf .eiw svg.ei path,#fbbox .eiw svg.ei path{stroke:#fff}.preview svg.pv{height:1.7em}@media (max-aspect-ratio:1/1){#sky{flex-wrap:wrap;align-content:space-evenly;justify-content:space-evenly;gap:18px 10px}.balloon{width:min(38vw,19vh);min-width:0;padding:0 4px;overflow-wrap:anywhere;font-size:clamp(1rem,4.6vw,1.6rem)}}</style>
+.preview svg.pv{height:1.15em;width:auto;vertical-align:middle;margin:0 .1em}.preview .eiw svg.ei{width:1.1em;height:1.1em}.win-title svg.pv{height:.85em;width:auto;vertical-align:-.15em;margin:0 .15em}#ln-close .eiw svg.ei path,#fb .eiw svg.ei path,#bt .eiw svg.ei path,#bf .eiw svg.ei path,#fbbox .eiw svg.ei path{stroke:#fff}.preview svg.pv{height:1.7em}@media (max-aspect-ratio:1/1){#sky{flex-wrap:wrap;align-content:space-evenly;justify-content:space-evenly;gap:18px 10px}.balloon{width:min(38vw,19vh);min-width:0;padding:0 4px;overflow-wrap:anywhere;font-size:clamp(1rem,4.6vw,1.6rem)}}/*baslik-tek-satir*/@media (min-aspect-ratio:1/1) and (max-height:800px){#start-screen .title br{display:none}#start-screen .title{font-size:min(9vh,3.4rem);line-height:1}}
+/*baslik-yatay-tek-satir*/@media (min-aspect-ratio:1/1){#start-screen .title br{display:none}}
+</style>
 <style id="ln-css">
 .ln-btn { background: #fff !important; font-size: clamp(1.1rem, 2.6vw, 1.9rem) !important; }
 :where(.tile .e, .cell .e, .wc .e, .fe, .ct, #qmark, .w .e, .word .e, #pic) svg { width: 1em; height: 1em; display: inline-block; vertical-align: middle; }
@@ -81,7 +83,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
 </button>
 <div id="start-screen">
-  <h1 class="title">Balloon<br>Pop</h1>
+  <h1 class="title">Balloon <br>Pop</h1>
   <p class="subtitle">Read the clue and pop the right balloon!</p>
   <div class="preview"><svg class="pv" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 29c-1 1.5 1 2 0 3" fill="none" stroke="#0B3D41" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="12" cy="11" rx="8.6" ry="10" fill="#E5484D" stroke="#0B3D41" stroke-width="2"/><path d="M12 21l-2.2 3.4h4.4z" fill="#E5484D" stroke="#0B3D41" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.2 8c.6-2.2 2.2-3.4 4-3.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".8"/></svg> <svg class="pv" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 29c-1 1.5 1 2 0 3" fill="none" stroke="#0B3D41" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="12" cy="11" rx="8.6" ry="10" fill="#FFD23F" stroke="#0B3D41" stroke-width="2"/><path d="M12 21l-2.2 3.4h4.4z" fill="#FFD23F" stroke="#0B3D41" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.2 8c.6-2.2 2.2-3.4 4-3.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".8"/></svg> <svg class="pv" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 29c-1 1.5 1 2 0 3" fill="none" stroke="#0B3D41" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="12" cy="11" rx="8.6" ry="10" fill="#2F6FDE" stroke="#0B3D41" stroke-width="2"/><path d="M12 21l-2.2 3.4h4.4z" fill="#2F6FDE" stroke="#0B3D41" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.2 8c.6-2.2 2.2-3.4 4-3.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".8"/></svg></div>
   <button class="big-btn" onclick="startGame()">Start</button>

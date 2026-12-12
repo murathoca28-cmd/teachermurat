@@ -65,7 +65,10 @@
 img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object-fit:contain}
 .eiw{display:inline-block;line-height:0;vertical-align:-.15em}
 .eiw svg.ei{width:1em;height:1em;display:inline-block}
-.ln-card .le img.ei{height:1.45em}.runner img.ei{transform:scaleX(-1);height:1.1em}.preview img.ei{height:1.1em}</style>
+.ln-card .le img.ei{height:1.45em}.runner img.ei{transform:scaleX(-1);height:1.1em}.preview img.ei{height:1.1em}/*baslik-tek-satir*/@media (min-aspect-ratio:1/1) and (max-height:800px){#start-screen .title br{display:none}#start-screen .title{font-size:min(9vh,3.4rem);line-height:1}}
+/*baslik-yatay-tek-satir*/@media (min-aspect-ratio:1/1){#start-screen .title br{display:none}}
+#team-row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}#team-row .tc-lbl{font-weight:900;font-size:clamp(.9rem,2.2vw,1.4rem);color:#fff;letter-spacing:.04em}#team-row .tc-lbl small{font-weight:700;opacity:.9;margin-left:6px;letter-spacing:0}.tc-btn{font:inherit;font-weight:900;font-size:clamp(1.3rem,3vw,2rem);width:48px;height:48px;border-radius:50%;border:4px solid #0B2F2C;background:#fff;color:#0B2F2C;cursor:pointer;line-height:1;padding:0}.tc-btn:active{transform:translateY(2px)}#tc-val{min-width:1.6em;text-align:center;font-weight:900;font-size:clamp(1.4rem,3.2vw,2.2rem);color:#0B2F2C;background:#FFD23F;border:4px solid #0B2F2C;border-radius:14px;padding:0 10px}@media (max-height:700px){#team-row{gap:6px}.tc-btn{width:40px;height:40px}}@media (max-height:460px){#start-screen{gap:6px}#team-row{gap:4px}.tc-btn{width:32px;height:32px;border-width:3px}#tc-val{font-size:1.2rem;padding:0 6px}}@media (max-width:520px){#team-row{flex-wrap:nowrap}#team-row .tc-lbl{text-align:center}#team-row .tc-lbl small{display:block;margin:0}}
+</style>
 <style id="ln-css">
 .ln-btn { background: #fff !important; font-size: clamp(1.1rem, 2.6vw, 1.9rem) !important; }
 :where(.tile .e, .cell .e, .wc .e, .fe, .ct, #qmark, .w .e, .word .e, #pic) svg { width: 1em; height: 1em; display: inline-block; vertical-align: middle; }
@@ -90,9 +93,10 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
 </button>
 <div id="start-screen">
-  <h1 class="title">Anagram<br>Race</h1>
+  <h1 class="title">Anagram <br>Race</h1>
   <p class="subtitle">Unscramble the word to move ahead!</p>
   <div class="preview">⟦car_red⟧ 🏁</div>
+  <div id="team-row"><span class="tc-lbl">Number of teams<small>Takım sayısı</small></span><button type="button" class="tc-btn" onclick="setTeams(-1)" aria-label="Fewer teams">-</button><span id="tc-val">3</span><button type="button" class="tc-btn" onclick="setTeams(1)" aria-label="More teams">+</button></div>
   <button class="big-btn" onclick="startGame()">Start</button>
   <button class="big-btn ln-btn" onclick="lnOpen()">⟦book⟧ Learn</button>
 </div>
@@ -106,6 +110,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
     <div class="lane"><div class="tag" style="background:#D62828">Team 1</div><div class="road"></div><div class="flag">🏁</div><div class="runner" id="r0">⟦car_red⟧</div></div>
     <div class="lane"><div class="tag" style="background:#1F5FBF">Team 2</div><div class="road"></div><div class="flag">🏁</div><div class="runner" id="r1">⟦car_blue⟧</div></div>
     <div class="lane"><div class="tag" style="background:#0A7A2F">Team 3</div><div class="road"></div><div class="flag">🏁</div><div class="runner" id="r2">⟦bus⟧</div></div>
+    <div class="lane"><div class="tag" style="background:#7B2FA8">Team 4</div><div class="road"></div><div class="flag">🏁</div><div class="runner" id="r3" style="filter:hue-rotate(110deg)">⟦bus⟧</div></div>
   </div>
   <div id="panel">
     <button class="restart-btn" id="trbtn" onclick="toggleTR()" style="position:absolute;top:8px;left:10px;font-size:clamp(.8rem,1.8vw,1.3rem)">Turkish: On</button>
@@ -131,15 +136,20 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   function renderFb() { var f = document.getElementById('fb'); if (f) f.textContent = fbParts ? fbParts[0] + (TR && fbParts[1] ? ' ' + fbParts[1] : '') : ''; }
   function toggleTR() { TR = !TR; document.body.classList.toggle('no-tr', !TR); document.getElementById('trbtn').textContent = 'Turkish: ' + (TR ? 'On' : 'Off'); renderFb(); }
   var W = [["headmaster", "⟦headmaster⟧", "okul müdürü", "Person"], ["secretary", "⟦secretary⟧", "sekreter", "Person"], ["teacher", "⟦teacher⟧", "öğretmen", "Person"], ["student", "⟦student⟧", "öğrenci", "Person"], ["coach", "⟦coach⟧", "antrenör", "Person"], ["cook", "⟦cook⟧", "aşçı", "Person"], ["leader", "⟦leader⟧", "lider", "Person"], ["library", "⟦library⟧", "kütüphane", "Place"], ["garden", "⟦school_garden⟧", "bahçe", "Place"], ["classroom", "⟦classroom⟧", "sınıf", "Place"], ["parade", "⟦parade⟧", "geçit töreni", "Event"], ["flag", "⟦flag⟧", "bayrak", "Event"], ["anthem", "⟦sheet_music⟧", "marş", "Event"], ["speech", "⟦speech⟧", "konuşma", "Event"], ["choir", "⟦choir⟧", "koro", "Event"], ["poem", "⟦poem⟧", "şiir", "Event"], ["assembly", "⟦assembly⟧", "okul toplantısı", "Event"], ["ceremony", "⟦school_ceremony⟧", "tören", "Event"], ["greet", "⟦greet⟧", "selamlamak", "Action"], ["follow", "⟦follow⟧", "takip etmek", "Action"], ["lead", "⟦leader⟧", "yönetmek", "Action"], ["organise", "⟦organise⟧", "düzenlemek", "Action"], ["volunteer", "⟦raising_hand⟧", "gönüllü olmak", "Action"], ["support", "⟦support⟧", "desteklemek", "Action"], ["borrow", "⟦borrow_books⟧", "ödünç almak", "Action"], ["pack", "⟦backpack⟧", "çantayı hazırlamak", "Action"]];
-  var GOAL = 5, TEAMS = ['Team 1', 'Team 2', 'Team 3'], COLORS = ['#D62828', '#1F5FBF', '#0A7A2F'];
+  var GOAL = 5, TEAM_COUNT = 3, SKEY = 'g6_un1_anagram_race_settings', TEAMS, COLORS;
+  var TEAMS_ALL = ['Team 1', 'Team 2', 'Team 3', 'Team 4'], COLORS_ALL = ['#D62828', '#1F5FBF', '#0A7A2F', '#7B2FA8'];
+  try { var so = JSON.parse(localStorage.getItem(SKEY) || '{}'); if (so.teams >= 2 && so.teams <= 4) TEAM_COUNT = so.teams | 0; } catch (e) {}
+  function applyTeams() { TEAMS = TEAMS_ALL.slice(0, TEAM_COUNT); COLORS = COLORS_ALL.slice(0, TEAM_COUNT); var v = document.getElementById('tc-val'); if (v) v.textContent = TEAM_COUNT; Array.prototype.forEach.call(document.querySelectorAll('#lanes .lane'), function (l, i) { l.style.display = i < TEAM_COUNT ? '' : 'none'; }); }
+  function setTeams(d) { TEAM_COUNT = Math.min(4, Math.max(2, TEAM_COUNT + d)); applyTeams(); try { localStorage.setItem(SKEY, JSON.stringify({ teams: TEAM_COUNT })); } catch (e) {} }
+  applyTeams();
   var order, qi, turn, steps, locked, cur, ans, tilesArr;
   function startGame() {
     document.getElementById('start-screen').style.display = 'none';
     document.getElementById('win-screen').style.display = 'none';
-    order = shuffle(W.slice()); qi = 0; turn = 0; steps = [0, 0, 0];
+    order = shuffle(W.slice()); qi = 0; turn = 0; applyTeams(); steps = TEAMS.map(function () { return 0; });
     place(); showW();
   }
-  function place() { for (var t = 0; t < 3; t++) document.getElementById('r' + t).style.left = (14 + steps[t] / GOAL * 68) + '%'; }
+  function place() { for (var t = 0; t < TEAMS.length; t++) document.getElementById('r' + t).style.left = (14 + steps[t] / GOAL * 68) + '%'; }
   function scramble(w) {
     var a = w.split(''), s, k = 0;
     do { s = shuffle(a.slice()); k++; } while (s.join('') === w && k < 30);
@@ -189,7 +199,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
     var nx = document.getElementById('next'); nx.textContent = 'Next'; nx.style.display = 'inline-block';
   }
   function nextW() {
-    qi++; turn = (turn + 1) % 3;
+    qi++; turn = (turn + 1) % TEAMS.length;
     if (qi >= order.length) {
       var mx = Math.max.apply(null, steps), lead = [];
       steps.forEach(function (v, i) { if (v === mx) lead.push(i); });
@@ -199,7 +209,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   }
   function finish(w) {
     document.getElementById('win-title').textContent = w < 0 ? "It's a Draw!" : TEAMS[w] + ' Wins!';
-    document.getElementById('win-stats').textContent = 'Team 1: ' + steps[0] + '  |  Team 2: ' + steps[1] + '  |  Team 3: ' + steps[2];
+    document.getElementById('win-stats').textContent = TEAMS.map(function (n, i) { return n + ': ' + steps[i]; }).join('  |  ');
     document.getElementById('win-screen').style.display = 'flex';
   }
 </script>
