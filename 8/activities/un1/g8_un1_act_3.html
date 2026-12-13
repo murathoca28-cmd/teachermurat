@@ -787,6 +787,7 @@
     </style>
     <link rel="stylesheet" href="/theme.css">
     <link rel="stylesheet" href="/buttons.css">
+<link rel="stylesheet" href="/card-mode.css?v=5">
 </head>
 <body>
     <div id="navbar-placeholder" style="min-height: 0px;"></div>
@@ -893,6 +894,7 @@
 
     </div>
 
+    <script src="/card-mode.js?v=5"></script>
     <script>
         // ---------- HELPERS ----------
         function shuffleArr(a) {
@@ -944,51 +946,13 @@
         ];
 
         function initMcq() {
-            const container = document.getElementById('mcqContainer');
-            let answered = 0, right = 0;
-
-            mcqData.forEach((item, qi) => {
-                const card = document.createElement('div');
-                card.className = 'quiz-card';
-
-                const qEl = document.createElement('div');
-                qEl.className = 'quiz-q';
-                qEl.innerHTML = '<span class="q-num">' + (qi + 1) + '</span><span>' + item.html + '</span>';
-                card.appendChild(qEl);
-
-                const grid = document.createElement('div');
-                grid.className = 'options-grid';
-                const opts = shuffleArr(item.options.map((t, i) => ({ t, ok: i === item.correct })));
-
-                opts.forEach(o => {
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.className = 'opt-btn';
-                    const label = document.createElement('span');
-                    label.textContent = o.t;
-                    btn.appendChild(label);
-                    btn._ok = o.ok;
-
-                    btn.addEventListener('click', () => {
-                        grid.querySelectorAll('.opt-btn').forEach(b => { b.disabled = true; if (b._ok) b.classList.add('correct'); });
-                        if (o.ok) {
-                            right++;
-                            btn.classList.add('pop');
-                        } else {
-                            btn.classList.add('wrong', 'shake');
-                        }
-                        answered++;
-                        if (answered === mcqData.length) {
-                            showBanner('mcqFeedback', right === mcqData.length ? 'ok' : 'mid',
-                                'Part 1 completed! ' + right + '/' + mcqData.length + ' correct. ' + (right === mcqData.length ? 'Great job! 🌟' : 'Good effort! 👍'));
-                            markSectionComplete(1);
-                        }
-                    });
-                    grid.appendChild(btn);
-                });
-
-                card.appendChild(grid);
-                container.appendChild(card);
+            CardMode.page.choice({
+                key: 'mcq', id: 'mc', section: document.getElementById('section-1'), container: 'mcqContainer',
+                items: mcqData.map(d => ({ q: d.html, opts: d.options, ans: d.options[d.correct] })),
+                wrap: 'quiz-card', grid: 'options-grid',
+                qHTML: (q, n) => '<div class="quiz-q"><span class="q-num">' + (n + 1) + '</span><span>' + q + '</span></div>',
+                onComplete: () => { showBanner('mcqFeedback', 'ok', 'Part 1 completed! Great job! 🌟'); markSectionComplete(1); },
+                onReset: () => { document.getElementById('mcqFeedback').classList.remove('show'); }
             });
         }
 
@@ -1195,10 +1159,7 @@
                         if (item.answers.includes(sentence)) {
                             st.solved = true;
                             st.wrong = false;
-                            if (usState.every(s => s.solved)) {
-                                showBanner('usFeedback', 'ok', 'Part 3 completed! All sentences are correct. 🏆');
-                                markSectionComplete(3);
-                            }
+                            usAllDone();
                         } else {
                             st.wrong = true;
                         }
@@ -1245,6 +1206,7 @@
         ];
         const fillDone = new Set();
 
+        let fillCard = null;
         function renderFill() {
             const container = document.getElementById('fillContainer');
             container.innerHTML = '';
@@ -1287,6 +1249,7 @@
 
                 container.appendChild(row);
             });
+            if (fillCard) fillCard.paintAll();
         }
 
         function checkFill() {
@@ -1294,13 +1257,9 @@
             fillData.forEach((item, idx) => {
                 const input = document.getElementById('fill_' + idx);
                 const fb = document.getElementById('fillfb_' + idx);
-                const val = input.value.trim().toLowerCase();
+                const val = input.value.trim();
                 input.classList.remove('correct', 'wrong');
-                if (val !== '' && item.valid.includes(val)) {
-                    input.classList.add('correct');
-                    input.readOnly = true;
-                    fb.className = 'fill-fb correct';
-                    fb.textContent = '✓';
+                if (val !== '' && fillCard.check(idx, val)) {
                     correct++;
                 } else {
                     input.classList.add('wrong');
@@ -1308,17 +1267,55 @@
                     fb.textContent = val === '' ? '✕ Type a word' : '✕ Try again';
                 }
             });
-            if (correct === fillData.length) {
-                showBanner('fb4', 'ok', 'Part 4 completed! ' + correct + '/' + fillData.length + ' correct. Excellent! 🏆');
-                markSectionComplete(4);
-            } else {
+            if (correct !== fillData.length) {
                 showBanner('fb4', 'mid', correct + '/' + fillData.length + ' correct. Fix the red ones and check again!');
             }
         }
 
         function resetFill() {
             document.getElementById('fb4').classList.remove('show');
+            fillCard.its.forEach(it => { delete CardMode.typed.state[it.id]; });
             renderFill();
+        }
+
+        function usAllDone() {
+            if (usState.every(s => s.solved)) {
+                showBanner('usFeedback', 'ok', 'Part 3 completed! All sentences are correct. 🏆');
+                markSectionComplete(3);
+            }
+        }
+
+        function initUsCards() {
+            CardMode.page.order({
+                key: 'us', id: 'us', section: document.getElementById('section-3'), items: usData,
+                isSolved: i => usState[i].solved,
+                solve: (i, ord) => { const st = usState[i]; st.solved = true; st.wrong = false; st.zone = ord; renderUs(); usAllDone(); },
+                reset: () => {
+                    usState.forEach((st, i) => { st.solved = false; st.wrong = false; st.zone = []; st.order = shuffleArr(usData[i].chips.map((c, k) => k)); });
+                    document.getElementById('usFeedback').classList.remove('show');
+                    renderUs();
+                }
+            });
+        }
+
+        function initFillCards() {
+            fillCard = CardMode.page.fill({
+                key: 'fill', id: 'fl', section: document.getElementById('section-4'),
+                items: fillData.map(d => ({ q: d.before + '___' + d.after, ans: d.valid })),
+                paint: (i, st) => {
+                    const inp = document.getElementById('fill_' + i), fb = document.getElementById('fillfb_' + i);
+                    if (!inp) return;
+                    if (st.done) {
+                        inp.value = st.value; inp.classList.remove('wrong'); inp.classList.add('correct'); inp.readOnly = true;
+                        fb.className = 'fill-fb correct'; fb.textContent = '✓';
+                    } else {
+                        inp.readOnly = false; inp.classList.remove('correct');
+                        if (!st.value && !inp.value) { inp.classList.remove('wrong'); fb.className = 'fill-fb'; fb.textContent = ''; }
+                    }
+                },
+                onComplete: () => { showBanner('fb4', 'ok', 'Part 4 completed! ' + fillData.length + '/' + fillData.length + ' correct. Excellent! 🏆'); markSectionComplete(4); }
+            });
+            fillCard.paintAll();
         }
 
         // ---------- ENLARGE A SECTION TO FILL THE SCREEN ----------
@@ -1373,6 +1370,7 @@
                 btn.className = 'zoom-btn';
                 btn.textContent = '🔍 Enlarge';
                 btn.addEventListener('click', () => {
+                    if (card.dataset.cards) { CardMode.open(card.dataset.cards, card); return; }
                     card === zoomedCard ? closeZoom() : openZoom(card);
                 });
                 card.querySelector('.card-header').appendChild(btn);
@@ -1406,6 +1404,9 @@
             renderUs();
             renderFill();
             initZoom();
+            initUsCards();
+            initFillCards();
+            CardMode.init();
         };
     </script>
 <script src="/back.js" data-href="/8/worksheets/un1/g8_un1_worksheets.html"></script>

@@ -681,6 +681,7 @@
     </style>
     <link rel="stylesheet" href="/theme.css">
     <link rel="stylesheet" href="/buttons.css">
+<link rel="stylesheet" href="/card-mode.css?v=5">
 </head>
 <body>
     <div id="navbar-placeholder" style="min-height: 0px;"></div>
@@ -796,6 +797,7 @@
 
     </div>
 
+    <script src="/card-mode.js?v=5"></script>
     <script>
         // ---------- HELPERS ----------
         function shuffleArr(a) {
@@ -1011,52 +1013,13 @@
         ];
 
         function initMcq() {
-            const container = document.getElementById('mcqContainer');
-            let answered = 0, right = 0;
-
-            mcqData.forEach((item, qi) => {
-                const card = document.createElement('div');
-                card.className = 'quiz-card';
-
-                const qEl = document.createElement('div');
-                qEl.className = 'quiz-q';
-                qEl.innerHTML = '<span class="q-num">' + (qi + 1) + '</span><span></span>';
-                qEl.lastChild.textContent = item.q;
-                card.appendChild(qEl);
-
-                const grid = document.createElement('div');
-                grid.className = 'options-grid';
-                const opts = shuffleArr(item.options.map((t, i) => ({ t, ok: i === item.correct })));
-
-                opts.forEach(o => {
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.className = 'opt-btn';
-                    const label = document.createElement('span');
-                    label.textContent = o.t;
-                    btn.appendChild(label);
-                    btn._ok = o.ok;
-
-                    btn.addEventListener('click', () => {
-                        grid.querySelectorAll('.opt-btn').forEach(b => { b.disabled = true; if (b._ok) b.classList.add('correct'); });
-                        if (o.ok) {
-                            right++;
-                            btn.classList.add('pop');
-                        } else {
-                            btn.classList.add('wrong', 'shake');
-                        }
-                        answered++;
-                        if (answered === mcqData.length) {
-                            showBanner('mcqFeedback', right === mcqData.length ? 'ok' : 'mid',
-                                'Part C completed! ' + right + '/' + mcqData.length + ' correct. ' + (right === mcqData.length ? 'Great job! 🌟' : 'Good effort! 👍'));
-                            markSectionComplete(3);
-                        }
-                    });
-                    grid.appendChild(btn);
-                });
-
-                card.appendChild(grid);
-                container.appendChild(card);
+            CardMode.page.choice({
+                key: 'mcq', id: 'mc', section: document.getElementById('section-3'), container: 'mcqContainer',
+                items: mcqData.map(d => ({ q: d.q, opts: d.options, ans: d.options[d.correct] })),
+                wrap: 'quiz-card', grid: 'options-grid',
+                qHTML: (q, n) => '<div class="quiz-q"><span class="q-num">' + (n + 1) + '</span><span>' + q + '</span></div>',
+                onComplete: () => { showBanner('mcqFeedback', 'ok', 'Part C completed! Great job! 🌟'); markSectionComplete(3); },
+                onReset: () => { document.getElementById('mcqFeedback').classList.remove('show'); }
             });
         }
 
@@ -1112,6 +1075,7 @@
                 btn.className = 'zoom-btn';
                 btn.textContent = '🔍 Enlarge';
                 btn.addEventListener('click', () => {
+                    if (card.dataset.cards) { CardMode.open(card.dataset.cards, card); return; }
                     card === zoomedCard ? closeZoom() : openZoom(card);
                 });
                 card.querySelector('.card-header').appendChild(btn);
@@ -1144,6 +1108,7 @@
             renderSort();
             initMcq();
             initZoom();
+            CardMode.init();
         };
     </script>
 <script src="/back.js" data-href="/8/worksheets/un1/g8_un1_worksheets.html"></script>

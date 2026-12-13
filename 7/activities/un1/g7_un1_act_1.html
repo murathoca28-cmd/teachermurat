@@ -427,6 +427,7 @@
     </style>
     <link rel="stylesheet" href="/theme.css">
     <link rel="stylesheet" href="/buttons.css">
+<link rel="stylesheet" href="/card-mode.css?v=5">
 </head>
 <body>
     <div id="navbar-placeholder" style="min-height: 0px;"></div>
@@ -478,6 +479,7 @@
 
     </div>
 
+    <script src="/card-mode.js?v=5"></script>
     <script>
         // --- PART A: APPEARANCE MATCHING ---
         const appearanceData = [
@@ -562,19 +564,11 @@
         ];
 
         function renderTraits() {
-            const container = document.getElementById('personalityContainer');
-            container.innerHTML = traitData.map(t => {
-                const shuffled = [...t.opts].sort(() => Math.random() - 0.5);
-                return `
-                <div class="quiz-item">
-                    <p class="q-text">${t.q}</p>
-                    <div class="opt-grid" id="tOpts-${t.id}">
-                        ${shuffled.map(o => `<button type="button" data-q="${t.id}" class="opt-btn">${o}</button>`).join('')}
-                    </div>
-                </div>`;
-            }).join('');
-            container.querySelectorAll('.opt-btn').forEach(btn => {
-                btn.addEventListener('click', () => checkTrait(btn.dataset.q, btn));
+            CardMode.page.choice({
+                key: 'traits', id: 'tr', section: document.getElementById('personalityContainer').closest('.activity-card'), container: 'personalityContainer',
+                items: traitData.map(d => ({ q: d.q, opts: d.opts, ans: d.ans })),
+                wrap: 'quiz-item', grid: 'opt-grid',
+                qHTML: q => '<p class="q-text">' + q + '</p>'
             });
         }
 
@@ -626,6 +620,34 @@
             });
             container.querySelectorAll('.action-btn').forEach(btn => {
                 btn.addEventListener('click', () => checkUnscramble(btn.dataset.u));
+            });
+        }
+
+        function solveUnscramble(i, ord) {
+            const u = unscrambleData[i];
+            const zone = document.getElementById(`zone-${u.id}`), pool = document.getElementById(`pool-${u.id}`);
+            if (zone.dataset.locked === "true") return;
+            const chips = [...zone.querySelectorAll('.item-chip'), ...pool.querySelectorAll('.item-chip')];
+            zone.innerHTML = '';
+            ord.forEach(k => {
+                const c = chips.find(x => !x._used && x.innerText.trim() === u.words[k]);
+                if (!c) return;
+                c._used = true;
+                c.classList.remove('active-select'); c.classList.add('correct'); c.style.cursor = "default";
+                zone.appendChild(c);
+            });
+            zone.classList.remove('wrong'); zone.classList.add('correct', 'pop');
+            zone.dataset.locked = "true";
+            document.getElementById(`check-${u.id}`).disabled = true;
+        }
+
+        function initUnscrambleCards() {
+            CardMode.page.order({
+                key: 'unscramble', id: 'un', section: document.getElementById('unscrambleContainer').closest('.activity-card'),
+                items: unscrambleData.map(u => ({ chips: u.words, answers: u.answers, full: u.answers[0] })),
+                isSolved: i => document.getElementById(`zone-${unscrambleData[i].id}`).dataset.locked === "true",
+                solve: (i, ord) => solveUnscramble(i, ord),
+                reset: () => renderUnscramble()
             });
         }
 
@@ -728,6 +750,7 @@
                 btn.className = 'zoom-btn';
                 btn.textContent = '🔍 Enlarge';
                 btn.addEventListener('click', () => {
+                    if (card.dataset.cards) { CardMode.open(card.dataset.cards, card); return; }
                     card === zoomedCard ? closeZoom() : openZoom(card);
                 });
                 card.querySelector('.card-header').appendChild(btn);
@@ -742,6 +765,8 @@
             renderTraits();
             renderUnscramble();
             initZoom();
+            initUnscrambleCards();
+            CardMode.init();
         };
     </script>
 <script src="/back.js" data-href="/7/worksheets/un1/g7_un1_worksheets.html"></script>

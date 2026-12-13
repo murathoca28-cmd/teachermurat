@@ -78,6 +78,7 @@ footer{text-align:center;padding:16px;color:var(--text-muted);font-size:15px;bor
 
 </style>
 <link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="/card-mode.css?v=5">
     <link rel="stylesheet" href="/buttons.css">
 </head>
 <body>
@@ -90,6 +91,7 @@ footer{text-align:center;padding:16px;color:var(--text-muted);font-size:15px;bor
 </main>
 </div>
 
+<script src="/card-mode.js?v=5"></script>
 <script>
 const SECTIONS = [{"id": "A", "type": "sort", "buckets": [{"key": "reg", "label": "Regular (-ed)", "icon": "✅", "color": "green"}, {"key": "irr", "label": "Irregular", "icon": "⭐", "color": "pink"}], "items": [{"name": "played", "type": "reg"}, {"name": "watched", "type": "reg"}, {"name": "moved", "type": "reg"}, {"name": "studied", "type": "reg"}, {"name": "worked", "type": "reg"}, {"name": "graduated", "type": "reg"}, {"name": "went", "type": "irr"}, {"name": "wrote", "type": "irr"}, {"name": "took", "type": "irr"}, {"name": "came", "type": "irr"}, {"name": "saw", "type": "irr"}, {"name": "made", "type": "irr"}]}, {"id": "B", "type": "choice", "items": [{"q": "She ___ born in 1990.", "opts": ["was", "were", "did"], "ans": "was"}, {"q": "He ___ go to school yesterday because he was ill.", "opts": ["didn't", "doesn't", "wasn't"], "ans": "didn't"}, {"q": "___ you watch TV last night?", "opts": ["Did", "Were", "Was"], "ans": "Did"}, {"q": "Where ___ your parents born?", "opts": ["was", "were", "did"], "ans": "were"}, {"q": "When ___ he get married?", "opts": ["did", "was", "were"], "ans": "did"}, {"q": "We ___ at home yesterday.", "opts": ["were", "did", "was"], "ans": "were"}]}, {"id": "C", "type": "order", "items": [{"words": ["were", "Where", "born", "you"], "ans": "Where were you born?"}, {"words": ["didn't", "She", "school", "go", "to"], "ans": "She didn't go to school."}, {"words": ["When", "he", "did", "move", "London", "to"], "ans": "When did he move to London?"}]}, {"id": "D", "type": "fill", "items": [{"s": "Yesterday I ___ to the cinema. (go)", "ans": ["went"]}, {"s": "She ___ a letter to her friend last week. (write)", "ans": ["wrote"]}, {"s": "He ___ TV last night. (not watch)", "ans": ["didn't watch", "did not watch"]}, {"s": "We ___ a good film on Saturday. (see)", "ans": ["saw"]}, {"s": "___ they play football yesterday?", "ans": ["Did"]}, {"s": "Last year my sister ___ an award. (win)", "ans": ["won"]}]}, {"id": "E", "type": "open", "qs": ["What did you do yesterday?", "Where did you go last weekend?", "Write about a family member: When and where was he or she born?"]}];
 let _uid=0;
@@ -113,24 +115,22 @@ const shuffle = a => [...a].sort(() => Math.random() - 0.5);
 const norm = s => String(s).toLowerCase().replace(/[.,!?'’`]/g, '').replace(/\s+/g, ' ').trim();
 const flash = (el, cls = 'wrong', ms = 400) => { el.classList.add(cls, 'shake'); setTimeout(() => el.classList.remove(cls, 'shake'), ms); };
 
-/* Multiple choice ve True/False: items = [{q, opts, ans, fixed?}]  (True/False: opts:["True","False"], fixed:true) */
+/* Multiple choice ve True/False: items = [{q, opts, ans, fixed?}]  (True/False: opts:["True","False"], fixed:true)
+   Cevap durumu /card-mode.js içindeki ortak durumdadır; sayfa ile kart görünümü aynı cevapları gösterir. */
 function renderChoice(id, items) {
   const box = document.getElementById(id);
-  box.innerHTML = items.map((it, n) => `
+  const qs = items.map((it, n) => ({ id: id + '_' + n, q: it.q, opts: it.opts, ans: it.ans, fixed: !!it.fixed }));
+  const refresh = q => { const el = document.getElementById('opts_' + q.id); if (el) el.innerHTML = CardMode.choice.html(q); };
+  box.innerHTML = qs.map((q, n) => `
     <div class="quiz-item">
-      <p class="q-text">${n + 1}. ${it.q}</p>
-      <div class="opt-list${it.fixed ? ' two-col' : ''}">
-        ${(it.fixed ? it.opts : shuffle(it.opts)).map(o => `<button type="button" class="opt-btn" data-v="${o}">${o}</button>`).join('')}
-      </div>
+      <p class="q-text">${n + 1}. ${q.q}</p>
+      <div class="opt-list${q.fixed ? ' two-col' : ''}" id="opts_${q.id}">${CardMode.choice.html(q)}</div>
     </div>`).join('');
-  box.querySelectorAll('.quiz-item').forEach((card, n) => {
-    card.querySelectorAll('.opt-btn').forEach(btn => btn.addEventListener('click', () => {
-      if (btn.dataset.v === items[n].ans) {
-        card.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
-        btn.classList.add('correct', 'pop');
-      } else { btn.classList.add('wrong', 'shake'); setTimeout(() => btn.classList.remove('shake'), 300); }
-    }));
-  });
+  box.onclick = e => {
+    const b = e.target.closest('.opt-btn');
+    if (b && !b.disabled) CardMode.choice.answer(qs.find(x => x.id === b.dataset.q), +b.dataset.i, 'page', refresh);
+  };
+  return { kind: 'choice', qs, refresh };
 }
 
 /* Matching: pairs = [{l, r}], extras = ek (fazladan) sağ seçenekler. Önce soldan, sonra sağdan seç. */
@@ -157,31 +157,51 @@ function renderMatch(id, pairs, extras = []) {
 /* Fill in the blank: items = [{s:"I ___ a teacher.", ans:"am" veya ["am"]}] */
 function renderFill(id, items) {
   const box = document.getElementById(id);
-  box.innerHTML = items.map((it, n) => {
+  const its = items.map((it, n) => ({ id: id + '_' + n, s: it.s, q: it.s.replace('___', '_____'), ans: it.ans }));
+  const sync = it => {
+    const row = document.getElementById('row_' + it.id);
+    if (!row) return;
+    const st = CardMode.typed.get(it.id);
+    CardMode.typed.style(row.querySelector('input'), st);
+    row.querySelector('button').style.display = st.done ? 'none' : '';
+  };
+  box.innerHTML = its.map((it, n) => {
     const [a, b] = it.s.split('___');
-    return `<div class="quiz-item-row"><span>${n + 1}. ${a}<input type="text" class="custom-input gap" autocomplete="off" autocapitalize="off" spellcheck="false">${b}</span><button type="button" class="action-btn">Check</button></div>`;
+    return `<div class="quiz-item-row" id="row_${it.id}" data-id="${it.id}"><span>${n + 1}. ${a}<input type="text" class="custom-input gap" autocomplete="off" autocapitalize="off" spellcheck="false">${b}</span><button type="button" class="action-btn">Check</button></div>`;
   }).join('');
-  box.querySelectorAll('.quiz-item-row').forEach((row, n) => {
-    const inp = row.querySelector('input'), btn = row.querySelector('button'), ok = [].concat(items[n].ans).map(norm);
+  its.forEach(it => {
+    const row = document.getElementById('row_' + it.id), inp = row.querySelector('input'), btn = row.querySelector('button');
     const check = () => {
-      if (ok.includes(norm(inp.value))) { inp.classList.add('correct', 'pop'); inp.disabled = true; btn.style.display = 'none'; }
-      else flash(inp);
+      const ok = CardMode.typed.check(it, inp.value);
+      sync(it);
+      if (ok) inp.classList.add('pop'); else flash(inp, 'shake');
     };
     btn.addEventListener('click', check);
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+    inp.addEventListener('input', () => { const st = CardMode.typed.get(it.id); st.value = inp.value; st.bad = false; inp.classList.remove('wrong'); });
+    sync(it);
   });
+  return { kind: 'fill', its, sync };
 }
 
 /* Unscramble: items = [{words:["work","hospital","doctors","at","a"], ans:"Doctors work at a hospital."}] */
 function renderOrder(id, items) {
   const box = document.getElementById(id);
   box.innerHTML = items.map((it, n) => `
-    <div class="quiz-item">
+    <div class="quiz-item" data-oid="${id}_${n}">
       <p class="q-text">${n + 1}. Put the words in the correct order.</p>
       <div class="order-line"></div>
       <div class="pool-box" style="margin:0"></div>
       <div class="btn-row"><button type="button" class="action-btn chk">Check</button><button type="button" class="tr-btn rst">Reset</button></div>
     </div>`).join('');
+  const solve = (oid, got) => {
+    const card = box.querySelector(`[data-oid="${oid}"]`);
+    if (!card || card.dataset.done) return;
+    const it = items[+oid.split('_').pop()], line = card.querySelector('.order-line');
+    card.dataset.done = '1'; line.textContent = got || it.ans; line.classList.add('correct', 'pop');
+    card.querySelector('.btn-row').style.display = 'none'; card.querySelector('.pool-box').style.display = 'none';
+  };
+  const isDone = oid => { const card = box.querySelector(`[data-oid="${oid}"]`); return !!(card && card.dataset.done); };
   box.querySelectorAll('.quiz-item').forEach((card, n) => {
     const it = items[n], line = card.querySelector('.order-line'), pool = card.querySelector('.pool-box');
     const fill = () => {
@@ -196,12 +216,10 @@ function renderOrder(id, items) {
     card.querySelector('.rst').addEventListener('click', () => { if (!card.dataset.done) fill(); });
     card.querySelector('.chk').addEventListener('click', () => {
       const got = [...line.children].map(c => c.textContent).join(' ');
-      if (norm(got) === norm(it.ans)) {
-        card.dataset.done = '1'; line.textContent = it.ans; line.classList.add('correct', 'pop');
-        card.querySelector('.btn-row').style.display = 'none'; pool.style.display = 'none';
-      } else flash(line, 'wrong', 500);
+      if ([it.ans, ...(it.alt || [])].some(a => norm(got) === norm(a))) solve(card.dataset.oid, got); else flash(line, 'wrong', 500);
     });
   });
+  return { kind: 'order', its: items.map((it, n) => ({ id: id + '_' + n, words: it.words, ans: it.ans, alt: it.alt })), solve, isDone, rerender: () => renderOrder(id, items) };
 }
 
 /* Kısa açık uçlu soru (kişisel cevap): qs = ["What is your favourite hobby?", ...]  En az 3 kelime yazınca Done çalışır. */
@@ -281,7 +299,10 @@ function initZoom() {
   document.querySelectorAll('.activity-card').forEach(card => {
     const btn = document.createElement('button');
     btn.type = 'button'; btn.className = 'zoom-btn'; btn.textContent = '🔍 Enlarge';
-    btn.addEventListener('click', () => card === zoomedCard ? closeZoom() : openZoom(card));
+    btn.addEventListener('click', () => {
+      if (card.dataset.cards) { CardMode.open(card.dataset.cards, card); return; }   // kart modu (choice, tf, fill, order)
+      card === zoomedCard ? closeZoom() : openZoom(card);
+    });
     card.querySelector('.card-header').appendChild(btn);
   });
   window.addEventListener('keydown', e => { if (e.key === 'Escape') closeZoom(); });
@@ -312,11 +333,28 @@ const RENDER = {
   open:   s => renderOpen('p_' + s.id, s.qs),
   sort:   s => renderSort('p_' + s.id, s.items, s.done || undefined)
 };
-window.onload = () => {
-  SECTIONS.forEach(s => { richWalk(s); RENDER[s.type](s); });
-  initZoom(); initTranslation();
-};
 
+/* ---- Kart modu: choice, tf, fill, order bölümleri Enlarge'de tek tek büyük kartla gösterilir (/card-mode.js).
+        match, sort ve open eski Enlarge ile kalır (öğelerin hepsinin aynı anda görünmesi gerekir).
+        Bölümde "cards": false yazılırsa kart modu kapatılır. Bölümde story varsa önce okuma ekranı gelir. ---- */
+function setupCards(s, card, info) {
+  if (!info || !info.kind || s.cards === false) return;
+  let cfg;
+  if (info.kind === 'choice') cfg = CardMode.choice.card(info.qs, { refresh: info.refresh, reset: () => info.qs.forEach(info.refresh) });
+  else if (info.kind === 'fill') cfg = CardMode.typed.card(info.its, { sync: info.sync, reset: () => info.its.forEach(info.sync) });
+  else if (info.kind === 'order') cfg = CardMode.unscramble.card(info.its, { inlineDone: info.isDone, solveInline: info.solve, reset: info.rerender });
+  const story = card.querySelector('.story-box'), trEl = card.querySelector('.tr-text');
+  if (story) cfg.intro = tr => `<div class="${tr && trEl ? 'co-two' : ''}"><div class="co-text">${story.innerHTML}</div>${tr && trEl ? `<div class="co-text tr">${trEl.innerHTML}</div>` : ''}</div>`
+    + (trEl ? `<button type="button" id="coTrBtn" class="co-ghost co-tr">${tr ? '🇹🇷 Hide Türkçe' : '🇹🇷 Türkçesi'}</button>` : '');
+  card.dataset.cards = s.id;
+  CardMode.register(s.id, cfg);
+}
+
+window.onload = () => {
+  const cards = [...document.querySelectorAll('.activity-card')];
+  SECTIONS.forEach((s, i) => { richWalk(s); setupCards(s, cards[i], RENDER[s.type](s)); });
+  initZoom(); initTranslation(); CardMode.init();
+};
 </script>
 <script src="/back.js" data-href="/7/worksheets/un3/g7_un3_worksheets.html"></script>
 </body>

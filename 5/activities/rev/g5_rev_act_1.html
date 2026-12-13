@@ -418,6 +418,7 @@
 </style>
 <link rel="stylesheet" href="/theme.css">
     <link rel="stylesheet" href="/buttons.css">
+    <link rel="stylesheet" href="/card-mode.css?v=5">
 </head>
 <body>
     <div id="navbar-placeholder" style="min-height: 0px;"></div>
@@ -431,7 +432,7 @@
 
         <main class="space-y">
             <!-- WHO AM I? (JOBS) -->
-            <section class="activity-card">
+            <section class="activity-card" data-cards="jobs">
                 <div class="card-header">
                     <div class="card-icon" style="background: var(--primary-soft); color: var(--primary);">💼</div>
                     <div class="card-title">
@@ -443,7 +444,7 @@
             </section>
 
             <!-- WHERE AM I? (PLACES) -->
-            <section class="activity-card">
+            <section class="activity-card" data-cards="places">
                 <div class="card-header">
                     <div class="card-icon" style="background: var(--pink-soft); color: var(--pink);">🏪</div>
                     <div class="card-title">
@@ -480,76 +481,85 @@
         </main>
     </div>
 
+    <script src="/card-mode.js?v=5"></script>
     <script>
         // --- DATA & LOGIC ---
         const jobsData = [
-            { duty: "I help sick people in a hospital.", job: "Doctor", opts: ["Farmer", "Doctor", "Singer"], id: "j1" },
-            { duty: "I grow fruits and vegetables on a farm.", job: "Farmer", opts: ["Farmer", "Teacher", "Police Officer"], id: "j2" },
-            { duty: "I teach English to students.", job: "Teacher", opts: ["Singer", "Doctor", "Teacher"], id: "j3" },
-            { duty: "I keep the city safe.", job: "Police Officer", opts: ["Police Officer", "Farmer", "Singer"], id: "j4" }
+            { q: "I help sick people in a hospital.", ans: "Doctor", opts: ["Farmer", "Doctor", "Singer"], id: "j1" },
+            { q: "I grow fruits and vegetables on a farm.", ans: "Farmer", opts: ["Farmer", "Teacher", "Police Officer"], id: "j2" },
+            { q: "I teach English to students.", ans: "Teacher", opts: ["Singer", "Doctor", "Teacher"], id: "j3" },
+            { q: "I keep the city safe.", ans: "Police Officer", opts: ["Police Officer", "Farmer", "Singer"], id: "j4" }
         ];
+        const placesData = [
+            { q: "1. You can buy fresh bread here in the morning.", ans: "bakery", id: "p1" },
+            { q: "2. You can see historical objects here.", ans: "museum", id: "p2" },
+            { q: "3. You can buy medicine here when you are sick.", ans: "chemist's", id: "p3" },
+            { q: "4. You can watch new films with your friends here.", ans: "cinema", id: "p4" }
+        ];
+
+        // ----- Part A: jobs (answers are shared with the card view: card-mode.js) -----
+        function refreshJob(j) {
+            document.getElementById(`jobOpts-${j.id}`).innerHTML = CardMode.choice.html(j);
+        }
 
         function renderJobs() {
-            document.getElementById('jobsContainer').innerHTML = jobsData.map(j => {
-                const shuffledOpts = [...j.opts].sort(() => Math.random() - 0.5);
-                return `
+            const box = document.getElementById('jobsContainer');
+            box.innerHTML = jobsData.map(j => `
                 <div class="quiz-item">
-                    <p>"${j.duty}"</p>
-                    <div style="display:flex; flex-direction:column; gap:10px;" id="jobOpts-${j.id}">
-                        ${shuffledOpts.map(o => `<button data-job="${j.id}" class="opt-btn">${o}</button>`).join('')}
-                    </div>
-                </div>`;
-            }).join('');
-
-            document.querySelectorAll('#jobsContainer .opt-btn').forEach(btn => {
-                btn.addEventListener('click', () => checkJob(btn.dataset.job, btn));
-            });
+                    <p>"${j.q}"</p>
+                    <div style="display:flex; flex-direction:column; gap:10px;" id="jobOpts-${j.id}">${CardMode.choice.html(j)}</div>
+                </div>`).join('');
+            box.onclick = e => {
+                const b = e.target.closest('.opt-btn');
+                if (b && !b.disabled) CardMode.choice.answer(jobsData.find(j => j.id === b.dataset.q), +b.dataset.i, 'page', refreshJob);
+            };
         }
 
-        function checkJob(id, btn) {
-            const correct = jobsData.find(j => j.id === id).job;
-            if (btn.innerText.trim() === correct) {
-                const parent = document.getElementById(`jobOpts-${id}`);
-                parent.querySelectorAll('button').forEach(b => b.disabled = true);
-                btn.classList.add('correct', 'pop');
-            } else {
-                btn.classList.add('wrong', 'shake');
-                setTimeout(() => btn.classList.remove('shake'), 300);
-            }
-        }
-
-        const placesData = [
-            { clue: "1. You can buy fresh bread here in the morning.", ans: "bakery", id: "p1" },
-            { clue: "2. You can see historical objects here.", ans: "museum", id: "p2" },
-            { clue: "3. You can buy medicine here when you are sick.", ans: "chemist's", id: "p3" },
-            { clue: "4. You can watch new films with your friends here.", ans: "cinema", id: "p4" }
-        ];
-
+        // ----- Part B: places -----
         function renderPlaces() {
             document.getElementById('placesContainer').innerHTML = placesData.map(p => `
                 <div class="quiz-item-row">
-                    <span>${p.clue}</span>
+                    <span>${p.q}</span>
                     <div style="display:flex; gap:10px;">
-                        <input type="text" id="in-${p.id}" placeholder="Type place..." class="custom-input">
+                        <input type="text" id="in-${p.id}" placeholder="Type place..." class="custom-input" autocomplete="off">
                         <button onclick="checkPlace('${p.id}')" class="action-btn">Check</button>
                     </div>
                 </div>
             `).join('');
+            placesData.forEach(p => {
+                const inp = document.getElementById(`in-${p.id}`);
+                CardMode.typed.style(inp, CardMode.typed.get(p.id));
+                inp.addEventListener('input', () => {
+                    const s = CardMode.typed.get(p.id);
+                    s.value = inp.value;
+                    s.bad = false;
+                    inp.classList.remove('wrong');
+                });
+            });
         }
 
         function checkPlace(id) {
+            const p = placesData.find(x => x.id === id);
             const input = document.getElementById(`in-${id}`);
-            const val = input.value.trim().toLowerCase().replace(/['`’]/g, "");
-            const target = placesData.find(p => p.id === id).ans.toLowerCase().replace(/['`’]/g, "");
+            const ok = CardMode.typed.check(p, input.value);
+            CardMode.typed.style(input, CardMode.typed.get(id));
+            if (!ok) CardMode.flash(input, 'shake');
+        }
 
-            if (val === target) {
-                input.classList.remove('wrong');
-                input.classList.add('correct');
-                input.disabled = true;
-            } else {
-                input.classList.add('wrong', 'shake');
-                setTimeout(() => input.classList.remove('shake'), 300);
-            }
+        function setupCards() {
+            CardMode.register('jobs', CardMode.choice.card(jobsData, {
+                quote: true,
+                refresh: refreshJob,
+                reset: renderJobs
+            }));
+            CardMode.register('places', CardMode.typed.card(placesData, {
+                placeholder: 'Type place...',
+                sync: p => {
+                    const inp = document.getElementById(`in-${p.id}`);
+                    if (inp) CardMode.typed.style(inp, CardMode.typed.get(p.id));
+                },
+                reset: renderPlaces
+            }));
         }
 
         const foodData = [
@@ -665,6 +675,7 @@
                 btn.className = 'zoom-btn';
                 btn.textContent = '🔍 Enlarge';
                 btn.addEventListener('click', () => {
+                    if (card.dataset.cards) { CardMode.open(card.dataset.cards, card); return; }
                     card === zoomedCard ? closeZoom() : openZoom(card);
                 });
                 card.querySelector('.card-header').appendChild(btn);
@@ -678,6 +689,8 @@
             renderPlaces();
             renderFood();
             initZoom();
+            setupCards();
+            CardMode.init();
         };
     </script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"701fb242892d47c08ed8ae1dcd5529b0","r":1,"spa":2}' crossorigin="anonymous"></script>

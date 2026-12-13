@@ -624,6 +624,7 @@
     </style>
     <link rel="stylesheet" href="/theme.css">
     <link rel="stylesheet" href="/buttons.css">
+<link rel="stylesheet" href="/card-mode.css?v=5">
 </head>
 <body>
     <div id="navbar-placeholder" style="min-height: 0px;"></div>
@@ -733,6 +734,7 @@
 
     </div>
 
+    <script src="/card-mode.js?v=5"></script>
     <script>
         // ---------- DATA ----------
 
@@ -896,51 +898,16 @@
 
         // ---------- PART 2 ----------
         function renderSection2() {
-            const container = document.getElementById('sec2List');
-            container.innerHTML = '';
-
-            sec2Data.forEach((item, qIdx) => {
-                const card = document.createElement('div');
-                card.className = 'quiz-card';
-
-                const qTitle = document.createElement('div');
-                qTitle.className = 'quiz-q';
-                qTitle.innerHTML = `<span class="q-num">${qIdx + 1}</span> <span>${item.q}</span>`;
-                card.appendChild(qTitle);
-
-                const optGrid = document.createElement('div');
-                optGrid.className = 'options-grid';
-
-                item.options.forEach((opt, optIdx) => {
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.className = 'opt-btn';
-                    const label = document.createElement('span');
-                    label.innerText = opt;
-                    btn.appendChild(label);
-
-                    if (sec2Answers[qIdx] !== undefined) {
-                        if (optIdx === item.correct) {
-                            btn.classList.add('correct');
-                        } else if (sec2Answers[qIdx] === optIdx) {
-                            btn.classList.add('wrong');
-                        }
-                    }
-
-                    btn.onclick = () => {
-                        sec2Answers[qIdx] = optIdx;
-                        renderSection2();
-                    };
-
-                    optGrid.appendChild(btn);
-                });
-
-                card.appendChild(optGrid);
-                container.appendChild(card);
+            CardMode.page.choice({
+                key: 'mcq', id: 'mc', section: document.getElementById('sec2'), container: 'sec2List',
+                items: sec2Data.map(d => ({ q: d.q, opts: d.options, ans: d.options[d.correct] })),
+                wrap: 'quiz-card', grid: 'options-grid',
+                qHTML: (q, n) => '<div class="quiz-q"><span class="q-num">' + (n + 1) + '</span> <span>' + q + '</span></div>'
             });
         }
 
         // ---------- PART 3 ----------
+        let fillCard = null;
         function renderSection3() {
             const container = document.getElementById('sec3List');
             container.innerHTML = '';
@@ -959,30 +926,45 @@
             });
         }
 
+        function initFillCards() {
+            fillCard = CardMode.page.fill({
+                key: 'fill', id: 'fl', section: document.getElementById('sec3'),
+                items: sec3Data.map(d => ({ q: d.textBefore + '___' + d.textAfter, ans: [d.answer] })),
+                paint: (i, st) => {
+                    const input = document.getElementById(`fill_${i}`), fb = document.getElementById(`fb_${i}`);
+                    if (!input) return;
+                    if (st.done) {
+                        input.value = st.value; input.className = 'blank-input correct'; input.readOnly = true;
+                        fb.className = 'feedback-text correct'; fb.innerText = '✓ Doğru!';
+                    } else {
+                        input.readOnly = false; input.classList.remove('correct');
+                        if (!st.value && !input.value) { input.className = 'blank-input'; fb.className = 'feedback-text'; fb.innerText = ''; }
+                    }
+                }
+            });
+            fillCard.paintAll();
+        }
+
         function checkSection3() {
             sec3Data.forEach((item, idx) => {
                 const input = document.getElementById(`fill_${idx}`);
                 const fb = document.getElementById(`fb_${idx}`);
-                const val = input.value.trim().toLowerCase();
-
-                if (val === item.answer.toLowerCase()) {
-                    input.className = 'blank-input correct';
-                    fb.className = 'feedback-text correct';
-                    fb.innerText = '✓ Doğru!';
-                } else {
-                    input.className = 'blank-input wrong';
-                    fb.className = 'feedback-text wrong';
-                    fb.innerText = `✕ (Doğru: ${item.answer})`;
-                }
+                const val = input.value.trim();
+                if (val !== '' && fillCard.check(idx, val)) return;
+                input.className = 'blank-input wrong';
+                fb.className = 'feedback-text wrong';
+                fb.innerText = `✕ (Doğru: ${item.answer})`;
             });
         }
 
         function resetSection3() {
+            if (fillCard) fillCard.its.forEach(it => { delete CardMode.typed.state[it.id]; });
             sec3Data.forEach((item, idx) => {
                 const input = document.getElementById(`fill_${idx}`);
                 const fb = document.getElementById(`fb_${idx}`);
                 if (input) {
                     input.value = '';
+                    input.readOnly = false;
                     input.className = 'blank-input';
                 }
                 if (fb) {
@@ -1134,6 +1116,7 @@
                 btn.className = 'zoom-btn';
                 btn.textContent = '🔍 Enlarge';
                 btn.addEventListener('click', () => {
+                    if (card.dataset.cards) { CardMode.open(card.dataset.cards, card); return; }
                     card === zoomedCard ? closeZoom() : openZoom(card);
                 });
                 card.querySelector('.card-header').appendChild(btn);
@@ -1158,6 +1141,8 @@
             renderSection3();
             renderSection5();
             initZoom();
+            initFillCards();
+            CardMode.init();
         };
     </script>
 <script src="/back.js" data-href="/7/worksheets/un1/g7_un1_worksheets.html"></script>

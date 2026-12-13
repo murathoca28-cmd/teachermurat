@@ -610,6 +610,7 @@
     </style>
     <link rel="stylesheet" href="/theme.css">
     <link rel="stylesheet" href="/buttons.css">
+<link rel="stylesheet" href="/card-mode.css?v=5">
 </head>
 <body>
     <div id="navbar-placeholder" style="min-height: 0px;"></div>
@@ -728,6 +729,7 @@
 
     </div>
 
+    <script src="/card-mode.js?v=5"></script>
     <script>
         // ---------- HELPERS ----------
         function shuffleArr(a) {
@@ -823,53 +825,13 @@
         ];
 
         function initMcq() {
-            const container = document.getElementById('mcqContainer');
-            let answered = 0, right = 0;
-
-            mcqData.forEach((item, qi) => {
-                const card = document.createElement('div');
-                card.className = 'quiz-card';
-
-                const qEl = document.createElement('div');
-                qEl.className = 'quiz-q';
-                qEl.innerHTML = '<span class="q-num">' + (qi + 1) + '</span><span></span>';
-                qEl.lastChild.textContent = item.q;
-                card.appendChild(qEl);
-
-                const grid = document.createElement('div');
-                grid.className = 'options-grid';
-                const opts = shuffleArr(item.options.map((t, i) => ({ t, ok: i === item.correct })));
-
-                opts.forEach(o => {
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.className = 'opt-btn';
-                    const label = document.createElement('span');
-                    label.textContent = o.t;
-                    btn.appendChild(label);
-                    btn._ok = o.ok;
-
-                    btn.addEventListener('click', () => {
-                        const all = grid.querySelectorAll('.opt-btn');
-                        all.forEach(b => { b.disabled = true; if (b._ok) b.classList.add('correct'); });
-                        if (o.ok) {
-                            right++;
-                            btn.classList.add('pop');
-                        } else {
-                            btn.classList.add('wrong', 'shake');
-                        }
-                        answered++;
-                        if (answered === mcqData.length) {
-                            showBanner('mcqFeedback', right === mcqData.length ? 'ok' : 'mid',
-                                'Part 1 completed! ' + right + '/' + mcqData.length + ' correct. ' + (right === mcqData.length ? 'Great job! 🌟' : 'Good effort! 👍'));
-                            markSectionComplete(1);
-                        }
-                    });
-                    grid.appendChild(btn);
-                });
-
-                card.appendChild(grid);
-                container.appendChild(card);
+            CardMode.page.choice({
+                key: 'mcq', id: 'mc', section: document.getElementById('section-1'), container: 'mcqContainer',
+                items: mcqData.map(d => ({ q: d.q, opts: d.options, ans: d.options[d.correct] })),
+                wrap: 'quiz-card', grid: 'options-grid',
+                qHTML: (q, n) => '<div class="quiz-q"><span class="q-num">' + (n + 1) + '</span><span>' + q + '</span></div>',
+                onComplete: () => { showBanner('mcqFeedback', 'ok', 'Part 1 completed! Great job! 🌟'); markSectionComplete(1); },
+                onReset: () => { document.getElementById('mcqFeedback').classList.remove('show'); }
             });
         }
 
@@ -1071,61 +1033,16 @@
         const tfSelected = {};
 
         function initTf() {
-            const container = document.getElementById('tfContainer');
-            tfData.forEach((item, idx) => {
-                const row = document.createElement('div');
-                row.className = 'tf-row';
-                row.id = 'tfRow' + idx;
-
-                const text = document.createElement('div');
-                text.className = 'tf-text';
-                text.textContent = (idx + 1) + '. ' + item.text;
-                row.appendChild(text);
-
-                const mark = document.createElement('span');
-                mark.className = 'tf-mark';
-                row.appendChild(mark);
-
-                const btns = document.createElement('div');
-                btns.className = 'tf-btns';
-                [true, false].forEach(val => {
-                    const b = document.createElement('button');
-                    b.type = 'button';
-                    b.className = 'tf-btn';
-                    b.textContent = val ? 'True' : 'False';
-                    b.addEventListener('click', () => {
-                        tfSelected[idx] = val;
-                        btns.querySelectorAll('.tf-btn').forEach(x => x.classList.remove('selected'));
-                        b.classList.add('selected');
-                        row.classList.remove('correct', 'wrong');
-                        mark.textContent = '';
-                    });
-                    btns.appendChild(b);
-                });
-                row.appendChild(btns);
-                container.appendChild(row);
-            });
-
-            document.getElementById('checkTfBtn').addEventListener('click', () => {
-                if (Object.keys(tfSelected).length < tfData.length) {
-                    showBanner('tfFeedback', 'mid', 'Please answer all the questions.');
-                    return;
-                }
-                let correct = 0;
-                tfData.forEach((item, idx) => {
-                    const row = document.getElementById('tfRow' + idx);
-                    const ok = tfSelected[idx] === item.answer;
-                    row.classList.remove('correct', 'wrong');
-                    row.classList.add(ok ? 'correct' : 'wrong');
-                    row.querySelector('.tf-mark').textContent = ok ? '✓' : '✕';
-                    if (ok) correct++;
-                });
-                if (correct === tfData.length) {
-                    showBanner('tfFeedback', 'ok', 'Part 4 completed! ' + correct + '/' + tfData.length + ' correct. You understood the text very well! 📚');
-                    markSectionComplete(4);
-                } else {
-                    showBanner('tfFeedback', 'mid', correct + '/' + tfData.length + ' correct. Read the text again and change the red ones.');
-                }
+            document.getElementById('checkTfBtn').closest('.btn-group').style.display = 'none';
+            const sec = document.getElementById('section-4');
+            CardMode.page.choice({
+                key: 'tf', id: 'tf', section: sec, container: 'tfContainer',
+                items: tfData.map(d => ({ q: d.text, opts: ['True', 'False'], ans: d.answer ? 'True' : 'False', fixed: true })),
+                wrap: 'quiz-card', grid: 'options-grid',
+                qHTML: (q, n) => '<div class="quiz-q"><span class="q-num">' + (n + 1) + '</span><span>' + q + '</span></div>',
+                story: sec.querySelector('.story-box'), tr: document.getElementById('trText'),
+                onComplete: () => { showBanner('tfFeedback', 'ok', 'Part 4 completed! You understood the text very well! 📚'); markSectionComplete(4); },
+                onReset: () => { document.getElementById('tfFeedback').classList.remove('show'); }
             });
         }
 
@@ -1181,6 +1098,7 @@
                 btn.className = 'zoom-btn';
                 btn.textContent = '🔍 Enlarge';
                 btn.addEventListener('click', () => {
+                    if (card.dataset.cards) { CardMode.open(card.dataset.cards, card); return; }
                     card === zoomedCard ? closeZoom() : openZoom(card);
                 });
                 card.querySelector('.card-header').appendChild(btn);
@@ -1207,6 +1125,7 @@
             renderDrag();
             initTf();
             initZoom();
+            CardMode.init();
         };
     </script>
 <script src="/back.js" data-href="/7/worksheets/un1/g7_un1_worksheets.html"></script>

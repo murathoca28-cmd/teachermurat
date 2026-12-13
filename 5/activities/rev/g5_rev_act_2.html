@@ -381,6 +381,7 @@
     </style>
     <link rel="stylesheet" href="/theme.css">
     <link rel="stylesheet" href="/buttons.css">
+    <link rel="stylesheet" href="/card-mode.css?v=5">
 </head>
 <body>
     <div id="navbar-placeholder" style="min-height: 0px;"></div>
@@ -394,7 +395,7 @@
 
         <main class="space-y" style="gap:22px;">
             <!-- PART A: EXPRESSIONS & IDIOMS MATCHING -->
-            <section class="activity-card">
+            <section class="activity-card" data-cards="idioms">
                 <div class="card-header">
                     <div class="card-icon" style="background: var(--pink-soft); color: var(--pink);">✨</div>
                     <div class="card-title">
@@ -422,7 +423,7 @@
             </section>
 
             <!-- PART C: UNSCRAMBLE CLASSROOM RULES -->
-            <section class="activity-card">
+            <section class="activity-card" data-cards="unscramble">
                 <div class="card-header">
                     <div class="card-icon" style="background: var(--blue-soft); color: var(--blue);">📝</div>
                     <div class="card-title">
@@ -435,6 +436,7 @@
         </main>
     </div>
 
+    <script src="/card-mode.js?v=5"></script>
     <script>
         // --- PART A: IDIOMS DATA & LOGIC ---
         const idiomsData = [
@@ -503,6 +505,7 @@
                 slot.textContent = "✓  " + chosen;
                 slot.classList.add('correct', 'pop');
                 slot.dataset.locked = "true";
+                (CH_STATE[id] || (CH_STATE[id] = { done: false, wrong: [] })).done = true;
             } else {
                 slot.textContent = "✕  " + chosen;
                 slot.classList.add('wrong', 'shake');
@@ -664,6 +667,51 @@
             }
         }
 
+        // ----- CARD MODE for Act 2 (engine: /card-mode.js) -----
+        const CH_STATE = CardMode.choice.state;
+
+        // Part A: each situation gets 3 answers (the right one + 2 clearly wrong ones)
+        const idiomDistractors = {
+            i1: ["Yes, it fits like a glove.", "I'm sorry to hear that."],
+            i2: ["Yes, it's raining cats and dogs.", "Sure, let's break the ice."],
+            i3: ["Sure, let's break the ice.", "Feel free to use this!"],
+            i4: ["Sure, let's break the ice.", "Yes, it fits like a glove."],
+            i5: ["Feel free to use this!", "Yes, it's raining cats and dogs."],
+            i6: ["I'm sorry to hear that.", "Yes, it fits like a glove."]
+        };
+        idiomsData.forEach(it => { it.opts = [it.ans, ...idiomDistractors[it.id]]; });
+
+        function lockIdiomInline(id) {
+            const item = idiomsData.find(x => x.id === id);
+            const slot = document.getElementById(`slot-${id}`);
+            if (!slot) return;
+            slot.textContent = "✓  " + item.ans;
+            slot.classList.remove('wrong');
+            slot.classList.add('correct');
+            slot.dataset.locked = "true";
+        }
+
+        // Part C: used when a sentence is solved in the card view
+        function solveInline(id) {
+            const zone = document.getElementById(`zone-${id}`);
+            if (!zone || zone.dataset.locked === "true") return;
+            (userUnscrambleState[id] || []).slice().forEach(x => undoUnscrambleWord(id, x.wIdx));
+            unscrambleData.find(u => u.id === id).words.forEach((w, k) => clickUnscrambleWord(id, k));
+        }
+
+        function setupCardConfigs() {
+            CardMode.register('idioms', CardMode.choice.card(idiomsData, {
+                long: true,
+                refresh: q => { if (CH_STATE[q.id] && CH_STATE[q.id].done) lockIdiomInline(q.id); },
+                reset: () => { selectedIdiom = null; renderIdioms(); }
+            }));
+            CardMode.register('unscramble', CardMode.unscramble.card(unscrambleData, {
+                inlineDone: id => { const z = document.getElementById(`zone-${id}`); return !!z && z.dataset.locked === "true"; },
+                solveInline: solveInline,
+                reset: renderUnscramble
+            }));
+        }
+
         // --- ENLARGE A SECTION TO FILL THE SCREEN ---
         let zoomedCard = null;
 
@@ -716,6 +764,7 @@
                 btn.className = 'zoom-btn';
                 btn.textContent = '🔍 Enlarge';
                 btn.addEventListener('click', () => {
+                    if (card.dataset.cards) { CardMode.open(card.dataset.cards, card); return; }
                     card === zoomedCard ? closeZoom() : openZoom(card);
                 });
                 card.querySelector('.card-header').appendChild(btn);
@@ -730,6 +779,8 @@
             renderMatching();
             renderUnscramble();
             initZoom();
+            setupCardConfigs();
+            CardMode.init();
         };
     </script>
 <script src="/back.js" data-href="/5/worksheets/rev/g5_rev_worksheets.html"></script>

@@ -425,6 +425,7 @@
     </style>
     <link rel="stylesheet" href="/theme.css">
     <link rel="stylesheet" href="/buttons.css">
+    <link rel="stylesheet" href="/card-mode.css?v=5">
 </head>
 <body>
     <div id="navbar-placeholder" style="min-height: 0px;"></div>
@@ -438,7 +439,7 @@
 
         <main class="space-y" style="gap:22px;">
             <!-- SARAH'S SHOW AND TELL STORY -->
-            <section class="activity-card">
+            <section class="activity-card" data-cards="story">
                 <div class="card-header">
                     <div class="card-icon" style="background: var(--primary-soft); color: var(--primary);">📖</div>
                     <div class="card-title">
@@ -484,7 +485,7 @@
             </section>
 
             <!-- WEATHER & CLOTHES -->
-            <section class="activity-card">
+            <section class="activity-card" data-cards="weather">
                 <div class="card-header">
                     <div class="card-icon" style="background: var(--blue-soft); color: var(--blue);">🌦️</div>
                     <div class="card-title">
@@ -497,6 +498,7 @@
         </main>
     </div>
 
+    <script src="/card-mode.js?v=5"></script>
     <script>
         // --- SARAH QUIZ DATA & LOGIC ---
         const sarahQuestions = [
@@ -519,33 +521,45 @@
             { q: "6. In summer, the weather is ______.", opts: ["cold and snowy", "hot and sunny", "freezing"], ans: "hot and sunny", id: "wq6" }
         ];
 
-        function renderQuiz(containerId, questions) {
-            const container = document.getElementById(containerId);
-            container.innerHTML = questions.map(sq => {
-                const shuffledOpts = [...sq.opts].sort(() => Math.random() - 0.5);
-                return `
-                <div class="quiz-item">
-                    <p class="q-text">${sq.q}</p>
-                    <div class="opt-list" id="sqOpts-${sq.id}">
-                        ${shuffledOpts.map(o => `<button type="button" data-q="${sq.id}" class="opt-btn">${o}</button>`).join('')}
-                    </div>
-                </div>`;
-            }).join('');
-            container.querySelectorAll('.opt-btn').forEach(btn => {
-                btn.addEventListener('click', () => checkAnswer(btn.dataset.q, btn));
-            });
+        function refreshQuizInline(q) {
+            document.getElementById(`sqOpts-${q.id}`).innerHTML = CardMode.choice.html(q);
         }
 
-        function checkAnswer(id, btn) {
-            const correct = [...sarahQuestions, ...weatherQuestions].find(q => q.id === id).ans;
-            if (btn.innerText.trim() === correct) {
-                const parent = document.getElementById(`sqOpts-${id}`);
-                parent.querySelectorAll('button').forEach(b => b.disabled = true);
-                btn.classList.add('correct', 'pop');
-            } else {
-                btn.classList.add('wrong', 'shake');
-                setTimeout(() => btn.classList.remove('shake'), 300);
-            }
+        function renderQuiz(containerId, questions) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = questions.map(q => `
+                <div class="quiz-item">
+                    <p class="q-text">${q.q}</p>
+                    <div class="opt-list" id="sqOpts-${q.id}">${CardMode.choice.html(q)}</div>
+                </div>`).join('');
+            container.onclick = e => {
+                const b = e.target.closest('.opt-btn');
+                if (b && !b.disabled) CardMode.choice.answer(questions.find(x => x.id === b.dataset.q), +b.dataset.i, 'page', refreshQuizInline);
+            };
+        }
+
+        function setupCardConfigs() {
+            const story = CardMode.choice.card(sarahQuestions, {
+                refresh: refreshQuizInline,
+                reset: () => renderQuiz('sarahQuizContainer', sarahQuestions)
+            });
+            story.intro = () => {
+                const tr = CardMode.state.tr;
+                const box = document.querySelector('.story-box');
+                const en = Array.from(box.childNodes).find(n => n.nodeType === 3 && n.textContent.trim().length > 20).textContent.trim();
+                const trText = document.getElementById('trText').textContent.trim();
+                return `
+                    <div class="${tr ? 'co-two' : ''}">
+                        <div class="co-text"><strong>💬 Sarah says:</strong><br>${en}</div>
+                        ${tr ? `<div class="co-text tr">${trText}</div>` : ''}
+                    </div>
+                    <button type="button" id="coTrBtn" class="co-ghost co-tr">${tr ? '🇹🇷 Hide Türkçe' : '🇹🇷 Türkçesi'}</button>`;
+            };
+            CardMode.register('story', story);
+            CardMode.register('weather', CardMode.choice.card(weatherQuestions, {
+                refresh: refreshQuizInline,
+                reset: () => renderQuiz('weatherQuizContainer', weatherQuestions)
+            }));
         }
 
         // --- TURKISH TRANSLATION TOGGLE ---
@@ -680,6 +694,7 @@
                 btn.className = 'zoom-btn';
                 btn.textContent = '🔍 Enlarge';
                 btn.addEventListener('click', () => {
+                    if (card.dataset.cards) { CardMode.open(card.dataset.cards, card); return; }
                     card === zoomedCard ? closeZoom() : openZoom(card);
                 });
                 card.querySelector('.card-header').appendChild(btn);
@@ -695,6 +710,8 @@
             renderClothes();
             initTranslation();
             initZoom();
+            setupCardConfigs();
+            CardMode.init();
         };
     </script>
 <script src="/back.js" data-href="/5/worksheets/rev/g5_rev_worksheets.html"></script>
