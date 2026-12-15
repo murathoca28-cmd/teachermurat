@@ -1,3 +1,6 @@
 # Ogrenci isimleri iceren yedek dosyalari siteye/GitHub'a girmesin
 *yedek*.json
 sinif-yildizlari/*.json
+
+# Claude cikti klasoru (siteye girmesin)
+Claude outputs/
