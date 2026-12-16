@@ -52,6 +52,7 @@
         document.getElementById('coSub').textContent = subEl ? subEl.textContent : '';
         document.getElementById('coIcon').innerHTML = section.querySelector('.card-icon').outerHTML;
         document.getElementById('cardOverlay').classList.add('open');
+        document.body.classList.add('cm-open');
         document.body.style.overflow = 'hidden';
         renderCard();
     }
@@ -60,6 +61,7 @@
         if (!cm.cfg) return;
         cm.cfg = null;
         document.getElementById('cardOverlay').classList.remove('open');
+        document.body.classList.remove('cm-open');
         document.body.style.overflow = '';
         ping();
     }
@@ -112,7 +114,8 @@
             stage.innerHTML = `
                 <div class="co-q">🎉 Well done!</div>
                 <div class="co-score">You answered ${x} / ${n} questions correctly.</div>
-                ${x < n ? '<div class="co-hint">Click a number above to finish the other questions.</div>' : ''}`;
+                ${x < n ? '<div class="co-hint">Click a number above to finish the other questions.</div>' : ''}
+                ${c.followUp ? `<button type="button" id="coFollow" class="co-ghost co-follow">${c.followUp.label} →</button>` : ''}`;
             next.textContent = '↻ Play again';
             return;
         }
@@ -143,6 +146,7 @@
             if (t.closest('#coClose')) { close(); return; }
             if (t.closest('#coBack')) { goBack(); return; }
             if (t.closest('#coNext')) { goNext(); return; }
+            if (t.closest('#coFollow')) { const f = cm.cfg.followUp; open(f.key, f.section); return; }
             if (t.closest('#coTrBtn')) { cm.tr = !cm.tr; renderCard(); return; }
             const dot = t.closest('[data-go]');
             if (dot) {
@@ -158,11 +162,11 @@
         ov.addEventListener('keydown', e => { if (cm.cfg && cm.cfg.onKey) cm.cfg.onKey(e); });
         window.addEventListener('keydown', e => {
             if (!cm.cfg) return;
-            if (e.key === 'Escape') { close(); return; }
+            if (e.key === 'Escape') { if (!(window.CardMode.escGuard && window.CardMode.escGuard())) close(); return; }
             if (e.target && e.target.tagName === 'INPUT') return;
             if (e.key === 'ArrowRight' && cm.idx < cm.cfg.n) goNext();
             if (e.key === 'ArrowLeft') goBack();
-        });
+        }, true);
     }
 
     // ---------- multiple choice ----------
@@ -442,12 +446,60 @@
         return its;
     }
 
+
+    // Okuma / dinleme sayfaları: sayfadaki <section> içindeki .question-card'ları (data-type="mc" | "sa") kart moduna çevirir.
+    // Kartta verilen doğru cevap sayfadaki radio / kutuya da yazılır, böylece sayfanın "Check Answers" düğmesi aynen çalışır.
+    function pageForm(o) {
+        const els = [...o.section.querySelectorAll('.question-card')];
+        if (!els.length) return null;
+        const mc = els[0].dataset.type === 'mc';
+        const q = el => el.querySelector('.question-text').textContent.trim();
+        let cfg;
+        if (mc) {
+            const items = els.map((el, i) => {
+                const labels = [...el.querySelectorAll('label')];
+                const opts = labels.map(l => l.textContent.trim().replace(/^[a-d]\)\s*/, ''));
+                const k = labels.findIndex(l => l.querySelector('input').value === el.dataset.answer);
+                return { id: o.key + '_' + i, q: q(el), opts, ans: opts[k], labels, k };
+            });
+            const paint = (it, on) => it.labels.forEach((l, j) => {
+                const r = l.querySelector('input');
+                r.checked = on && j === it.k;
+                l.classList.toggle('is-selected', r.checked);
+            });
+            const refresh = x => { const it = items.find(y => y.id === x.id); if (CH[x.id] && CH[x.id].done) paint(it, true); };
+            cfg = choiceCard(items, { refresh, reset: () => items.forEach(it => paint(it, false)) });
+        } else {
+            const items = els.map((el, i) => ({
+                id: o.key + '_' + i, q: q(el), ans: JSON.parse(el.dataset.answers), inp: el.querySelector('input[type="text"]')
+            }));
+            cfg = typedCard(items, {
+                sync: it => { it.inp.value = tyState(it.id).value || ''; },
+                reset: () => items.forEach(it => { it.inp.value = ''; })
+            });
+        }
+        o.section.dataset.cards = o.key; CFG[o.key] = cfg;
+        return cfg;
+    }
+    // Sayfadaki soru içeren her bölümü kart moduna bağlar (Enlarge düğmesi data-cards görünce CardMode.open çağırır).
+    function autoForms(root) {
+        const made = [];
+        [...(root || document).querySelectorAll('.activity-card')].forEach((sec, i) => {
+            if (sec.querySelector('.question-card')) made.push({ key: 'form' + i, section: sec, cfg: pageForm({ key: 'form' + i, section: sec }) });
+        });
+        // Bölüm bitince "sonraki bölüme geç" düğmesi (Part 1 -> Part 2)
+        made.forEach((m, i) => {
+            const nx = made[i + 1];
+            if (nx) m.cfg.followUp = { key: nx.key, section: nx.section, label: 'Next: ' + nx.section.querySelector('h2').textContent };
+        });
+    }
+
     window.CardMode = {
         init, open, close, register: (key, cfg) => { CFG[key] = cfg; },
         state: cm, flash, render: renderCard,
         choice: { state: CH, html: chHTML, answer: chAnswer, reshuffle, card: choiceCard },
         typed: { state: TY, get: tyState, check: tyCheck, style: tyStyle, card: typedCard },
         unscramble: { card: unscrambleCard },
-        page: { choice: pageChoice, fill: pageFill, order: pageOrder, canon: canonOrder }
+        page: { choice: pageChoice, fill: pageFill, order: pageOrder, canon: canonOrder, form: pageForm, autoForms }
     };
 })();

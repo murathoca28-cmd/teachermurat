@@ -448,6 +448,7 @@
     .tr-text.show { display:block; }
     </style>
     <link rel="stylesheet" href="/theme.css">
+    <link rel="stylesheet" href="/card-mode.css?v=8">
 </head>
 <body>
 
@@ -506,6 +507,7 @@
     </div>
 
 <script src="/pdf-download.js"></script>
+<script src="/card-mode.js?v=8"></script>
 <script src="/back.js" data-href="/7/worksheets/un3/g7_un3_worksheets.html"></script>
 <script>
     // ---------- Modal ----------
@@ -685,6 +687,7 @@
             btn.className = 'zoom-btn';
             btn.textContent = '🔍 Enlarge';
             btn.addEventListener('click', () => {
+                if (card.dataset.cards) { CardMode.open(card.dataset.cards, card); return; }
                 card === zoomedCard ? closeZoom() : openZoom(card);
             });
             card.querySelector('.card-header').appendChild(btn);
@@ -700,7 +703,7 @@
         if (zoomedCard) fitZoom(zoomedCard);
     }
 
-    window.onload = initZoom;
+    window.onload = () => { CardMode.page.autoForms(); initZoom(); CardMode.init(); CardMode.escGuard = () => document.getElementById('textModal').style.display === 'flex'; };
 </script>
 </body>
 </html>

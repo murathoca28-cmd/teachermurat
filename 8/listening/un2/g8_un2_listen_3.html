@@ -457,6 +457,7 @@
     </style>
     <link rel="stylesheet" href="/theme.css">
     <link rel="stylesheet" href="/buttons.css">
+    <link rel="stylesheet" href="/card-mode.css?v=8">
 </head>
 <body>
 
@@ -763,6 +764,7 @@
             btn.className = 'zoom-btn';
             btn.textContent = '🔍 Enlarge';
             btn.addEventListener('click', () => {
+                if (card.dataset.cards) { CardMode.open(card.dataset.cards, card); return; }
                 card === zoomedCard ? closeZoom() : openZoom(card);
             });
             card.querySelector('.card-header').appendChild(btn);
@@ -771,8 +773,9 @@
         window.addEventListener('resize', () => { if (zoomedCard) fitZoom(zoomedCard); });
     }
 
-    window.onload = initZoom;
+    window.onload = () => { CardMode.page.autoForms(); initZoom(); CardMode.init();  };
 </script>
+<script src="/card-mode.js?v=8"></script>
 <script src="/back.js" data-href="/8/worksheets/un2/g8_un2_worksheets.html"></script>
 <script>
 /* Eski tarayicilar icin yedek: secili sikka is-selected sinifi ekler (:has desteklenmezse de renk gorunur) */
