@@ -76,6 +76,7 @@ footer{text-align:center;padding:16px;color:var(--text-muted);font-size:15px;bor
 .stack{display:flex;flex-direction:column;gap:16px}
 .tr-row{margin-top:16px}
 
+.pool-box .item-chip,.bucket-items .item-chip{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}.item-chip.correct{cursor:default}.item-chip.dragging{position:relative;z-index:1000;transition:none!important;cursor:grabbing;box-shadow:0 10px 22px rgba(0,0,0,.35)}.bucket.drop-over,.pool-box.drop-over{outline:6px solid #FFC107;outline-offset:2px}.bucket.drop-over{transform:scale(1.02)}
 </style>
 <link rel="stylesheet" href="/theme.css">
 <link rel="stylesheet" href="/card-mode.css?v=5">
@@ -86,7 +87,7 @@ footer{text-align:center;padding:16px;color:var(--text-muted);font-size:15px;bor
 <div class="app-container">
 <header class="hero-banner"><h1>🎓 6th GRADE ENGLISH</h1><p>UNIT 3 • ACTIVITY 1: Body, Clothes and Accessories</p></header>
 <main class="space-y">
-<section class="activity-card"><div class="card-header"><div class="card-icon" style="background:var(--primary-soft);color:var(--primary);">🗂️</div><div class="card-title"><h2>Part A: Sort the Words</h2><p>Click a word, then click the correct box.</p></div></div><div id="p_A" class="pool-box"></div><div class="bucket-container"><div class="bucket" data-bucket="body" style="background:var(--pink-soft);border-color:var(--pink)"><h3 style="color:#0B3D33">🦵 Body Parts</h3><div class="hint">👆 Click here to place</div><div class="bucket-items"></div></div><div class="bucket" data-bucket="clothes" style="background:var(--blue-soft);border-color:var(--blue)"><h3 style="color:#0B3D33">👕 Clothes</h3><div class="hint">👆 Click here to place</div><div class="bucket-items"></div></div><div class="bucket" data-bucket="acc" style="background:var(--green-soft);border-color:var(--green)"><h3 style="color:#0B3D33">💍 Accessories</h3><div class="hint">👆 Click here to place</div><div class="bucket-items"></div></div></div><div class="result-msg" role="status"></div><div class="btn-row tr-row"><button type="button" class="tr-btn" data-tr="tr_A">🇹🇷 Türkçesi</button></div><div id="tr_A" class="tr-text">Kelimeleri doğru kutuya koy. <b>Vücut:</b> knee = diz, ankle = ayak bileği, stomach = mide, neck = boyun. <b>Giysiler:</b> tights = külotlu çorap, swimsuit = mayo, trainers = spor ayakkabı, kit = spor forması. <b>Aksesuarlar:</b> necklace = kolye, bracelet = bileklik, wallet = cüzdan, purse = para çantası.</div></section><section class="activity-card"><div class="card-header"><div class="card-icon" style="background:var(--pink-soft);color:var(--pink);">🔎</div><div class="card-title"><h2>Part B: Which Word?</h2><p>Choose the correct word.</p></div></div><div id="p_B" class="grid-2"></div><div class="btn-row tr-row"><button type="button" class="tr-btn" data-tr="tr_B">🇹🇷 Türkçesi</button></div><div id="tr_B" class="tr-text">İpuçlarını oku ve doğru kelimeyi seç. wrist = bilek, to bend = bükmek.</div></section><section class="activity-card"><div class="card-header"><div class="card-icon" style="background:var(--green-soft);color:var(--green);">✏️</div><div class="card-title"><h2>Part C: Fill in the Blanks</h2><p>Write the missing word.</p></div></div><div id="p_C" class="stack"></div><div class="btn-row tr-row"><button type="button" class="tr-btn" data-tr="tr_C">🇹🇷 Türkçesi</button></div><div id="tr_C" class="tr-text">Boşluğa uygun kelimeyi yaz. skin = cilt, to hurt = ağrımak, warm = sıcak tutan.</div></section><section class="activity-card"><div class="card-header"><div class="card-icon" style="background:var(--blue-soft);color:var(--blue);">✅</div><div class="card-title"><h2>Part D: True or False?</h2><p>Choose True or False.</p></div></div><div id="p_D" class="grid-2"></div></section>
+<section class="activity-card"><div class="card-header"><div class="card-icon" style="background:var(--primary-soft);color:var(--primary);">🗂️</div><div class="card-title"><h2>Part A: Sort the Words</h2><p>Click a word, then click the correct box. You can also drag it.</p></div></div><div id="p_A" class="pool-box"></div><div class="bucket-container"><div class="bucket" data-bucket="body" style="background:var(--pink-soft);border-color:var(--pink)"><h3 style="color:#0B3D33">🦵 Body Parts</h3><div class="hint">👆 Drag or click here</div><div class="bucket-items"></div></div><div class="bucket" data-bucket="clothes" style="background:var(--blue-soft);border-color:var(--blue)"><h3 style="color:#0B3D33">👕 Clothes</h3><div class="hint">👆 Drag or click here</div><div class="bucket-items"></div></div><div class="bucket" data-bucket="acc" style="background:var(--green-soft);border-color:var(--green)"><h3 style="color:#0B3D33">💍 Accessories</h3><div class="hint">👆 Drag or click here</div><div class="bucket-items"></div></div></div><div class="result-msg" role="status"></div><div class="btn-row tr-row"><button type="button" class="tr-btn" data-tr="tr_A">🇹🇷 Türkçesi</button></div><div id="tr_A" class="tr-text">Kelimeleri doğru kutuya koy. <b>Vücut:</b> knee = diz, ankle = ayak bileği, stomach = mide, neck = boyun. <b>Giysiler:</b> tights = külotlu çorap, swimsuit = mayo, trainers = spor ayakkabı, kit = spor forması. <b>Aksesuarlar:</b> necklace = kolye, bracelet = bileklik, wallet = cüzdan, purse = para çantası.</div></section><section class="activity-card"><div class="card-header"><div class="card-icon" style="background:var(--pink-soft);color:var(--pink);">🔎</div><div class="card-title"><h2>Part B: Which Word?</h2><p>Choose the correct word.</p></div></div><div id="p_B" class="grid-2"></div><div class="btn-row tr-row"><button type="button" class="tr-btn" data-tr="tr_B">🇹🇷 Türkçesi</button></div><div id="tr_B" class="tr-text">İpuçlarını oku ve doğru kelimeyi seç. wrist = bilek, to bend = bükmek.</div></section><section class="activity-card"><div class="card-header"><div class="card-icon" style="background:var(--green-soft);color:var(--green);">✏️</div><div class="card-title"><h2>Part C: Fill in the Blanks</h2><p>Write the missing word.</p></div></div><div id="p_C" class="stack"></div><div class="btn-row tr-row"><button type="button" class="tr-btn" data-tr="tr_C">🇹🇷 Türkçesi</button></div><div id="tr_C" class="tr-text">Boşluğa uygun kelimeyi yaz. skin = cilt, to hurt = ağrımak, warm = sıcak tutan.</div></section><section class="activity-card"><div class="card-header"><div class="card-icon" style="background:var(--blue-soft);color:var(--blue);">✅</div><div class="card-title"><h2>Part D: True or False?</h2><p>Choose True or False.</p></div></div><div id="p_D" class="grid-2"></div></section>
 </main>
 </div>
 
@@ -236,6 +237,56 @@ function renderOpen(id, qs) {
   });
 }
 
+/* Sürükle-bırak (fare + dokunmatik): sıralama etkinliklerinde tıkla-tıkla yöntemine ek. Kısa dokunuş eskisi gibi tıklama sayılır. */
+let __sortSwallow = false;
+document.addEventListener('click', e => { if (__sortSwallow) { e.stopPropagation(); e.preventDefault(); } }, true);
+function sortDrag(sec, pool, place) {
+  let d = null;
+  const hit = (x, y, skip) => {
+    for (const n of document.elementsFromPoint(x, y)) {
+      if (skip.contains(n)) continue;
+      const b = n.closest && n.closest('.bucket'); if (b && sec.contains(b)) return b;
+      if (n === pool || (n.closest && n.closest('#' + pool.id) === pool)) return pool;
+    }
+    return null;
+  };
+  const clear = () => sec.querySelectorAll('.drop-over').forEach(n => n.classList.remove('drop-over'));
+  sec.addEventListener('pointerdown', e => {
+    const el = e.target.closest && e.target.closest('.item-chip');
+    if (!el || el.dataset.locked || !el._it) return;
+    if (el.parentElement !== pool && !el.closest('.bucket-items')) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const r = el.getBoundingClientRect(), z = el.offsetWidth ? (r.width / el.offsetWidth) || 1 : 1;
+    d = { el, id: e.pointerId, x0: e.clientX, y0: e.clientY, z, moved: false };
+    try { el.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  sec.addEventListener('pointermove', e => {
+    if (!d || e.pointerId !== d.id) return;
+    const dx = e.clientX - d.x0, dy = e.clientY - d.y0;
+    if (!d.moved) { if (Math.hypot(dx, dy) < 8) return; d.moved = true; d.el.classList.add('dragging'); }
+    d.el.style.transform = 'translate(' + dx / d.z + 'px,' + dy / d.z + 'px) scale(1.08)';
+    clear(); const t = hit(e.clientX, e.clientY, d.el); if (t) t.classList.add('drop-over');
+    e.preventDefault();
+  });
+  sec.addEventListener('pointerup', e => {
+    if (!d || e.pointerId !== d.id) return;
+    const { el, moved } = d; d = null; clear();
+    try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+    if (!moved) return;
+    __sortSwallow = true; setTimeout(() => { __sortSwallow = false; }, 0);
+    el.classList.remove('dragging'); el.style.transform = '';
+    const t = hit(e.clientX, e.clientY, el);
+    if (!t) return;
+    if (t === pool) { if (el.parentElement !== pool) { pool.appendChild(el); el.classList.remove('wrong'); } return; }
+    if (el.parentElement === t.querySelector('.bucket-items')) return;
+    place(el, el._it, t);
+  });
+  sec.addEventListener('pointercancel', e => {
+    if (!d || e.pointerId !== d.id) return;
+    d.el.classList.remove('dragging'); d.el.style.transform = ''; d = null; clear();
+  });
+}
+
 /* Sıralama (2+ kova): HTML'de .bucket[data-bucket="anahtar"] elemanları olur; items = [{name, type:"anahtar"}] */
 function renderSort(poolId, items, doneMsg = '🎉 Great job! Everything is in the right place.') {
   const pool = document.getElementById(poolId), sec = pool.closest('.activity-card');
@@ -249,16 +300,22 @@ function renderSort(poolId, items, doneMsg = '🎉 Great job! Everything is in t
   };
   shuffle(items).forEach(it => {
     const el = document.createElement('div'); el.className = 'item-chip'; el.textContent = it.name;
-    el.addEventListener('click', () => select(el, it)); pool.appendChild(el);
+    el._it = it; el.addEventListener('click', () => select(el, it)); pool.appendChild(el);
   });
-  sec.querySelectorAll('.bucket').forEach(b => b.addEventListener('click', () => {
-    if (!active) return;
-    const { el, it } = active; active = null; el.classList.remove('active-select');
+  const place = (el, it, b) => {
+    if (active && active.el === el) active = null;
+    el.classList.remove('active-select', 'wrong');
     b.querySelector('.bucket-items').appendChild(el);
     if (it.type === b.dataset.bucket) { el.dataset.locked = '1'; el.classList.add('correct', 'pop'); }
     else { el.classList.add('wrong', 'shake'); setTimeout(() => el.classList.remove('shake'), 300); }
     if (msg && sec.querySelectorAll('.item-chip[data-locked]').length === items.length) { msg.textContent = doneMsg; msg.classList.add('show'); if (zoomedCard) fitZoom(zoomedCard); }
+  };
+  sec.querySelectorAll('.bucket').forEach(b => b.addEventListener('click', () => {
+    if (!active) return;
+    const { el, it } = active; active = null;
+    place(el, it, b);
   }));
+  sortDrag(sec, pool, place);
 }
 
 /* Türkçe çeviri düğmesi: <button class="tr-btn" data-tr="trBox">🇹🇷 Türkçesi</button> <div id="trBox" class="tr-text">...</div> */

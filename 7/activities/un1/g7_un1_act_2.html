@@ -621,6 +621,11 @@
             background: #FFFFFF;
             margin-top: 20px;
         }
+            /* Drag & drop (mouse + touch) for sorting chips; click-click still works */
+        [data-drag] { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+        [data-drag].dragging { position: relative; z-index: 1000; transition: none !important; cursor: grabbing; box-shadow: 0 10px 22px rgba(0,0,0,0.35); }
+        .cat-box.drop-over, .word-pool-box.drop-over, .pool-box.drop-over { outline: 6px solid #FFC107; outline-offset: 2px; }
+        .cat-box.drop-over { transform: scale(1.02); }
     </style>
     <link rel="stylesheet" href="/theme.css">
     <link rel="stylesheet" href="/buttons.css">
@@ -647,7 +652,7 @@
             </div>
 
             <div class="instruction-box">
-                👉 <strong>Guidelines:</strong> Select a word by clicking on it, then click on the box where you want to place it. (To undo this, click on the word again.)
+                👉 <strong>Guidelines:</strong> Select a word by clicking on it, then click on the box where you want to place it. You can also drag the word into the box. (To undo this, click on the word again.)
             </div>
 
             <div class="cat-container">
@@ -656,12 +661,12 @@
                 <div class="cat-grid">
                     <div class="cat-box" id="appearanceCat" style="background: #FFEDD5; border-color: #C2410C;">
                         <h3 style="color: #7C2D12;">🎨 Physical Appearance</h3>
-                        <div class="hint">👆 Click here to place</div>
+                        <div class="hint">👆 Drag or click here</div>
                         <div class="cat-items" id="appearanceBox"></div>
                     </div>
                     <div class="cat-box" id="personalityCat" style="background: #DBEAFE; border-color: #1D4ED8;">
                         <h3 style="color: #1E3A8A;">🧠 Personality Traits</h3>
-                        <div class="hint">👆 Click here to place</div>
+                        <div class="hint">👆 Drag or click here</div>
                         <div class="cat-items" id="personalityBox"></div>
                     </div>
                 </div>
@@ -749,6 +754,58 @@
             { id: 'w8', text: 'Outgoing', category: 'personality' }
         ];
         let sec1State = { selectedChipId: null, userPlacements: {}, checked: false };
+
+        // --- DRAG & DROP for the sorting boxes (mouse + touch). A short tap still works as a click. ---
+        let __dragSwallow = false;
+        document.addEventListener('click', e => { if (__dragSwallow) { e.stopPropagation(); e.preventDefault(); } }, true);
+        function stateDrag(cfg) {
+            const sec = cfg.sec, pool = document.getElementById(cfg.pool);
+            const boxes = Object.keys(cfg.boxes).map(k => ({ key: k, el: document.getElementById(cfg.boxes[k]) }));
+            let d = null;
+            const hit = (x, y, skip) => {
+                for (const n of document.elementsFromPoint(x, y)) {
+                    if (skip.contains(n)) continue;
+                    for (const b of boxes) if (b.el.contains(n)) return { key: b.key, el: b.el };
+                    if (pool.contains(n)) return { key: 'pool', el: pool };
+                }
+                return null;
+            };
+            const clear = () => sec.querySelectorAll('.drop-over').forEach(n => n.classList.remove('drop-over'));
+            sec.addEventListener('pointerdown', e => {
+                const el = e.target.closest && e.target.closest('[data-drag]');
+                if (!el || !sec.contains(el) || !cfg.can()) return;
+                if (e.pointerType === 'mouse' && e.button !== 0) return;
+                const r = el.getBoundingClientRect(), z = el.offsetWidth ? (r.width / el.offsetWidth) || 1 : 1;
+                d = { el, id: e.pointerId, x0: e.clientX, y0: e.clientY, z, moved: false };
+                try { el.setPointerCapture(e.pointerId); } catch (_) {}
+            });
+            sec.addEventListener('pointermove', e => {
+                if (!d || e.pointerId !== d.id) return;
+                const dx = e.clientX - d.x0, dy = e.clientY - d.y0;
+                if (!d.moved) { if (Math.hypot(dx, dy) < 8) return; d.moved = true; d.el.classList.add('dragging'); }
+                d.el.style.transform = 'translate(' + dx / d.z + 'px,' + dy / d.z + 'px) scale(1.08)';
+                clear(); const t = hit(e.clientX, e.clientY, d.el); if (t) t.el.classList.add('drop-over');
+                e.preventDefault();
+            });
+            sec.addEventListener('pointerup', e => {
+                if (!d || e.pointerId !== d.id) return;
+                const { el, moved } = d; d = null; clear();
+                try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+                if (!moved) return;
+                __dragSwallow = true; setTimeout(() => { __dragSwallow = false; }, 0);
+                el.classList.remove('dragging'); el.style.transform = '';
+                const id = el.dataset.drag, t = hit(e.clientX, e.clientY, el);
+                if (!t) return;
+                if (t.key === 'pool') { if (cfg.current(id) !== undefined) cfg.unplace(id); return; }
+                if (cfg.current(id) === t.key) return;
+                cfg.place(id, t.key);
+            });
+            sec.addEventListener('pointercancel', e => {
+                if (!d || e.pointerId !== d.id) return;
+                d.el.classList.remove('dragging'); d.el.style.transform = ''; d = null; clear();
+            });
+        }
+
 
         const sec2Data = [
             {
@@ -841,6 +898,7 @@
                 chip.className = 'chip';
                 chip.innerText = w.text;
                 chip.id = `chip_${w.id}`;
+                chip.dataset.drag = w.id;
 
                 if (sec1State.selectedChipId === w.id) {
                     chip.classList.add('selected');
@@ -1129,6 +1187,14 @@
         window.onload = () => {
             document.getElementById('appearanceCat').addEventListener('click', () => placeSelectedChip('appearance'));
             document.getElementById('personalityCat').addEventListener('click', () => placeSelectedChip('personality'));
+            stateDrag({
+                sec: document.getElementById('sec1'), pool: 'sec1Pool',
+                boxes: { appearance: 'appearanceCat', personality: 'personalityCat' },
+                can: () => !sec1State.checked,
+                current: id => sec1State.userPlacements[id],
+                place: (id, cat) => { sec1State.userPlacements[id] = cat; sec1State.selectedChipId = null; renderSection1(); },
+                unplace: id => { delete sec1State.userPlacements[id]; sec1State.selectedChipId = null; renderSection1(); }
+            });
             document.getElementById('check1').addEventListener('click', checkSection1);
             document.getElementById('reset1').addEventListener('click', resetSection1);
             document.getElementById('check3').addEventListener('click', checkSection3);

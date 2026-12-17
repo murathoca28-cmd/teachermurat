@@ -678,6 +678,11 @@
             background: #FFFFFF;
             margin-top: 20px;
         }
+            /* Drag & drop (mouse + touch) for sorting chips; click-click still works */
+        [data-drag] { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+        [data-drag].dragging { position: relative; z-index: 1000; transition: none !important; cursor: grabbing; box-shadow: 0 10px 22px rgba(0,0,0,0.35); }
+        .cat-box.drop-over, .word-pool-box.drop-over, .pool-box.drop-over { outline: 6px solid #FFC107; outline-offset: 2px; }
+        .cat-box.drop-over { transform: scale(1.02); }
     </style>
     <link rel="stylesheet" href="/theme.css">
     <link rel="stylesheet" href="/buttons.css">
@@ -741,18 +746,18 @@
                 </div>
             </div>
             <div class="instruction-box">
-                👉 <strong>Guideline:</strong> Select a card by clicking on it, then click on the box where you want to place it. (To undo this, click on the card again.)
+                👉 <strong>Guideline:</strong> Select a card by clicking on it, then click on the box where you want to place it. You can also drag the card into the box. (To undo this, click on the card again.)
             </div>
             <div class="word-pool-box" id="sortPool"></div>
             <div class="cat-grid">
                 <div class="cat-box" id="acceptCat" style="background: #D5F5E8; border-color: #00875F;">
                     <h3 style="color: #004D36;">❤️ Accepting an Invitation</h3>
-                    <div class="hint">👆 Click here to place</div>
+                    <div class="hint">👆 Drag or click here</div>
                     <div class="cat-items" id="acceptBox"></div>
                 </div>
                 <div class="cat-box" id="refuseCat" style="background: #FFDAD8; border-color: #D32F2F;">
                     <h3 style="color: #8E1B1B;">❌ Refusing / Making Excuses</h3>
-                    <div class="hint">👆 Click here to place</div>
+                    <div class="hint">👆 Drag or click here</div>
                     <div class="cat-items" id="refuseBox"></div>
                 </div>
             </div>
@@ -920,6 +925,58 @@
         const sortOrder = shuffleArr(sortData.map((d, i) => i));
         let sortState = { selected: null, placements: {}, results: {} };
 
+        // --- DRAG & DROP for the sorting boxes (mouse + touch). A short tap still works as a click. ---
+        let __dragSwallow = false;
+        document.addEventListener('click', e => { if (__dragSwallow) { e.stopPropagation(); e.preventDefault(); } }, true);
+        function stateDrag(cfg) {
+            const sec = cfg.sec, pool = document.getElementById(cfg.pool);
+            const boxes = Object.keys(cfg.boxes).map(k => ({ key: k, el: document.getElementById(cfg.boxes[k]) }));
+            let d = null;
+            const hit = (x, y, skip) => {
+                for (const n of document.elementsFromPoint(x, y)) {
+                    if (skip.contains(n)) continue;
+                    for (const b of boxes) if (b.el.contains(n)) return { key: b.key, el: b.el };
+                    if (pool.contains(n)) return { key: 'pool', el: pool };
+                }
+                return null;
+            };
+            const clear = () => sec.querySelectorAll('.drop-over').forEach(n => n.classList.remove('drop-over'));
+            sec.addEventListener('pointerdown', e => {
+                const el = e.target.closest && e.target.closest('[data-drag]');
+                if (!el || !sec.contains(el) || !cfg.can()) return;
+                if (e.pointerType === 'mouse' && e.button !== 0) return;
+                const r = el.getBoundingClientRect(), z = el.offsetWidth ? (r.width / el.offsetWidth) || 1 : 1;
+                d = { el, id: e.pointerId, x0: e.clientX, y0: e.clientY, z, moved: false };
+                try { el.setPointerCapture(e.pointerId); } catch (_) {}
+            });
+            sec.addEventListener('pointermove', e => {
+                if (!d || e.pointerId !== d.id) return;
+                const dx = e.clientX - d.x0, dy = e.clientY - d.y0;
+                if (!d.moved) { if (Math.hypot(dx, dy) < 8) return; d.moved = true; d.el.classList.add('dragging'); }
+                d.el.style.transform = 'translate(' + dx / d.z + 'px,' + dy / d.z + 'px) scale(1.08)';
+                clear(); const t = hit(e.clientX, e.clientY, d.el); if (t) t.el.classList.add('drop-over');
+                e.preventDefault();
+            });
+            sec.addEventListener('pointerup', e => {
+                if (!d || e.pointerId !== d.id) return;
+                const { el, moved } = d; d = null; clear();
+                try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+                if (!moved) return;
+                __dragSwallow = true; setTimeout(() => { __dragSwallow = false; }, 0);
+                el.classList.remove('dragging'); el.style.transform = '';
+                const id = el.dataset.drag, t = hit(e.clientX, e.clientY, el);
+                if (!t) return;
+                if (t.key === 'pool') { if (cfg.current(id) !== undefined) cfg.unplace(id); return; }
+                if (cfg.current(id) === t.key) return;
+                cfg.place(id, t.key);
+            });
+            sec.addEventListener('pointercancel', e => {
+                if (!d || e.pointerId !== d.id) return;
+                d.el.classList.remove('dragging'); d.el.style.transform = ''; d = null; clear();
+            });
+        }
+
+
         function renderSort() {
             const pool = document.getElementById('sortPool');
             const boxes = { accept: document.getElementById('acceptBox'), refuse: document.getElementById('refuseBox') };
@@ -933,6 +990,7 @@
                 chip.type = 'button';
                 chip.className = 'chip';
                 chip.textContent = sortData[i].text;
+                chip.dataset.drag = i;
                 if (sortState.selected === i) chip.classList.add('selected');
                 if (sortState.results[i] === true) {
                     chip.classList.add('correct');
@@ -1098,6 +1156,14 @@
         window.onload = () => {
             document.getElementById('acceptCat').addEventListener('click', () => placeSortChip('accept'));
             document.getElementById('refuseCat').addEventListener('click', () => placeSortChip('refuse'));
+            stateDrag({
+                sec: document.getElementById('sortPool').closest('.activity-card'), pool: 'sortPool',
+                boxes: { accept: 'acceptCat', refuse: 'refuseCat' },
+                can: () => true,
+                current: id => sortState.placements[id],
+                place: (id, cat) => { sortState.placements[id] = cat; delete sortState.results[id]; sortState.selected = null; document.getElementById('sortFeedback').classList.remove('show'); renderSort(); },
+                unplace: id => { delete sortState.placements[id]; delete sortState.results[id]; sortState.selected = null; document.getElementById('sortFeedback').classList.remove('show'); renderSort(); }
+            });
             document.getElementById('checkSort').addEventListener('click', checkSort);
             document.getElementById('resetSort').addEventListener('click', resetSort);
             document.getElementById('restartBtn').addEventListener('click', () => location.reload());
