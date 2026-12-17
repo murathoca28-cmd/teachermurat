@@ -21,7 +21,7 @@
 
     /* ---------- styles (high contrast, thick borders: smartboard friendly) ---------- */
     var css = [
-        '.modal-box, .modal-content { width: 96% !important; max-width: 1500px !important; height: 94vh !important; }',
+        '.modal-box, .modal-content { width: 96% !important; max-width: 1500px !important; height: 94vh !important; height: 94dvh !important; }',
         '.pdf-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }',
         '.pdf-tool-btn { font-family: inherit; display: inline-flex; align-items: center; gap: 8px; margin: 0;',
         '  padding: 8px 18px; font-size: 1.1rem; font-weight: 800; line-height: 1.2; color: #FFFFFF;',
@@ -45,7 +45,16 @@
         '  color: #064E48; background: #FFFFFF; border: 3px solid #334155; border-radius: 10px; }',
         '.pdf-nav-total { font-size: 1.2rem; font-weight: 800; color: #064E48; min-width: 3.2em; }',
         '@media (max-width: 1000px) { .pdf-nav { display: none; } }',
-        '@media (max-width: 760px) { .pdf-tool-btn .lbl { display: none; } .pdf-tool-btn { padding: 8px 12px; } }'
+        '@media (max-width: 760px) { .pdf-tool-btn .lbl { display: none; } .pdf-tool-btn { padding: 8px 12px; } }',
+        /* phones: compact one-line header so the PDF gets the space */
+        '@media (max-width: 600px) {',
+        '  .modal-box, .modal-content { width: 98% !important; height: 96vh !important; height: 96dvh !important; border-width: 3px !important; border-radius: 14px !important; }',
+        '  .modal-header { padding: 6px 8px !important; gap: 6px; flex-wrap: nowrap !important; }',
+        '  .modal-header .modal-title, .modal-header h2, .modal-header span:first-child { font-size: 1rem !important; min-width: 0; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
+        '  .pdf-tools { flex-wrap: nowrap; gap: 6px; flex: 0 0 auto; }',
+        '  .pdf-tool-btn { padding: 6px 10px; }',
+        '  .pdf-tools .close-btn, .pdf-tools button:last-child:not(.pdf-tool-btn) { font-size: .95rem !important; padding: 6px 12px !important; white-space: nowrap; }',
+        '}'
     ].join('\n');
     var style = document.createElement('style');
     style.textContent = css;
@@ -240,7 +249,10 @@
             navTotal.textContent = '/ ' + n;
             navInput.value = v.currentPageNumber;
         }
-        function fit() { if (withPresent) v.currentScaleValue = 'page-fit'; } // slides: whole slide visible
+        function fit() {
+            if (withPresent) v.currentScaleValue = 'page-fit';                         // slides: whole slide visible
+            else if (window.innerWidth <= 600) v.currentScaleValue = 'page-width';     // phones: readable text, scroll down
+        }
         bus.on('pagesinit', function () { fit(); refresh(); });
         bus.on('pagechanging', function (e) { navInput.value = e.pageNumber; });
         if (v.pagesCount) { fit(); refresh(); }
