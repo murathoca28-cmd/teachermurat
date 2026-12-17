@@ -76,7 +76,7 @@ footer{text-align:center;padding:16px;color:var(--text-muted);font-size:15px;bor
 .stack{display:flex;flex-direction:column;gap:16px}
 .tr-row{margin-top:16px}
 
-.pool-box .item-chip,.bucket-items .item-chip{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}.item-chip.correct{cursor:default}.item-chip.dragging{position:relative;z-index:1000;transition:none!important;cursor:grabbing;box-shadow:0 10px 22px rgba(0,0,0,.35)}.bucket.drop-over,.pool-box.drop-over{outline:6px solid #FFC107;outline-offset:2px}.bucket.drop-over{transform:scale(1.02)}
+.pool-box .item-chip,.bucket-items .item-chip{touch-action: pan-y; -webkit-touch-callout: none;user-select:none;-webkit-user-select:none;cursor:grab}.item-chip.correct{cursor:default}.item-chip.dragging{position:relative;z-index:1000;transition:none!important;cursor:grabbing;box-shadow:0 10px 22px rgba(0,0,0,.35)}.bucket.drop-over,.pool-box.drop-over{outline:6px solid #FFC107;outline-offset:2px}.bucket.drop-over{transform:scale(1.02)}
 </style>
 <link rel="stylesheet" href="/theme.css">
 <link rel="stylesheet" href="/card-mode.css?v=5">
@@ -238,53 +238,91 @@ function renderOpen(id, qs) {
   });
 }
 
-/* Sürükle-bırak (fare + dokunmatik): sıralama etkinliklerinde tıkla-tıkla yöntemine ek. Kısa dokunuş eskisi gibi tıklama sayılır. */
-let __sortSwallow = false;
-document.addEventListener('click', e => { if (__sortSwallow) { e.stopPropagation(); e.preventDefault(); } }, true);
-function sortDrag(sec, pool, place) {
-  let d = null;
-  const hit = (x, y, skip) => {
-    for (const n of document.elementsFromPoint(x, y)) {
-      if (skip.contains(n)) continue;
-      const b = n.closest && n.closest('.bucket'); if (b && sec.contains(b)) return b;
-      if (n === pool || (n.closest && n.closest('#' + pool.id) === pool)) return pool;
-    }
-    return null;
-  };
+let __dragSwallow = false;
+document.addEventListener('click', e => { if (__dragSwallow) { e.stopPropagation(); e.preventDefault(); } }, true);
+/* Sürükle-bırak motoru. Fare: hemen sürükler. Dokunmatik: kartı ~0,25 sn basılı tut, sonra sürükle (hızlı kaydırma sayfayı kaydırır).
+   Sürüklerken ekranın üst/alt kenarına yaklaşınca sayfa kendiliğinden kayar. */
+function dragEngine(o) {
+  const sec = o.sec;
+  let d = null, raf = 0, lx = 0, ly = 0;
+  const scroller = () => sec.classList.contains('expanded') ? sec : null;
+  const sy = () => { const s = scroller(); return s ? s.scrollTop : window.scrollY; };
   const clear = () => sec.querySelectorAll('.drop-over').forEach(n => n.classList.remove('drop-over'));
+  const move = () => {
+    d.el.style.transform = 'translate(' + (lx - d.x0) / d.z + 'px,' + (ly - d.y0 + sy() - d.s0) / d.z + 'px) scale(1.08)';
+    clear(); const t = o.hit(lx, ly, d.el); if (t) o.mark(t).classList.add('drop-over');
+  };
+  const loop = () => {
+    raf = 0; if (!d || !d.moved) return;
+    const s = scroller(), box = s ? s.getBoundingClientRect() : { top: 0, bottom: innerHeight };
+    const top = Math.max(box.top, 0), bot = Math.min(box.bottom, innerHeight), edge = 80;
+    let v = 0;
+    if (ly < top + edge) v = -Math.ceil((top + edge - ly) / 4); else if (ly > bot - edge) v = Math.ceil((ly - (bot - edge)) / 4);
+    v = Math.max(-22, Math.min(22, v));
+    if (v) { if (s) s.scrollTop += v; else window.scrollBy(0, v); move(); }
+    raf = requestAnimationFrame(loop);
+  };
+  const stop = () => { if (d && d.timer) clearTimeout(d.timer); if (raf) cancelAnimationFrame(raf); raf = 0; };
   sec.addEventListener('pointerdown', e => {
-    const el = e.target.closest && e.target.closest('.item-chip');
-    if (!el || el.dataset.locked || !el._it) return;
-    if (el.parentElement !== pool && !el.closest('.bucket-items')) return;
+    const el = o.chip(e); if (!el) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     const r = el.getBoundingClientRect(), z = el.offsetWidth ? (r.width / el.offsetWidth) || 1 : 1;
-    d = { el, id: e.pointerId, x0: e.clientX, y0: e.clientY, z, moved: false };
+    const touch = e.pointerType === 'touch';
+    d = { el, id: e.pointerId, x0: e.clientX, y0: e.clientY, z, s0: sy(), moved: false, touch, hold: !touch };
+    lx = e.clientX; ly = e.clientY;
     try { el.setPointerCapture(e.pointerId); } catch (_) {}
+    if (touch) d.timer = setTimeout(() => { if (d) { d.hold = true; el.classList.add('dragging'); if (navigator.vibrate) navigator.vibrate(12); } }, 250);
   });
   sec.addEventListener('pointermove', e => {
     if (!d || e.pointerId !== d.id) return;
-    const dx = e.clientX - d.x0, dy = e.clientY - d.y0;
-    if (!d.moved) { if (Math.hypot(dx, dy) < 8) return; d.moved = true; d.el.classList.add('dragging'); }
-    d.el.style.transform = 'translate(' + dx / d.z + 'px,' + dy / d.z + 'px) scale(1.08)';
-    clear(); const t = hit(e.clientX, e.clientY, d.el); if (t) t.classList.add('drop-over');
-    e.preventDefault();
+    lx = e.clientX; ly = e.clientY;
+    const dist = Math.hypot(lx - d.x0, ly - d.y0);
+    if (!d.hold) { if (dist > 8) { stop(); d = null; } return; }   // parmak beklemeden kaydı: sayfa kaysın
+    if (!d.moved) { if (dist < 8) return; d.moved = true; d.el.classList.add('dragging'); if (!raf) raf = requestAnimationFrame(loop); }
+    move(); e.preventDefault();
   });
+  sec.addEventListener('touchmove', e => { if (d && d.hold && e.cancelable) e.preventDefault(); }, { passive: false });
+  sec.addEventListener('contextmenu', e => { if (d && d.touch) e.preventDefault(); });
   sec.addEventListener('pointerup', e => {
     if (!d || e.pointerId !== d.id) return;
-    const { el, moved } = d; d = null; clear();
+    const { el, moved } = d; stop(); d = null; clear();
     try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+    el.classList.remove('dragging');
     if (!moved) return;
-    __sortSwallow = true; setTimeout(() => { __sortSwallow = false; }, 0);
-    el.classList.remove('dragging'); el.style.transform = '';
-    const t = hit(e.clientX, e.clientY, el);
-    if (!t) return;
-    if (t === pool) { if (el.parentElement !== pool) { pool.appendChild(el); el.classList.remove('wrong'); } return; }
-    if (el.parentElement === t.querySelector('.bucket-items')) return;
-    place(el, el._it, t);
+    __dragSwallow = true; setTimeout(() => { __dragSwallow = false; }, 0);
+    el.style.transform = '';
+    const t = o.hit(e.clientX, e.clientY, el);
+    if (t) o.drop(el, t);
   });
   sec.addEventListener('pointercancel', e => {
     if (!d || e.pointerId !== d.id) return;
-    d.el.classList.remove('dragging'); d.el.style.transform = ''; d = null; clear();
+    stop(); d.el.classList.remove('dragging'); d.el.style.transform = ''; d = null; clear();
+  });
+}
+
+function sortDrag(sec, pool, place) {
+  dragEngine({
+    sec,
+    chip: e => {
+      const el = e.target.closest && e.target.closest('.item-chip');
+      if (!el || el.dataset.locked || !el._it) return null;
+      if (el.parentElement !== pool && !el.closest('.bucket-items')) return null;
+      return el;
+    },
+    hit: (x, y, skip) => {
+      for (const n of document.elementsFromPoint(x, y)) {
+        if (skip.contains(n)) continue;
+        const b = n.closest && n.closest('.bucket'); if (b && sec.contains(b)) return b;
+        if (pool.contains(n)) return pool;
+      }
+      return null;
+    },
+    mark: t => t,
+    drop: (el, t) => {
+      if (t === pool) { if (el.parentElement !== pool) { pool.appendChild(el); el.classList.remove('wrong'); } return; }
+      if (el.parentElement === t.querySelector('.bucket-items')) return;
+      place(el, el._it, t);
+    }
   });
 }
 

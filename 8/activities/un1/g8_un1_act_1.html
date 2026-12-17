@@ -679,7 +679,7 @@
             margin-top: 20px;
         }
             /* Drag & drop (mouse + touch) for sorting chips; click-click still works */
-        [data-drag] { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+        [data-drag] { touch-action: pan-y; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; cursor: grab; }
         [data-drag].dragging { position: relative; z-index: 1000; transition: none !important; cursor: grabbing; box-shadow: 0 10px 22px rgba(0,0,0,0.35); }
         .cat-box.drop-over, .word-pool-box.drop-over, .pool-box.drop-over { outline: 6px solid #FFC107; outline-offset: 2px; }
         .cat-box.drop-over { transform: scale(1.02); }
@@ -925,54 +925,93 @@
         const sortOrder = shuffleArr(sortData.map((d, i) => i));
         let sortState = { selected: null, placements: {}, results: {} };
 
-        // --- DRAG & DROP for the sorting boxes (mouse + touch). A short tap still works as a click. ---
+        // --- DRAG & DROP for the sorting boxes ---
         let __dragSwallow = false;
         document.addEventListener('click', e => { if (__dragSwallow) { e.stopPropagation(); e.preventDefault(); } }, true);
+        /* Sürükle-bırak motoru. Fare: hemen sürükler. Dokunmatik: kartı ~0,25 sn basılı tut, sonra sürükle (hızlı kaydırma sayfayı kaydırır).
+           Sürüklerken ekranın üst/alt kenarına yaklaşınca sayfa kendiliğinden kayar. */
+        function dragEngine(o) {
+          const sec = o.sec;
+          let d = null, raf = 0, lx = 0, ly = 0;
+          const scroller = () => sec.classList.contains('expanded') ? sec : null;
+          const sy = () => { const s = scroller(); return s ? s.scrollTop : window.scrollY; };
+          const clear = () => sec.querySelectorAll('.drop-over').forEach(n => n.classList.remove('drop-over'));
+          const move = () => {
+            d.el.style.transform = 'translate(' + (lx - d.x0) / d.z + 'px,' + (ly - d.y0 + sy() - d.s0) / d.z + 'px) scale(1.08)';
+            clear(); const t = o.hit(lx, ly, d.el); if (t) o.mark(t).classList.add('drop-over');
+          };
+          const loop = () => {
+            raf = 0; if (!d || !d.moved) return;
+            const s = scroller(), box = s ? s.getBoundingClientRect() : { top: 0, bottom: innerHeight };
+            const top = Math.max(box.top, 0), bot = Math.min(box.bottom, innerHeight), edge = 80;
+            let v = 0;
+            if (ly < top + edge) v = -Math.ceil((top + edge - ly) / 4); else if (ly > bot - edge) v = Math.ceil((ly - (bot - edge)) / 4);
+            v = Math.max(-22, Math.min(22, v));
+            if (v) { if (s) s.scrollTop += v; else window.scrollBy(0, v); move(); }
+            raf = requestAnimationFrame(loop);
+          };
+          const stop = () => { if (d && d.timer) clearTimeout(d.timer); if (raf) cancelAnimationFrame(raf); raf = 0; };
+          sec.addEventListener('pointerdown', e => {
+            const el = o.chip(e); if (!el) return;
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
+            const r = el.getBoundingClientRect(), z = el.offsetWidth ? (r.width / el.offsetWidth) || 1 : 1;
+            const touch = e.pointerType === 'touch';
+            d = { el, id: e.pointerId, x0: e.clientX, y0: e.clientY, z, s0: sy(), moved: false, touch, hold: !touch };
+            lx = e.clientX; ly = e.clientY;
+            try { el.setPointerCapture(e.pointerId); } catch (_) {}
+            if (touch) d.timer = setTimeout(() => { if (d) { d.hold = true; el.classList.add('dragging'); if (navigator.vibrate) navigator.vibrate(12); } }, 250);
+          });
+          sec.addEventListener('pointermove', e => {
+            if (!d || e.pointerId !== d.id) return;
+            lx = e.clientX; ly = e.clientY;
+            const dist = Math.hypot(lx - d.x0, ly - d.y0);
+            if (!d.hold) { if (dist > 8) { stop(); d = null; } return; }   // parmak beklemeden kaydı: sayfa kaysın
+            if (!d.moved) { if (dist < 8) return; d.moved = true; d.el.classList.add('dragging'); if (!raf) raf = requestAnimationFrame(loop); }
+            move(); e.preventDefault();
+          });
+          sec.addEventListener('touchmove', e => { if (d && d.hold && e.cancelable) e.preventDefault(); }, { passive: false });
+          sec.addEventListener('contextmenu', e => { if (d && d.touch) e.preventDefault(); });
+          sec.addEventListener('pointerup', e => {
+            if (!d || e.pointerId !== d.id) return;
+            const { el, moved } = d; stop(); d = null; clear();
+            try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+            el.classList.remove('dragging');
+            if (!moved) return;
+            __dragSwallow = true; setTimeout(() => { __dragSwallow = false; }, 0);
+            el.style.transform = '';
+            const t = o.hit(e.clientX, e.clientY, el);
+            if (t) o.drop(el, t);
+          });
+          sec.addEventListener('pointercancel', e => {
+            if (!d || e.pointerId !== d.id) return;
+            stop(); d.el.classList.remove('dragging'); d.el.style.transform = ''; d = null; clear();
+          });
+        }
+
         function stateDrag(cfg) {
             const sec = cfg.sec, pool = document.getElementById(cfg.pool);
             const boxes = Object.keys(cfg.boxes).map(k => ({ key: k, el: document.getElementById(cfg.boxes[k]) }));
-            let d = null;
-            const hit = (x, y, skip) => {
-                for (const n of document.elementsFromPoint(x, y)) {
-                    if (skip.contains(n)) continue;
-                    for (const b of boxes) if (b.el.contains(n)) return { key: b.key, el: b.el };
-                    if (pool.contains(n)) return { key: 'pool', el: pool };
+            dragEngine({
+                sec,
+                chip: e => {
+                    const el = e.target.closest && e.target.closest('[data-drag]');
+                    return (el && sec.contains(el) && cfg.can()) ? el : null;
+                },
+                hit: (x, y, skip) => {
+                    for (const n of document.elementsFromPoint(x, y)) {
+                        if (skip.contains(n)) continue;
+                        for (const b of boxes) if (b.el.contains(n)) return { key: b.key, el: b.el };
+                        if (pool.contains(n)) return { key: 'pool', el: pool };
+                    }
+                    return null;
+                },
+                mark: t => t.el,
+                drop: (el, t) => {
+                    const id = el.dataset.drag;
+                    if (t.key === 'pool') { if (cfg.current(id) !== undefined) cfg.unplace(id); return; }
+                    if (cfg.current(id) === t.key) return;
+                    cfg.place(id, t.key);
                 }
-                return null;
-            };
-            const clear = () => sec.querySelectorAll('.drop-over').forEach(n => n.classList.remove('drop-over'));
-            sec.addEventListener('pointerdown', e => {
-                const el = e.target.closest && e.target.closest('[data-drag]');
-                if (!el || !sec.contains(el) || !cfg.can()) return;
-                if (e.pointerType === 'mouse' && e.button !== 0) return;
-                const r = el.getBoundingClientRect(), z = el.offsetWidth ? (r.width / el.offsetWidth) || 1 : 1;
-                d = { el, id: e.pointerId, x0: e.clientX, y0: e.clientY, z, moved: false };
-                try { el.setPointerCapture(e.pointerId); } catch (_) {}
-            });
-            sec.addEventListener('pointermove', e => {
-                if (!d || e.pointerId !== d.id) return;
-                const dx = e.clientX - d.x0, dy = e.clientY - d.y0;
-                if (!d.moved) { if (Math.hypot(dx, dy) < 8) return; d.moved = true; d.el.classList.add('dragging'); }
-                d.el.style.transform = 'translate(' + dx / d.z + 'px,' + dy / d.z + 'px) scale(1.08)';
-                clear(); const t = hit(e.clientX, e.clientY, d.el); if (t) t.el.classList.add('drop-over');
-                e.preventDefault();
-            });
-            sec.addEventListener('pointerup', e => {
-                if (!d || e.pointerId !== d.id) return;
-                const { el, moved } = d; d = null; clear();
-                try { el.releasePointerCapture(e.pointerId); } catch (_) {}
-                if (!moved) return;
-                __dragSwallow = true; setTimeout(() => { __dragSwallow = false; }, 0);
-                el.classList.remove('dragging'); el.style.transform = '';
-                const id = el.dataset.drag, t = hit(e.clientX, e.clientY, el);
-                if (!t) return;
-                if (t.key === 'pool') { if (cfg.current(id) !== undefined) cfg.unplace(id); return; }
-                if (cfg.current(id) === t.key) return;
-                cfg.place(id, t.key);
-            });
-            sec.addEventListener('pointercancel', e => {
-                if (!d || e.pointerId !== d.id) return;
-                d.el.classList.remove('dragging'); d.el.style.transform = ''; d = null; clear();
             });
         }
 
