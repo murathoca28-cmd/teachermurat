@@ -389,6 +389,17 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
 <style id="mobil-duzeltme">
 /* Telefon (dar, dikey ekran): yazılar çok küçük kalıyordu. Yalnızca bu ekranlarda devreye girer; tahta ve bilgisayar etkilenmez. */
 @media (max-width:700px) and (max-aspect-ratio:1/1){:root{--u:max(min(1.55vw,2.5vh),2.6vw)}}
+
+/* Telefon: karşılama ekranı kısa ekrana sığmıyordu, BAŞLAT düğmesi aşağıda kalıyordu. Kaydırılabilir ve sıkı yerleşim. */
+#splash{overflow-y:auto;-webkit-overflow-scrolling:touch;justify-content:safe center}
+@media (max-width:700px) and (max-aspect-ratio:1/1){
+  #splash{padding:14px 12px;gap:10px}
+  #splash h1{font-size:clamp(26px,6vh,44px)}
+  .cast{gap:8px}
+  .cast .av{--av:clamp(48px,10vh,84px)}
+  #startBtn{width:clamp(96px,16vh,130px)}
+  #startBtn .ic2{font-size:clamp(32px,6vh,48px)}
+}
 </style>
 </head>
 <body>
