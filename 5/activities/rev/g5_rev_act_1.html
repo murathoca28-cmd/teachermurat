@@ -349,6 +349,14 @@
         pointer-events: auto;
     }
 
+
+    /* Drag & drop for the food sort (pointer events: works with mouse and touch) */
+    #foodPool .item-chip, .bucket-items .item-chip:not(.correct) { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+    .item-chip.correct { cursor: default; }
+    .item-chip.dragging { position: relative; z-index: 1000; transition: none !important; cursor: grabbing; box-shadow: 0 10px 22px rgba(0,0,0,0.35); transform-origin: center; }
+    .bucket.drop-over { outline: 6px solid #FFC107; outline-offset: 2px; transform: scale(1.02); }
+    .pool-box.drop-over { outline: 6px solid #FFC107; outline-offset: 2px; }
+
     @keyframes shake {
         0%, 100% { transform: translateX(0); }
         25% { transform: translateX(-4px); }
@@ -461,19 +469,19 @@
                     <div class="card-icon" style="background: var(--green-soft); color: var(--green);">🥗</div>
                     <div class="card-title">
                         <h2>Part C: Healthy vs Unhealthy Food Sort</h2>
-                        <p>1. Click a food to select it. 2. Click the correct bucket to place it!</p>
+                        <p>Drag a food into the correct bucket! (Or click a food, then click the bucket.)</p>
                     </div>
                 </div>
                 <div id="foodPool" class="pool-box"></div>
                 <div class="bucket-container">
                     <div id="healthyBucket" class="bucket" style="background: var(--green-soft); border-color: #00875F;" onclick="placeFood('healthy')">
                         <h3 style="color: #004D36;">❤️ Healthy Food</h3>
-                        <div class="hint">👆 Click here to place</div>
+                        <div class="hint">👆 Drag or click here</div>
                         <div class="bucket-items" id="healthyItems"></div>
                     </div>
                     <div id="unhealthyBucket" class="bucket" style="background: var(--red-soft); border-color: #D32F2F;" onclick="placeFood('unhealthy')">
                         <h3 style="color: #7A1414;">🍔 Unhealthy Food</h3>
-                        <div class="hint">👆 Click here to place</div>
+                        <div class="hint">👆 Drag or click here</div>
                         <div class="bucket-items" id="unhealthyItems"></div>
                     </div>
                 </div>
@@ -596,7 +604,10 @@
 
         function placeFood(type) {
             if (activeFoodIdx === null) return;
-            const index = activeFoodIdx;
+            placeFoodIndex(activeFoodIdx, type);
+        }
+
+        function placeFoodIndex(index, type) {
             const item = foodData[index];
             const el = document.getElementById(`food-${index}`);
             const bucketContainer = document.getElementById(`${type}Items`);
@@ -622,6 +633,101 @@
             el.classList.remove('wrong', 'correct');
             el.onclick = () => selectFood(index);
         }
+
+        // --- DRAG & DROP (mouse + touch) for the food sort ---
+        // A short press/tap still works as a click (select, then click a bucket).
+        // Moving more than a few pixels starts a drag.
+        (function () {
+            let d = null;          // current drag state
+            let swallowClick = false;
+
+            function dropTarget(x, y, skip) {
+                const stack = document.elementsFromPoint(x, y);
+                for (const n of stack) {
+                    if (skip && skip.contains(n)) continue; // ignore the chip being dragged
+                    const b = n.closest && n.closest('.bucket');
+                    if (b) return b;
+                    const p = n.closest && n.closest('#foodPool');
+                    if (p) return p;
+                }
+                return null;
+            }
+
+            function clearHighlight() {
+                document.querySelectorAll('.drop-over').forEach(n => n.classList.remove('drop-over'));
+            }
+
+            const pool = document.getElementById('foodPool');
+            const area = document.querySelector('.bucket-container');
+
+            function onDown(e) {
+                const el = e.target.closest('.item-chip');
+                if (!el || el.classList.contains('correct')) return;
+                if (e.pointerType === 'mouse' && e.button !== 0) return;
+                const r = el.getBoundingClientRect();
+                const z = el.offsetWidth ? (r.width / el.offsetWidth) || 1 : 1; // page zoom (Enlarge)
+                d = { el, id: e.pointerId, x0: e.clientX, y0: e.clientY, z, moved: false };
+                try { el.setPointerCapture(e.pointerId); } catch (_) {}
+            }
+
+            function onMove(e) {
+                if (!d || e.pointerId !== d.id) return;
+                const dx = e.clientX - d.x0, dy = e.clientY - d.y0;
+                if (!d.moved) {
+                    if (Math.hypot(dx, dy) < 8) return;
+                    d.moved = true;
+                    d.el.classList.add('dragging');
+                }
+                d.el.style.transform = `translate(${dx / d.z}px, ${dy / d.z}px) scale(1.08)`;
+                clearHighlight();
+                const t = dropTarget(e.clientX, e.clientY, d.el);
+                if (t) t.classList.add('drop-over');
+                e.preventDefault();
+            }
+
+            function onUp(e) {
+                if (!d || e.pointerId !== d.id) return;
+                const { el, moved } = d;
+                d = null;
+                clearHighlight();
+                try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+                if (!moved) return;                         // plain click: old behaviour
+                swallowClick = true;
+                setTimeout(() => { swallowClick = false; }, 0);
+                el.classList.remove('dragging');
+                el.style.transform = '';
+                const index = +el.id.replace('food-', '');
+                const t = dropTarget(e.clientX, e.clientY, el);
+                if (!t) return;                             // dropped nowhere: snaps back
+                if (t.id === 'foodPool') {
+                    if (el.parentElement.id !== 'foodPool') returnFoodToPool(index);
+                    return;
+                }
+                const type = t.id === 'healthyBucket' ? 'healthy' : 'unhealthy';
+                if (el.parentElement.id === `${type}Items`) return; // same bucket: nothing changes
+                if (activeFoodIdx === index) activeFoodIdx = null;
+                placeFoodIndex(index, type);
+            }
+
+            function onCancel(e) {
+                if (!d || e.pointerId !== d.id) return;
+                d.el.classList.remove('dragging');
+                d.el.style.transform = '';
+                d = null;
+                clearHighlight();
+            }
+
+            [pool, area].forEach(box => {
+                box.addEventListener('pointerdown', onDown);
+                box.addEventListener('pointermove', onMove);
+                box.addEventListener('pointerup', onUp);
+                box.addEventListener('pointercancel', onCancel);
+            });
+            // after a real drag, ignore the click the browser may still fire
+            document.addEventListener('click', e => {
+                if (swallowClick) { e.stopPropagation(); e.preventDefault(); }
+            }, true);
+        })();
 
         // --- ENLARGE A SECTION TO FILL THE SCREEN ---
         let zoomedCard = null;
