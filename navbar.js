@@ -86,18 +86,18 @@ document.getElementById('navbar-placeholder').innerHTML = `
   .tm-links a.tm-feedback-link {
     background: #fff7ed;
     border-radius: 8px;
-    color: #d35400;
+    color: #a63f00;
   }
   .tm-links a.tm-feedback-link:hover {
     background: #ffedd5;
-    color: #b34700;
+    color: #8a3400;
   }
   .tm-links a.tm-feedback-link::after {
     display: none;
   }
   .tm-links a.tm-feedback-link.active {
     background: #ffedd5;
-    color: #b34700;
+    color: #8a3400;
   }
   /* Mobil hamburger menü */
   .tm-hamburger {
