@@ -129,30 +129,30 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   function renderFb() { document.getElementById('fb').textContent = fbParts ? fbParts[0] + (TR ? ' ' + fbParts[1] : '') : ''; }
   function toggleTR() { TR = !TR; document.getElementById('trbtn').textContent = 'Turkish: ' + (TR ? 'On' : 'Off'); renderFb(); }
   var Q = [
-    { a: "⟦breakfast⟧", s: "My mum ___ breakfast every morning.", o: ["make", "makes", "making"], c: 1, tr: "Annem her sabah kahvaltı hazırlar." },
-    { a: "⟦bus⟧", s: "We ___ to school by bus.", o: ["go", "goes", "going"], c: 0, tr: "Okula otobüsle gideriz." },
-    { a: "⟦notebook⟧", s: "Ada ___ her homework after school.", o: ["do", "does", "doing"], c: 1, tr: "Ada okuldan sonra ödevini yapar." },
-    { a: "⟦sheet_music⟧", s: "The students ___ the national anthem.", o: ["sings", "sing", "singing"], c: 1, tr: "Öğrenciler milli marşı söyler." },
-    { a: "⟦playing_football⟧", s: "My brother ___ football on Fridays.", o: ["plays", "play", "playing"], c: 0, tr: "Erkek kardeşim cuma günleri futbol oynar." },
-    { a: "⟦borrow_books⟧", s: "I ___ books from the library.", o: ["borrows", "borrow", "borrowing"], c: 1, tr: "Kütüphaneden kitap ödünç alırım." },
-    { a: "⟦speech⟧", s: "The headmaster ___ a speech at the ceremony.", o: ["give", "gives", "giving"], c: 1, tr: "Müdür törende bir konuşma yapar." },
-    { a: "⟦choir⟧", s: "They ___ in the school choir.", o: ["sing", "sings", "singing"], c: 0, tr: "Okul korosunda şarkı söylerler." },
-    { a: "⟦weekly_calendar⟧", s: "We go to school from Monday to Friday. We ___ go to school on Sunday.", o: ["always", "never", "usually"], c: 1, tr: "Pazartesiden cumaya okula gideriz. Pazar günü asla okula gitmeyiz." },
-    { a: "⟦sneakers⟧", s: "Eren walks to school every single day. He ___ walks to school.", o: ["always", "never", "sometimes"], c: 0, tr: "Eren her gün okula yürür. O her zaman okula yürür." },
-    { a: "⟦eating_lunch⟧", s: "I eat lunch at school on most days. I ___ eat lunch at school.", o: ["never", "usually", "always"], c: 1, tr: "Çoğu gün okulda öğle yemeği yerim. Genellikle okulda öğle yemeği yerim." },
-    { a: "⟦rain⟧", s: "It rains once or twice a month. It ___ rains.", o: ["always", "sometimes", "never"], c: 1, tr: "Ayda bir iki kez yağmur yağar. Bazen yağmur yağar." },
-    { a: "⟦sun⟧", s: "The sun ___ rises in the morning.", o: ["always", "never", "sometimes"], c: 0, tr: "Güneş her zaman sabah doğar." },
-    { a: "⟦chess_board⟧", s: "Mina plays chess two or three times a week. She ___ plays chess.", o: ["often", "never", "always"], c: 0, tr: "Mina haftada iki üç kez satranç oynar. Sık sık satranç oynar." },
-    { a: "⟦alarm_clock⟧", s: "My teacher is ___ late. She always arrives on time.", o: ["never", "always", "often"], c: 0, tr: "Öğretmenim asla geç kalmaz. Her zaman zamanında gelir." },
-    { a: "⟦quiet_shh⟧", s: "Students ___ talk during the exam. It is a rule.", o: ["never", "always", "usually"], c: 0, tr: "Öğrenciler sınav sırasında asla konuşmaz. Bu bir kuraldır." },
-    { a: "⟦teacher⟧", s: "The teacher helps ___ with my homework.", o: ["me", "I", "my"], c: 0, tr: "Öğretmen ödevimde bana yardım eder." },
-    { a: "⟦boy⟧", s: "Ali is my friend. I help ___ every day.", o: ["him", "he", "his"], c: 0, tr: "Ali arkadaşım. Ona her gün yardım ederim." },
-    { a: "⟦girl⟧", s: "Zeynep is new. We greet ___ at the door.", o: ["her", "she", "hers"], c: 0, tr: "Zeynep yeni. Onu kapıda selamlarız." },
-    { a: "⟦they⟧", s: "My parents are at school. I can see ___ in the hall.", o: ["them", "they", "their"], c: 0, tr: "Annemle babam okulda. Onları salonda görebiliyorum." },
-    { a: "⟦we⟧", s: "Mum and I are late. The teacher waits for ___.", o: ["us", "we", "our"], c: 0, tr: "Annemle ben geç kaldık. Öğretmen bizi bekler." },
-    { a: "⟦book⟧", s: "This is my book. Can you give it to ___?", o: ["I", "me", "my"], c: 1, tr: "Bu benim kitabım. Onu bana verebilir misin?" },
-    { a: "⟦quiet_shh⟧", s: "The students are noisy. The teacher calls ___.", o: ["they", "them", "their"], c: 1, tr: "Öğrenciler gürültülü. Öğretmen onları çağırır." },
-    { a: "⟦pencil⟧", s: "Where is my pen? I can’t find ___.", o: ["it", "he", "them"], c: 0, tr: "Kalemim nerede? Onu bulamıyorum." }
+    {"a": "⟦breakfast⟧", "s": "My mum ___ breakfast every morning.", "o": ["make", "makes", "making"], "c": 1, "tr": "Annem her sabah kahvaltı hazırlar."},
+    {"a": "⟦bus⟧", "s": "We ___ to school by bus.", "o": ["go", "goes", "going"], "c": 0, "tr": "Okula otobüsle gideriz."},
+    {"a": "⟦notebook⟧", "s": "Ada ___ her homework after school.", "o": ["do", "does", "doing"], "c": 1, "tr": "Ada okuldan sonra ödevini yapar."},
+    {"a": "⟦sheet_music⟧", "s": "The students ___ the national anthem.", "o": ["sings", "sing", "singing"], "c": 1, "tr": "Öğrenciler milli marşı söyler."},
+    {"a": "⟦playing_football⟧", "s": "My brother ___ sports on Fridays.", "o": ["plays", "play", "playing"], "c": 0, "tr": "Erkek kardeşim cuma günleri spor yapar."},
+    {"a": "⟦borrow_books⟧", "s": "I ___ books from the library.", "o": ["borrows", "borrow", "borrowing"], "c": 1, "tr": "Kütüphaneden kitap ödünç alırım."},
+    {"a": "⟦speech⟧", "s": "The headmaster ___ a speech at the ceremony.", "o": ["give", "gives", "giving"], "c": 1, "tr": "Müdür törende bir konuşma yapar."},
+    {"a": "⟦choir⟧", "s": "They ___ in the school choir.", "o": ["sing", "sings", "singing"], "c": 0, "tr": "Okul korosunda şarkı söylerler."},
+    {"a": "⟦weekly_calendar⟧", "s": "We go to school from Monday to Friday. We ___ go to school on Sunday.", "o": ["always", "never", "usually"], "c": 1, "tr": "Pazartesiden cumaya okula gideriz. Pazar günü asla okula gitmeyiz."},
+    {"a": "⟦sneakers⟧", "s": "Eren walks to school every day. He ___ walks to school.", "o": ["always", "never", "sometimes"], "c": 0, "tr": "Eren her gün okula yürür. O her zaman okula yürür."},
+    {"a": "⟦eating_lunch⟧", "s": "I eat lunch at school on most days. I ___ eat lunch at school.", "o": ["never", "usually", "always"], "c": 1, "tr": "Çoğu gün okulda öğle yemeği yerim. Genellikle okulda öğle yemeği yerim."},
+    {"a": "⟦bus⟧", "s": "We join school trips on some days, not every day. We ___ join school trips.", "o": ["always", "sometimes", "never"], "c": 1, "tr": "Okul gezilerine her gün değil, bazı günler katılırız. Okul gezilerine bazen katılırız."},
+    {"a": "⟦alarm_clock⟧", "s": "We hear the school bell every morning. We ___ hear it.", "o": ["always", "never", "sometimes"], "c": 0, "tr": "Okul zilini her sabah duyarız. Onu her zaman duyarız."},
+    {"a": "⟦chess_board⟧", "s": "Mina plays chess two or three times a week. She ___ plays chess.", "o": ["often", "never", "always"], "c": 0, "tr": "Mina haftada iki üç kez satranç oynar. Sık sık satranç oynar."},
+    {"a": "⟦alarm_clock⟧", "s": "My teacher is ___ late. She always arrives on time.", "o": ["never", "always", "often"], "c": 0, "tr": "Öğretmenim asla geç kalmaz. Her zaman zamanında gelir."},
+    {"a": "⟦quiet_shh⟧", "s": "Students ___ talk during the exam. It is a rule.", "o": ["never", "always", "usually"], "c": 0, "tr": "Öğrenciler sınav sırasında asla konuşmaz. Bu bir kuraldır."},
+    {"a": "⟦teacher⟧", "s": "The teacher helps ___ with my homework.", "o": ["me", "I", "my"], "c": 0, "tr": "Öğretmen ödevimde bana yardım eder."},
+    {"a": "⟦boy⟧", "s": "Ali is my friend. I help ___ every day.", "o": ["him", "he", "his"], "c": 0, "tr": "Ali arkadaşım. Ona her gün yardım ederim."},
+    {"a": "⟦girl⟧", "s": "Zeynep is new. We greet ___ at the door.", "o": ["her", "she", "hers"], "c": 0, "tr": "Zeynep yeni. Onu kapıda selamlarız."},
+    {"a": "⟦they⟧", "s": "My parents are at school. I can see ___ in the hall.", "o": ["them", "they", "their"], "c": 0, "tr": "Annemle babam okulda. Onları salonda görebiliyorum."},
+    {"a": "⟦we⟧", "s": "Mum and I are here. The teacher listens to ___.", "o": ["us", "we", "our"], "c": 0, "tr": "Annem ve ben buradayız. Öğretmen bizi dinler."},
+    {"a": "⟦book⟧", "s": "This is my book. Can you give it to ___?", "o": ["I", "me", "my"], "c": 1, "tr": "Bu benim kitabım. Onu bana verebilir misin?"},
+    {"a": "⟦quiet_shh⟧", "s": "The students are here. The teacher greets ___.", "o": ["they", "them", "their"], "c": 1, "tr": "Öğrenciler burada. Öğretmen onları selamlar."},
+    {"a": "⟦pencil⟧", "s": "Where is my bag? I can’t find ___.", "o": ["it", "he", "them"], "c": 0, "tr": "Çantam nerede? Onu bulamıyorum."}
   ];
   var GOAL = 5, TEAM_COUNT = 3, SKEY = 'g6_un1_routine_race_settings', TEAMS, COLORS;
   var TEAMS_ALL = ['Team 1', 'Team 2', 'Team 3', 'Team 4'], COLORS_ALL = ['#D62828', '#1F5FBF', '#0A7A2F', '#7B2FA8'];
@@ -219,7 +219,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
 </div>
 <script>
 (function () {
-  var LN = [["How Often?", "Ne Sıklıkla?", [["●●●●", "always", "her zaman"], ["●●●○", "usually", "genellikle"], ["●●○○", "often", "sık sık"], ["●○○○", "sometimes", "bazen"], ["○○○○", "never", "asla"]]], ["Object Pronouns", "Nesne Zamirleri", [["⟦me⟧", "me: The teacher helps me.", "beni/bana: Öğretmen bana yardım eder."], ["⟦you⟧", "you: I can see you.", "seni/sana: Seni görebiliyorum."], ["⟦boy⟧", "him: I know him.", "onu (erkek): Onu tanıyorum."], ["⟦girl⟧", "her: We greet her.", "onu (kadın): Onu selamlıyoruz."], ["⟦book⟧", "it: I need it.", "onu (nesne): Ona ihtiyacım var."], ["⟦we⟧", "us: Mum drives us.", "bizi/bize: Annem bizi götürür."], ["⟦they⟧", "them: I help them.", "onları/onlara: Onlara yardım ederim."]]], ["School Verbs", "Okul Fiilleri", [["⟦greet⟧", "greet", "selamlamak"], ["⟦follow⟧", "follow", "takip etmek, uymak"], ["⟦leader⟧", "lead", "yönetmek"], ["⟦organise⟧", "organise", "düzenlemek"], ["⟦raising_hand⟧", "volunteer", "gönüllü olmak"], ["⟦support⟧", "support", "desteklemek"], ["⟦pass⟧", "pass", "(sınavı) geçmek"], ["⟦fail⟧", "fail", "(sınavdan) kalmak"], ["⟦borrow_books⟧", "borrow", "ödünç almak"], ["⟦backpack⟧", "pack", "(çantayı) hazırlamak"], ["⟦solving_problems⟧", "solve", "çözmek"], ["⟦party⟧", "celebrate", "kutlamak"]]]];
+  var LN = [["How Often?", "Ne Sıklıkla?", [["●●●●", "always", "her zaman"], ["●●●○", "usually", "genellikle"], ["●●○○", "often", "sık sık"], ["●○○○", "sometimes", "bazen"], ["○○○○", "never", "asla"]]], ["Object Pronouns", "Nesne Zamirleri", [["⟦me⟧", "me: The teacher helps me.", "beni/bana: Öğretmen bana yardım eder."], ["⟦you⟧", "you: I can see you.", "seni/sana: Seni görebiliyorum."], ["⟦boy⟧", "him: I know him.", "onu (erkek): Onu tanıyorum."], ["⟦girl⟧", "her: We greet her.", "onu (kadın): Onu selamlıyoruz."], ["⟦book⟧", "it: I need it.", "onu (nesne): Ona ihtiyacım var."], ["⟦we⟧", "us: Mum helps us.", "bizi/bize: Annem bize yardım eder."], ["⟦they⟧", "them: I help them.", "onları/onlara: Onlara yardım ederim."]]], ["School Verbs", "Okul Fiilleri", [["⟦greet⟧", "greet", "selamlamak"], ["⟦follow⟧", "follow", "takip etmek, uymak"], ["⟦leader⟧", "lead", "yönetmek"], ["⟦organise⟧", "organise", "düzenlemek"], ["⟦raising_hand⟧", "volunteer", "gönüllü olmak"], ["⟦support⟧", "support", "desteklemek"], ["⟦pass⟧", "pass", "(sınavı) geçmek"], ["⟦fail⟧", "fail", "(sınavdan) kalmak"], ["⟦borrow_books⟧", "borrow", "ödünç almak"], ["⟦backpack⟧", "pack", "(çantayı) hazırlamak"], ["⟦solving_problems⟧", "solve", "çözmek"], ["⟦party⟧", "celebrate", "kutlamak"]]]];
   function lnShow(i) {
     Array.prototype.forEach.call(document.querySelectorAll('.ln-tab'), function (b, k) { b.classList.toggle('act', k === i); });
     document.getElementById('ln-grid').innerHTML = LN[i][2].map(function (it) {
