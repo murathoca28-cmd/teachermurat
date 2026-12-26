@@ -81,6 +81,7 @@ img.ci{object-fit:contain}
 .ln-card .trl { font-weight: 800; font-size: clamp(.8rem, 1.7vw, 1.15rem); color: #0B5C56; }
 </style>
 <style id="mobil-tr-dugme">@media (pointer:coarse){#trbtn{min-height:38px;min-width:44px}}</style>
+<style>#tp-box{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:94vw}#tp-lbl{font-weight:900;font-size:clamp(.9rem,2.2vw,1.4rem);color:#fff;letter-spacing:.06em;text-transform:uppercase}#tp-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.tp-chip{font:inherit;font-weight:900;font-size:clamp(.85rem,2.1vw,1.35rem);padding:6px 16px;border-radius:999px;border:4px solid #0B2F2C;background:#fff;color:#0B2F2C;opacity:.72;cursor:pointer;min-height:44px}.tp-chip.on{background:#FFD23F;opacity:1;box-shadow:0 3px 0 #0B2F2C}#start-screen{overflow-y:auto;justify-content:safe center}@media (max-height:700px){#start-screen .preview{display:none}#start-screen{gap:1vh;padding:8px}#start-screen .title{font-size:min(10vh,3.4rem);line-height:1}#start-screen .subtitle{font-size:min(4vh,1.2rem);margin:0}#start-screen .big-btn{font-size:min(5.5vh,1.6rem);padding:.15em 1.1em}.tp-chip{min-height:38px;padding:3px 12px}#tp-box{gap:3px}}</style>
 </head>
 <body>
 <button id="fs-btn" onclick="toggleFullScreen()" title="Fullscreen / Exit" aria-label="Fullscreen / Exit">
@@ -90,6 +91,7 @@ img.ci{object-fit:contain}
   <h1 class="title">Who Am I?</h1>
   <p class="subtitle">Read the clues. Guess who or what I am!</p>
   <div class="preview"><b>?</b> ⟦ruler⟧ ⏰ ⟦school_bag⟧</div>
+  <div id="tp-box"><div id="tp-lbl">Topics</div><div id="tp-row"></div></div>
   <button class="big-btn" onclick="startGame()">Start</button>
   <button class="big-btn ln-btn" onclick="lnOpen()">📖 Learn</button>
 </div>
@@ -97,6 +99,7 @@ img.ci{object-fit:contain}
   <h2 class="win-title" id="win-title">You Win!</h2>
   <p class="win-stats" id="win-stats"></p>
   <button class="big-btn" onclick="startGame()">Play Again</button>
+  <button class="big-btn" onclick="tpBack()">Change Topics</button>
 </div>
 <div id="topbar">
   <div class="stat">Round: <span id="rn">1</span>/10</div>
@@ -128,7 +131,7 @@ img.ci{object-fit:contain}
   function startGame() {
     document.getElementById('start-screen').style.display = 'none';
     document.getElementById('win-screen').style.display = 'none';
-    order = shuffle(R.slice()).slice(0, ROUNDS); qi = 0; score = 0;
+    order = shuffle(R.filter(function (x) { return tpOn(TP_CAT[x.k.toLowerCase()]); })).slice(0, ROUNDS); qi = 0; score = 0;
     document.getElementById('sc').textContent = 0;
     showR();
   }
@@ -259,6 +262,31 @@ function start(){
   }).observe(document.body,{childList:true,subtree:true,characterData:true});
 }
 if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+})();
+</script>
+<script>
+/* konu-secimi */
+var TP_NAMES = ["School Subjects", "Classroom Objects", "Days and Time"], TP_SEL = TP_NAMES.map(function () { return false; });
+function tpOn(i) { return TP_SEL.indexOf(true) < 0 || !!TP_SEL[i]; }
+function tpDraw() {
+  var none = TP_SEL.indexOf(true) < 0;
+  Array.prototype.forEach.call(document.querySelectorAll('.tp-chip'), function (b) {
+    var i = +b.getAttribute('data-i'); b.classList.toggle('on', i < 0 ? none : TP_SEL[i]);
+  });
+}
+function tpTap(i) { if (i < 0) TP_SEL = TP_NAMES.map(function () { return false; }); else TP_SEL[i] = !TP_SEL[i]; if (TP_SEL.indexOf(false) < 0) TP_SEL = TP_NAMES.map(function () { return false; }); tpDraw(); }
+function tpBack() { document.getElementById('win-screen').style.display = 'none'; document.getElementById('start-screen').style.display = 'flex'; }
+R.push.apply(R, [{"k": "rubber", "en": ["I am small.", "I can be in your pencil case.", "You use me with a pencil.", "I erase your mistakes."], "tr": ["Küçüğüm.", "Kalem kutunda olabilirim.", "Beni kurşun kalemle birlikte kullanırsın.", "Hatalarını silerim."], "opts": [["rubber", "⟦rubber⟧", "rubber", "silgi"], ["pencil", "⟦pencil⟧", "pencil", "kurşun kalem"], ["ruler", "⟦ruler⟧", "ruler", "cetvel"], ["scissors", "⟦scissors⟧", "scissors", "makas"]]}, {"k": "marker", "en": ["I am long.", "Teachers use me in class.", "I can be black, blue or red.", "You write on the board with me."], "tr": ["Uzunum.", "Öğretmenler beni sınıfta kullanır.", "Siyah, mavi ya da kırmızı olabilirim.", "Benimle tahtaya yazarsın."], "opts": [["marker", "⟦board_marker⟧", "board marker", "tahta kalemi"], ["rubber", "⟦rubber⟧", "rubber", "silgi"], ["ruler", "⟦ruler⟧", "ruler", "cetvel"], ["scissors", "⟦scissors⟧", "scissors", "makas"]]}, {"k": "art", "en": ["I am a school lesson.", "You need your imagination in me.", "You use colours in me.", "You draw and paint in me."], "tr": ["Bir okul dersiyim.", "Bende hayal gücüne ihtiyacın var.", "Bende renkleri kullanırsın.", "Bende resim çizer ve boyarsın."], "opts": [["art", "⟦art⟧", "Art", "Resim"], ["maths", "⟦maths⟧", "Maths", "Matematik"], ["music", "⟦music⟧", "Music", "Müzik"], ["pe", "⟦pe⟧", "P.E.", "Beden Eğitimi"]]}, {"k": "english", "en": ["I am a school lesson.", "I am a foreign language.", "You listen and speak in me.", "You say “Hello” in me."], "tr": ["Bir okul dersiyim.", "Yabancı bir dilim.", "Bende dinler ve konuşursun.", "Bende “Hello” dersin."], "opts": [["english", "<svg viewBox=\"2 8 96 84\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"English\"><path d=\"M16 14 H84 a10 10 0 0 1 10 10 V56 a10 10 0 0 1 -10 10 H46 L24 88 L28 66 H16 a10 10 0 0 1 -10 -10 V24 a10 10 0 0 1 10 -10 Z\" fill=\"#fff\" stroke=\"#0B2F2C\" stroke-width=\"5\" stroke-linejoin=\"round\"/><text x=\"50\" y=\"42\" font-size=\"30\" font-weight=\"900\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#0A7A2F\" font-family=\"Segoe UI, Verdana, Arial, sans-serif\">Yes!</text></svg>", "English", "İngilizce"], ["maths", "⟦maths⟧", "Maths", "Matematik"], ["art", "⟦art⟧", "Art", "Resim"], ["pe", "⟦pe⟧", "P.E.", "Beden Eğitimi"]]}, {"k": "drama", "en": ["I am a school lesson.", "You work in groups in me.", "You can be a different person in me.", "You act in plays in me."], "tr": ["Bir okul dersiyim.", "Bende grup çalışması yaparsın.", "Bende farklı bir insan olabilirsin.", "Bende oyunlarda rol alırsın."], "opts": [["drama", "⟦drama_masks⟧", "Drama", "Drama"], ["maths", "⟦maths⟧", "Maths", "Matematik"], ["art", "⟦art⟧", "Art", "Resim"], ["it", "⟦technology_laptop⟧", "IT", "Bilişim Teknolojileri"]]}, {"k": "social", "en": ["I am a school lesson.", "You can use a map in me.", "You learn about countries in me.", "You learn about history and culture in me."], "tr": ["Bir okul dersiyim.", "Bende harita kullanabilirsin.", "Bende ülkeleri öğrenirsin.", "Bende tarih ve kültür öğrenirsin."], "opts": [["social", "⟦social_studies⟧", "Social Studies", "Sosyal Bilgiler"], ["maths", "⟦maths⟧", "Maths", "Matematik"], ["music", "⟦music⟧", "Music", "Müzik"], ["pe", "⟦pe⟧", "P.E.", "Beden Eğitimi"]]}, {"k": "it", "en": ["I am a school lesson.", "My name has only two letters.", "You learn about technology in me.", "You use computers in me."], "tr": ["Bir okul dersiyim.", "Adım yalnızca iki harflidir.", "Bende teknolojiyi öğrenirsin.", "Bende bilgisayar kullanırsın."], "opts": [["it", "⟦technology_laptop⟧", "IT", "Bilişim Teknolojileri"], ["art", "⟦art⟧", "Art", "Resim"], ["drama", "⟦drama_masks⟧", "Drama", "Drama"], ["pe", "⟦pe⟧", "P.E.", "Beden Eğitimi"]]}, {"k": "Tuesday", "en": ["I am a day.", "I am a school day.", "I come before Wednesday.", "I come after Monday."], "tr": ["Bir günüm.", "Bir okul günüyüm.", "Çarşamba’dan önce gelirim.", "Pazartesi’den sonra gelirim."], "opts": [["Tuesday", "2", "Tuesday", "Salı"], ["Monday", "1", "Monday", "Pazartesi"], ["Thursday", "4", "Thursday", "Perşembe"], ["Sunday", "7", "Sunday", "Pazar"]]}, {"k": "Wednesday", "en": ["I am a day.", "I am a school day.", "I am in the middle of the school week.", "I come after Tuesday."], "tr": ["Bir günüm.", "Bir okul günüyüm.", "Okul haftasının ortasındayım.", "Salı’dan sonra gelirim."], "opts": [["Wednesday", "3", "Wednesday", "Çarşamba"], ["Monday", "1", "Monday", "Pazartesi"], ["Friday", "5", "Friday", "Cuma"], ["Saturday", "6", "Saturday", "Cumartesi"]]}, {"k": "Thursday", "en": ["I am a day.", "I am a school day.", "I come before Friday.", "I come after Wednesday."], "tr": ["Bir günüm.", "Bir okul günüyüm.", "Cuma’dan önce gelirim.", "Çarşamba’dan sonra gelirim."], "opts": [["Thursday", "4", "Thursday", "Perşembe"], ["Tuesday", "2", "Tuesday", "Salı"], ["Wednesday", "3", "Wednesday", "Çarşamba"], ["Sunday", "7", "Sunday", "Pazar"]]}, {"k": "Saturday", "en": ["I am a day.", "I am not a school day.", "I come after Friday.", "I am the first day of the weekend."], "tr": ["Bir günüm.", "Okul günü değilim.", "Cuma’dan sonra gelirim.", "Hafta sonunun ilk günüyüm."], "opts": [["Saturday", "6", "Saturday", "Cumartesi"], ["Monday", "1", "Monday", "Pazartesi"], ["Friday", "5", "Friday", "Cuma"], ["Sunday", "7", "Sunday", "Pazar"]]}, {"k": "Sunday", "en": ["I am a day.", "I am a weekend day.", "I come after Saturday.", "I come before Monday."], "tr": ["Bir günüm.", "Bir hafta sonu günüyüm.", "Cumartesi’den sonra gelirim.", "Pazartesi’den önce gelirim."], "opts": [["Sunday", "7", "Sunday", "Pazar"], ["Saturday", "6", "Saturday", "Cumartesi"], ["Tuesday", "2", "Tuesday", "Salı"], ["Friday", "5", "Friday", "Cuma"]]}, {"k": "weekend", "en": ["Students like me very much.", "There is no school in me.", "I come after Friday.", "I am Saturday and Sunday."], "tr": ["Öğrenciler beni çok sever.", "Bende okul yoktur.", "Cuma’dan sonra gelirim.", "Cumartesi ve Pazar’ım."], "opts": [["weekend", "⟦weekend⟧", "weekend", "hafta sonu"], ["morning", "⟦morning⟧", "morning", "sabah"], ["Monday", "1", "Monday", "Pazartesi"], ["Friday", "5", "Friday", "Cuma"]]}, {"k": "morning", "en": ["I am a part of the day.", "The school day starts in me.", "You have breakfast in me.", "People say “Good ...!” with my name."], "tr": ["Günün bir bölümüyüm.", "Okul günü bende başlar.", "Kahvaltını bende yaparsın.", "İnsanlar adımla “Good ...!” der."], "opts": [["morning", "⟦morning⟧", "morning", "sabah"], ["afternoon", "⟦afternoon⟧", "afternoon", "öğleden sonra"], ["weekend", "⟦weekend⟧", "weekend", "hafta sonu"], ["Sunday", "7", "Sunday", "Pazar"]]}, {"k": "afternoon", "en": ["I am a part of the day.", "I come before the evening.", "The school day finishes in me.", "I come after the morning."], "tr": ["Günün bir bölümüyüm.", "Akşamdan önce gelirim.", "Okul günü bende biter.", "Sabahtan sonra gelirim."], "opts": [["afternoon", "⟦afternoon⟧", "afternoon", "öğleden sonra"], ["morning", "⟦morning⟧", "morning", "sabah"], ["weekend", "⟦weekend⟧", "weekend", "hafta sonu"], ["Monday", "1", "Monday", "Pazartesi"]]}]);
+var TP_CAT = {"maths": 0, "science": 0, "music": 0, "drama": 0, "english": 0, "turkish": 0, "art": 0, "lesson": 0, "homework": 0, "timetable": 0, "pe": 0, "it": 0, "social": 0, "pencil": 1, "ruler": 1, "scissors": 1, "notebook": 1, "dictionary": 1, "bookshelf": 1, "poster": 1, "clock": 1, "crayon": 1, "crayons": 1, "sheet": 1, "computer": 1, "door": 1, "map": 1, "globe": 1, "calendar": 1, "rubber": 1, "seat": 1, "bag": 1, "bin": 1, "rubbish bin": 1, "pencil_case": 1, "pencil case": 1, "board": 1, "board marker": 1, "marker": 1, "monday": 2, "tuesday": 2, "wednesday": 2, "thursday": 2, "friday": 2, "saturday": 2, "sunday": 2, "weekend": 2, "morning": 2, "afternoon": 2, "p.e.": 0, "social studies": 0};
+function tpCounts() { var n = TP_NAMES.map(function () { return 0; }); R.forEach(function (x) { n[TP_CAT[x.k.toLowerCase()]]++; }); return n; }
+(function () {
+  var n = tpCounts(), row = document.getElementById('tp-row');
+  [-1].concat(TP_NAMES.map(function (x, i) { return i; })).forEach(function (i) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'tp-chip'; b.setAttribute('data-i', i);
+    b.textContent = i < 0 ? 'All Topics' : TP_NAMES[i] + (n ? ' (' + n[i] + ')' : '');
+    b.addEventListener('click', function () { tpTap(i); }); row.appendChild(b);
+  });
+  tpDraw();
 })();
 </script>
 </body>

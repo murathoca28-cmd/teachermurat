@@ -89,6 +89,7 @@ img.ci{object-fit:contain}
 .ln-card .trl { font-weight: 800; font-size: clamp(.8rem, 1.7vw, 1.15rem); color: #0B5C56; }
 </style>
 <style id="mobil-tr-dugme">@media (pointer:coarse){#trbtn{min-height:38px;min-width:44px}}</style>
+<style>#tp-box{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:94vw}#tp-lbl{font-weight:900;font-size:clamp(.9rem,2.2vw,1.4rem);color:#fff;letter-spacing:.06em;text-transform:uppercase}#tp-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.tp-chip{font:inherit;font-weight:900;font-size:clamp(.85rem,2.1vw,1.35rem);padding:6px 16px;border-radius:999px;border:4px solid #0B2F2C;background:#fff;color:#0B2F2C;opacity:.72;cursor:pointer;min-height:44px}.tp-chip.on{background:#FFD23F;opacity:1;box-shadow:0 3px 0 #0B2F2C}#start-screen{overflow-y:auto;justify-content:safe center}@media (max-height:700px){#start-screen .preview{display:none}#start-screen{gap:1vh;padding:8px}#start-screen .title{font-size:min(10vh,3.4rem);line-height:1}#start-screen .subtitle{font-size:min(4vh,1.2rem);margin:0}#start-screen .big-btn{font-size:min(5.5vh,1.6rem);padding:.15em 1.1em}.tp-chip{min-height:38px;padding:3px 12px}#tp-box{gap:3px}}</style>
 </head>
 <body>
 <button id="fs-btn" onclick="toggleFullScreen()" title="Fullscreen / Exit" aria-label="Fullscreen / Exit">
@@ -98,6 +99,7 @@ img.ci{object-fit:contain}
   <h1 class="title">Crossword</h1>
   <p class="subtitle">Read the clues. Fill in the words!</p>
   <div class="preview">⟦chess_board⟧ ⟦drama_masks⟧ ⟦film_clapperboard⟧</div>
+  <div id="tp-box"><div id="tp-lbl">Topics</div><div id="tp-row"></div></div>
   <button class="big-btn" onclick="startGame()">Start</button>
   <button class="big-btn ln-btn" onclick="lnOpen()">📖 Learn</button>
 </div>
@@ -105,6 +107,7 @@ img.ci{object-fit:contain}
   <h2 class="win-title" id="win-title">Puzzle Solved!</h2>
   <p class="win-stats" id="win-stats"></p>
   <button class="big-btn" id="win-btn" onclick="nextPuzzle()">Next Puzzle</button>
+  <button class="big-btn" onclick="tpBack()">Change Topics</button>
 </div>
 <div id="topbar">
   <button class="restart-btn pbtn" id="pb0" onclick="loadPuzzle(0)">Puzzle 1</button>
@@ -135,8 +138,8 @@ img.ci{object-fit:contain}
 
   var P = [{"title": "School Clubs", "n": 10, "entries": [{"w": "SCIENCE", "r": 5, "c": 3, "d": 0, "num": 7, "emoji": "⟦science_club⟧", "en": "You do experiments in this club.", "tr": "Bu kulüpte deney yaparsın."}, {"w": "CHESS", "r": 1, "c": 3, "d": 1, "num": 2, "emoji": "⟦chess_board⟧", "en": "You play this game with a king and a queen.", "tr": "Bu oyunu şah ve vezirle oynarsın."}, {"w": "GUITAR", "r": 3, "c": 5, "d": 1, "num": 6, "emoji": "⟦playing_guitar⟧", "en": "You play it in the music club.", "tr": "Onu müzik kulübünde çalarsın."}, {"w": "MATHS", "r": 2, "c": 0, "d": 0, "num": 5, "emoji": "⟦maths_club⟧", "en": "You solve problems with numbers in this club.", "tr": "Bu kulüpte sayılarla problem çözersin."}, {"w": "MUSIC", "r": 1, "c": 8, "d": 1, "num": 4, "emoji": "⟦music_club⟧", "en": "You sing songs in this club.", "tr": "Bu kulüpte şarkı söylersin."}, {"w": "DRAMA", "r": 0, "c": 1, "d": 1, "num": 1, "emoji": "⟦drama_masks⟧", "en": "You act in plays in this club.", "tr": "Bu kulüpte oyunlarda rol alırsın."}, {"w": "FILM", "r": 1, "c": 5, "d": 0, "num": 3, "emoji": "⟦film_clapperboard⟧", "en": "You watch movies in this club.", "tr": "Bu kulüpte film izlersin."}, {"w": "PIANO", "r": 7, "c": 3, "d": 0, "num": 8, "emoji": "⟦playing_piano⟧", "en": "It has black and white keys.", "tr": "Siyah ve beyaz tuşları var."}]}, {"title": "People and Places", "n": 10, "entries": [{"w": "SECRETARY", "r": 3, "c": 1, "d": 0, "num": 4, "emoji": "⟦secretary⟧", "en": "This person works in the office.", "tr": "Bu kişi ofiste çalışır."}, {"w": "LIBRARY", "r": 0, "c": 8, "d": 1, "num": 1, "emoji": "⟦library⟧", "en": "You borrow books from here.", "tr": "Kitapları buradan ödünç alırsın."}, {"w": "DOCTOR", "r": 1, "c": 3, "d": 1, "num": 3, "emoji": "⟦doctor⟧", "en": "This person helps you when you are ill.", "tr": "Bu kişi hasta olduğunda sana yardım eder."}, {"w": "COOK", "r": 5, "c": 1, "d": 0, "num": 6, "emoji": "⟦cook⟧", "en": "This person makes food in the canteen.", "tr": "Bu kişi kantinde yemek yapar."}, {"w": "TEACHER", "r": 3, "c": 6, "d": 1, "num": 5, "emoji": "⟦teacher⟧", "en": "This person teaches your lessons.", "tr": "Bu kişi sana ders öğretir."}, {"w": "STUDENT", "r": 1, "c": 0, "d": 0, "num": 2, "emoji": "⟦student⟧", "en": "You are a ... at school.", "tr": "Okulda bir ...sin."}, {"w": "COACH", "r": 5, "c": 1, "d": 1, "num": 6, "emoji": "⟦coach⟧", "en": "This person teaches sports.", "tr": "Bu kişi spor öğretir."}, {"w": "CANTEEN", "r": 8, "c": 1, "d": 0, "num": 7, "emoji": "⟦canteen⟧", "en": "You eat lunch here.", "tr": "Öğle yemeğini burada yersin."}]}, {"title": "Countries", "n": 10, "entries": [{"w": "GERMANY", "r": 4, "c": 0, "d": 0, "num": 5, "emoji": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Germany\"><g transform=\"translate(6 22)\"><svg width=\"88\" height=\"56\" viewBox=\"0 0 88 56\" preserveAspectRatio=\"none\"><rect width=\"88\" height=\"19\" fill=\"#000\"/><rect y=\"19\" width=\"88\" height=\"18\" fill=\"#DD0000\"/><rect y=\"37\" width=\"88\" height=\"19\" fill=\"#FFCE00\"/></svg><rect x=\"0\" y=\"0\" width=\"88\" height=\"56\" fill=\"none\" stroke=\"#0B2F2C\" stroke-width=\"3.5\"/></g></svg>", "en": "The flag is black, red and yellow.", "tr": "Bayrağı siyah, kırmızı ve sarı."}, {"w": "FRANCE", "r": 2, "c": 4, "d": 1, "num": 3, "emoji": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"France\"><g transform=\"translate(6 22)\"><svg width=\"88\" height=\"56\" viewBox=\"0 0 88 56\" preserveAspectRatio=\"none\"><rect width=\"30\" height=\"56\" fill=\"#0055A4\"/><rect x=\"29\" width=\"30\" height=\"56\" fill=\"#fff\"/><rect x=\"58\" width=\"30\" height=\"56\" fill=\"#EF4135\"/></svg><rect x=\"0\" y=\"0\" width=\"88\" height=\"56\" fill=\"none\" stroke=\"#0B2F2C\" stroke-width=\"3.5\"/></g></svg>", "en": "The flag is blue, white and red.", "tr": "Bayrağı mavi, beyaz ve kırmızı."}, {"w": "CANADA", "r": 6, "c": 4, "d": 0, "num": 7, "emoji": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Canada\"><g transform=\"translate(6 22)\"><svg width=\"88\" height=\"56\" viewBox=\"0 0 88 56\" preserveAspectRatio=\"none\"><rect width=\"88\" height=\"56\" fill=\"#fff\"/><rect width=\"22\" height=\"56\" fill=\"#D80621\"/><rect x=\"66\" width=\"22\" height=\"56\" fill=\"#D80621\"/><path d=\"M44 10 L48 20 L55 17 L53 29 L60 25 L57 33 L61 35 L45 40 L45 48 L43 48 L43 40 L27 35 L31 33 L28 25 L35 29 L33 17 L40 20 Z\" fill=\"#D80621\"/></svg><rect x=\"0\" y=\"0\" width=\"88\" height=\"56\" fill=\"none\" stroke=\"#0B2F2C\" stroke-width=\"3.5\"/></g></svg>", "en": "The flag has a red maple leaf.", "tr": "Bayrağında kırmızı bir akçaağaç yaprağı var."}, {"w": "SPAIN", "r": 4, "c": 9, "d": 1, "num": 6, "emoji": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Spain\"><g transform=\"translate(6 22)\"><svg width=\"88\" height=\"56\" viewBox=\"0 0 88 56\" preserveAspectRatio=\"none\"><rect width=\"88\" height=\"56\" fill=\"#AA151B\"/><rect y=\"14\" width=\"88\" height=\"28\" fill=\"#F1BF00\"/><rect x=\"22\" y=\"22\" width=\"10\" height=\"13\" rx=\"2\" fill=\"#AA151B\" stroke=\"#7A4B12\" stroke-width=\"1.5\"/></svg><rect x=\"0\" y=\"0\" width=\"88\" height=\"56\" fill=\"none\" stroke=\"#0B2F2C\" stroke-width=\"3.5\"/></g></svg>", "en": "The flag is red and yellow.", "tr": "Bayrağı kırmızı ve sarı."}, {"w": "JAPAN", "r": 8, "c": 5, "d": 0, "num": 8, "emoji": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Japan\"><g transform=\"translate(6 22)\"><svg width=\"88\" height=\"56\" viewBox=\"0 0 88 56\" preserveAspectRatio=\"none\"><rect width=\"88\" height=\"56\" fill=\"#fff\"/><circle cx=\"44\" cy=\"28\" r=\"16\" fill=\"#BC002D\"/></svg><rect x=\"0\" y=\"0\" width=\"88\" height=\"56\" fill=\"none\" stroke=\"#0B2F2C\" stroke-width=\"3.5\"/></g></svg>", "en": "The flag has a red circle.", "tr": "Bayrağında kırmızı bir daire var."}, {"w": "MEXICO", "r": 3, "c": 1, "d": 1, "num": 4, "emoji": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Mexico\"><g transform=\"translate(6 22)\"><svg width=\"88\" height=\"56\" viewBox=\"0 0 88 56\" preserveAspectRatio=\"none\"><rect width=\"30\" height=\"56\" fill=\"#006847\"/><rect x=\"29\" width=\"30\" height=\"56\" fill=\"#fff\"/><rect x=\"58\" width=\"30\" height=\"56\" fill=\"#CE1126\"/><circle cx=\"44\" cy=\"28\" r=\"8\" fill=\"#8C5A2B\"/><circle cx=\"44\" cy=\"28\" r=\"4.5\" fill=\"#3E8E41\"/></svg><rect x=\"0\" y=\"0\" width=\"88\" height=\"56\" fill=\"none\" stroke=\"#0B2F2C\" stroke-width=\"3.5\"/></g></svg>", "en": "The flag is green, white and red. It has a circle in the middle.", "tr": "Bayrağı yeşil, beyaz ve kırmızı. Ortasında bir daire var."}, {"w": "ITALY", "r": 0, "c": 6, "d": 1, "num": 2, "emoji": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Italy\"><g transform=\"translate(6 22)\"><svg width=\"88\" height=\"56\" viewBox=\"0 0 88 56\" preserveAspectRatio=\"none\"><rect width=\"30\" height=\"56\" fill=\"#009246\"/><rect x=\"29\" width=\"30\" height=\"56\" fill=\"#fff\"/><rect x=\"58\" width=\"30\" height=\"56\" fill=\"#CE2B37\"/></svg><rect x=\"0\" y=\"0\" width=\"88\" height=\"56\" fill=\"none\" stroke=\"#0B2F2C\" stroke-width=\"3.5\"/></g></svg>", "en": "The flag is green, white and red.", "tr": "Bayrağı yeşil, beyaz ve kırmızı."}, {"w": "RUSSIA", "r": 0, "c": 2, "d": 0, "num": 1, "emoji": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Russia\"><g transform=\"translate(6 22)\"><svg width=\"88\" height=\"56\" viewBox=\"0 0 88 56\" preserveAspectRatio=\"none\"><rect width=\"88\" height=\"19\" fill=\"#fff\"/><rect y=\"19\" width=\"88\" height=\"18\" fill=\"#0039A6\"/><rect y=\"37\" width=\"88\" height=\"19\" fill=\"#D52B1E\"/></svg><rect x=\"0\" y=\"0\" width=\"88\" height=\"56\" fill=\"none\" stroke=\"#0B2F2C\" stroke-width=\"3.5\"/></g></svg>", "en": "The flag is white, blue and red.", "tr": "Bayrağı beyaz, mavi ve kırmızı."}]}];
   var cur = 0, N, cells, val, selE, selR, selC, solved = [false, false, false], hints = 0, fbt;
-  function startGame() { document.getElementById('start-screen').style.display = 'none'; document.getElementById('win-screen').style.display = 'none'; loadPuzzle(0); }
-  function nextPuzzle() { document.getElementById('win-screen').style.display = 'none'; loadPuzzle((cur + 1) % P.length); }
+  function startGame() { document.getElementById('start-screen').style.display = 'none'; document.getElementById('win-screen').style.display = 'none'; var L = tpList(); [0, 1, 2].forEach(function (k) { document.getElementById('pb' + k).style.display = L.indexOf(k) < 0 ? 'none' : ''; }); loadPuzzle(L[0]); }
+  function nextPuzzle() { document.getElementById('win-screen').style.display = 'none'; var L = tpList(); loadPuzzle(L[(L.indexOf(cur) + 1) % L.length]); }
   function setFb(t) { document.getElementById('fb').textContent = t; clearTimeout(fbt); if (t) fbt = setTimeout(function () { document.getElementById('fb').textContent = ''; }, 3500); }
 
   function loadPuzzle(i) {
@@ -241,7 +244,7 @@ img.ci{object-fit:contain}
     solved[cur] = true;
     document.getElementById('win-title').textContent = 'Puzzle Solved!';
     document.getElementById('win-stats').textContent = P[cur].title + ' | Hints used: ' + hints;
-    document.getElementById('win-btn').textContent = (cur === P.length - 1) ? 'Play Again' : 'Next Puzzle';
+    document.getElementById('win-btn').textContent = (cur === tpList()[tpList().length - 1]) ? 'Play Again' : 'Next Puzzle';
     setTimeout(function () { document.getElementById('win-screen').style.display = 'flex'; }, 700);
   }
   (function buildKb() {
@@ -333,6 +336,30 @@ function start(){
   }).observe(document.body,{childList:true,subtree:true,characterData:true});
 }
 if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+})();
+</script>
+<script>
+/* konu-secimi */
+var TP_NAMES = ["School Clubs", "People and Places", "Countries"], TP_SEL = TP_NAMES.map(function () { return false; });
+function tpOn(i) { return TP_SEL.indexOf(true) < 0 || !!TP_SEL[i]; }
+function tpDraw() {
+  var none = TP_SEL.indexOf(true) < 0;
+  Array.prototype.forEach.call(document.querySelectorAll('.tp-chip'), function (b) {
+    var i = +b.getAttribute('data-i'); b.classList.toggle('on', i < 0 ? none : TP_SEL[i]);
+  });
+}
+function tpTap(i) { if (i < 0) TP_SEL = TP_NAMES.map(function () { return false; }); else TP_SEL[i] = !TP_SEL[i]; if (TP_SEL.indexOf(false) < 0) TP_SEL = TP_NAMES.map(function () { return false; }); tpDraw(); }
+function tpBack() { document.getElementById('win-screen').style.display = 'none'; document.getElementById('start-screen').style.display = 'flex'; }
+function tpCounts() { return null; }
+function tpList() { return [0, 1, 2].filter(tpOn); }
+(function () {
+  var n = tpCounts(), row = document.getElementById('tp-row');
+  [-1].concat(TP_NAMES.map(function (x, i) { return i; })).forEach(function (i) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'tp-chip'; b.setAttribute('data-i', i);
+    b.textContent = i < 0 ? 'All Topics' : TP_NAMES[i] + (n ? ' (' + n[i] + ')' : '');
+    b.addEventListener('click', function () { tpTap(i); }); row.appendChild(b);
+  });
+  tpDraw();
 })();
 </script>
 </body>

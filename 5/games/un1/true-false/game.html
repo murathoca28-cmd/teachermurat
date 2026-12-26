@@ -78,6 +78,7 @@ img.ci{object-fit:contain}
 .ln-card .trl { font-weight: 800; font-size: clamp(.8rem, 1.7vw, 1.15rem); color: #0B5C56; }
 </style>
 <style id="mobil-tr-dugme">@media (pointer:coarse){#trbtn{min-height:38px;min-width:44px}}</style>
+<style>#tp-box{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:94vw}#tp-lbl{font-weight:900;font-size:clamp(.9rem,2.2vw,1.4rem);color:#fff;letter-spacing:.06em;text-transform:uppercase}#tp-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.tp-chip{font:inherit;font-weight:900;font-size:clamp(.85rem,2.1vw,1.35rem);padding:6px 16px;border-radius:999px;border:4px solid #0B2F2C;background:#fff;color:#0B2F2C;opacity:.72;cursor:pointer;min-height:44px}.tp-chip.on{background:#FFD23F;opacity:1;box-shadow:0 3px 0 #0B2F2C}#start-screen{overflow-y:auto;justify-content:safe center}@media (max-height:700px){#start-screen .preview{display:none}#start-screen{gap:1vh;padding:8px}#start-screen .title{font-size:min(10vh,3.4rem);line-height:1}#start-screen .subtitle{font-size:min(4vh,1.2rem);margin:0}#start-screen .big-btn{font-size:min(5.5vh,1.6rem);padding:.15em 1.1em}.tp-chip{min-height:38px;padding:3px 12px}#tp-box{gap:3px}}</style>
 </head>
 <body>
 <button id="fs-btn" onclick="toggleFullScreen()" title="Fullscreen / Exit" aria-label="Fullscreen / Exit">
@@ -87,6 +88,7 @@ img.ci{object-fit:contain}
   <h1 class="title">True <br>or False?</h1>
   <p class="subtitle">Read fast. Decide fast!</p>
   <div class="preview">✔ ❌</div>
+  <div id="tp-box"><div id="tp-lbl">Topics</div><div id="tp-row"></div></div>
   <button class="big-btn" onclick="startGame()">Start</button>
   <button class="big-btn ln-btn" onclick="lnOpen()">📖 Learn</button>
 </div>
@@ -94,6 +96,7 @@ img.ci{object-fit:contain}
   <h2 class="win-title" id="win-title">You Win!</h2>
   <p class="win-stats" id="win-stats"></p>
   <button class="big-btn" onclick="startGame()">Play Again</button>
+  <button class="big-btn" onclick="tpBack()">Change Topics</button>
 </div>
 <div id="topbar">
   <div class="stat">Question: <span id="rn">1</span>/12</div>
@@ -136,7 +139,7 @@ img.ci{object-fit:contain}
   function startGame() {
     document.getElementById('start-screen').style.display = 'none';
     document.getElementById('win-screen').style.display = 'none';
-    order = shuffle(Q.slice()).slice(0, ROUNDS); qi = 0; score = 0; streak = 0; best = 0;
+    order = shuffle(Q.filter(function (x) { return tpOn(x[5]); })).slice(0, ROUNDS); document.getElementById('rn').parentNode.lastChild.textContent = '/' + order.length; qi = 0; score = 0; streak = 0; best = 0;
     document.getElementById('sc').textContent = 0; document.getElementById('sk').textContent = 0;
     showQ();
   }
@@ -246,6 +249,31 @@ function start(){
   }).observe(document.body,{childList:true,subtree:true,characterData:true});
 }
 if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+})();
+</script>
+<script>
+/* konu-secimi */
+var TP_NAMES = ["People and Places", "School Clubs", "Countries", "Rules and National Days"], TP_SEL = TP_NAMES.map(function () { return false; });
+function tpOn(i) { return TP_SEL.indexOf(true) < 0 || !!TP_SEL[i]; }
+function tpDraw() {
+  var none = TP_SEL.indexOf(true) < 0;
+  Array.prototype.forEach.call(document.querySelectorAll('.tp-chip'), function (b) {
+    var i = +b.getAttribute('data-i'); b.classList.toggle('on', i < 0 ? none : TP_SEL[i]);
+  });
+}
+function tpTap(i) { if (i < 0) TP_SEL = TP_NAMES.map(function () { return false; }); else TP_SEL[i] = !TP_SEL[i]; if (TP_SEL.indexOf(false) < 0) TP_SEL = TP_NAMES.map(function () { return false; }); tpDraw(); }
+function tpBack() { document.getElementById('win-screen').style.display = 'none'; document.getElementById('start-screen').style.display = 'flex'; }
+var TF_C = [0, 0, 0, 0, 0, 1, 1, 1, 0, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3]; Q.forEach(function (x, i) { if (i < TF_C.length) x[5] = TF_C[i]; });
+Q.push.apply(Q, [["Students study in a classroom.", "Öğrenciler sınıfta ders çalışır.", true, "", "", 0], ["A teacher teaches lessons to students.", "Öğretmen öğrencilere ders öğretir.", true, "", "", 0], ["You play football in the library.", "Kütüphanede futbol oynarsın.", false, "You play football on the sports field.", "Futbolu spor sahasında oynarsın.", 0], ["You eat your lunch in the canteen.", "Öğle yemeğini kantinde yersin.", true, "", "", 0], ["You solve problems with numbers in the maths club.", "Matematik kulübünde sayılarla problem çözersin.", true, "", "", 1], ["You watch films in the chess club.", "Satranç kulübünde film izlersin.", false, "You watch films in the film club.", "Filmleri film kulübünde izlersin.", 1], ["You draw and paint pictures in the art club.", "Resim kulübünde resim çizer ve boyarsın.", true, "", "", 1], ["You act in plays in the maths club.", "Matematik kulübünde oyunlarda rol alırsın.", false, "You act in plays in the drama club.", "Oyunlarda drama kulübünde rol alırsın.", 1], ["You use computers in the technology club.", "Teknoloji kulübünde bilgisayar kullanırsın.", true, "", "", 1], ["You learn about nature in the environment club.", "Çevre kulübünde doğayı öğrenirsin.", true, "", "", 1], ["Madrid is the capital city of Spain.", "Madrid, İspanya’nın başkentidir.", true, "", "", 2], ["Paris is the capital city of Italy.", "Paris, İtalya’nın başkentidir.", false, "Paris is the capital city of France.", "Paris, Fransa’nın başkentidir.", 2], ["Germany is in Europe.", "Almanya Avrupa’dadır.", true, "", "", 2], ["Baku is the capital city of Azerbaijan.", "Bakü, Azerbaycan’ın başkentidir.", true, "", "", 2], ["China is in South America.", "Çin Güney Amerika’dadır.", false, "China is in Asia.", "Çin Asya’dadır.", 2], ["You mustn’t fight with your friends.", "Arkadaşlarınla kavga etmemelisin.", true, "", "", 3]]);
+function tpCounts() { var n = TP_NAMES.map(function () { return 0; }); Q.forEach(function (x) { n[x[5]]++; }); return n; }
+(function () {
+  var n = tpCounts(), row = document.getElementById('tp-row');
+  [-1].concat(TP_NAMES.map(function (x, i) { return i; })).forEach(function (i) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'tp-chip'; b.setAttribute('data-i', i);
+    b.textContent = i < 0 ? 'All Topics' : TP_NAMES[i] + (n ? ' (' + n[i] + ')' : '');
+    b.addEventListener('click', function () { tpTap(i); }); row.appendChild(b);
+  });
+  tpDraw();
 })();
 </script>
 </body>

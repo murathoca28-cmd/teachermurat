@@ -90,6 +90,7 @@ img.ci{object-fit:contain}
 .ln-card .trl { font-weight: 800; font-size: clamp(.8rem, 1.7vw, 1.15rem); color: #0B5C56; }
 </style>
 <style id="mobil-tr-dugme">@media (pointer:coarse){#trbtn{min-height:38px;min-width:44px}}</style>
+<style>#tp-box{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:94vw}#tp-lbl{font-weight:900;font-size:clamp(.9rem,2.2vw,1.4rem);color:#fff;letter-spacing:.06em;text-transform:uppercase}#tp-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.tp-chip{font:inherit;font-weight:900;font-size:clamp(.85rem,2.1vw,1.35rem);padding:6px 16px;border-radius:999px;border:4px solid #0B2F2C;background:#fff;color:#0B2F2C;opacity:.72;cursor:pointer;min-height:44px}.tp-chip.on{background:#FFD23F;opacity:1;box-shadow:0 3px 0 #0B2F2C}#start-screen{overflow-y:auto;justify-content:safe center}@media (max-height:700px){#start-screen .preview{display:none}#start-screen{gap:1vh;padding:8px}#start-screen .title{font-size:min(10vh,3.4rem);line-height:1}#start-screen .subtitle{font-size:min(4vh,1.2rem);margin:0}#start-screen .big-btn{font-size:min(5.5vh,1.6rem);padding:.15em 1.1em}.tp-chip{min-height:38px;padding:3px 12px}#tp-box{gap:3px}}</style>
 </head>
 <body>
 <button id="fs-btn" onclick="toggleFullScreen()" title="Fullscreen / Exit" aria-label="Fullscreen / Exit">
@@ -99,6 +100,7 @@ img.ci{object-fit:contain}
   <h1 class="title">Balloon <br>Pop</h1>
   <p class="subtitle">Read the clue and pop the right balloon!</p>
   <div class="preview"><svg viewBox="0 0 24 34" style="width:.75em;height:1.05em;margin:0 .1em;vertical-align:middle"><ellipse cx="12" cy="12" rx="9.5" ry="11" fill="#E63946" stroke="#0B2E2B" stroke-width="2.4"/><path d="M12 23l-2.5 3.2h5z" fill="#0B2E2B"/><path d="M12 26c-3 3 3 4 0 7" fill="none" stroke="#0B2E2B" stroke-width="2"/></svg><svg viewBox="0 0 24 34" style="width:.75em;height:1.05em;margin:0 .1em;vertical-align:middle"><ellipse cx="12" cy="12" rx="9.5" ry="11" fill="#2F6FDE" stroke="#0B2E2B" stroke-width="2.4"/><path d="M12 23l-2.5 3.2h5z" fill="#0B2E2B"/><path d="M12 26c-3 3 3 4 0 7" fill="none" stroke="#0B2E2B" stroke-width="2"/></svg><svg viewBox="0 0 24 34" style="width:.75em;height:1.05em;margin:0 .1em;vertical-align:middle"><ellipse cx="12" cy="12" rx="9.5" ry="11" fill="#2BA84A" stroke="#0B2E2B" stroke-width="2.4"/><path d="M12 23l-2.5 3.2h5z" fill="#0B2E2B"/><path d="M12 26c-3 3 3 4 0 7" fill="none" stroke="#0B2E2B" stroke-width="2"/></svg></div>
+  <div id="tp-box"><div id="tp-lbl">Topics</div><div id="tp-row"></div></div>
   <button class="big-btn" onclick="startGame()">Start</button>
   <button class="big-btn ln-btn" onclick="lnOpen()">⟦dictionary⟧ Learn</button>
 </div>
@@ -106,6 +108,7 @@ img.ci{object-fit:contain}
   <h2 class="win-title" id="win-title">You Win!</h2>
   <p class="win-stats" id="win-stats"></p>
   <button class="big-btn" onclick="startGame()">Play Again</button>
+  <button class="big-btn" onclick="tpBack()">Change Topics</button>
 </div>
 <div id="topbar">
   <div class="stat">Clue: <span id="rn">1</span>/10</div>
@@ -136,7 +139,7 @@ img.ci{object-fit:contain}
   function startGame() {
     document.getElementById('start-screen').style.display = 'none';
     document.getElementById('win-screen').style.display = 'none';
-    order = shuffle(CLUES.slice()).slice(0, 10); qi = 0; score = 0; document.getElementById('sc').textContent = 0; showClue();
+    order = shuffle(CLUES.filter(function (x) { return tpOn(TP_CAT[x[3].toLowerCase()]); })).slice(0, 10); qi = 0; score = 0; document.getElementById('sc').textContent = 0; showClue();
   }
   function showClue() {
     var q = order[qi]; tries = 0; done = false;
@@ -246,6 +249,31 @@ function start(){
   }).observe(document.body,{childList:true,subtree:true,characterData:true});
 }
 if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+})();
+</script>
+<script>
+/* konu-secimi */
+var TP_NAMES = ["School Subjects", "Classroom Objects", "Days and Time"], TP_SEL = TP_NAMES.map(function () { return false; });
+function tpOn(i) { return TP_SEL.indexOf(true) < 0 || !!TP_SEL[i]; }
+function tpDraw() {
+  var none = TP_SEL.indexOf(true) < 0;
+  Array.prototype.forEach.call(document.querySelectorAll('.tp-chip'), function (b) {
+    var i = +b.getAttribute('data-i'); b.classList.toggle('on', i < 0 ? none : TP_SEL[i]);
+  });
+}
+function tpTap(i) { if (i < 0) TP_SEL = TP_NAMES.map(function () { return false; }); else TP_SEL[i] = !TP_SEL[i]; if (TP_SEL.indexOf(false) < 0) TP_SEL = TP_NAMES.map(function () { return false; }); tpDraw(); }
+function tpBack() { document.getElementById('win-screen').style.display = 'none'; document.getElementById('start-screen').style.display = 'flex'; }
+CLUES.push.apply(CLUES, [["You do it at home after school.", "Onu okuldan sonra evde yaparsın.", ["homework", "lesson", "timetable", "seat"], "homework"], ["It starts when the bell rings.", "Zil çalınca başlar.", ["lesson", "dictionary", "seat", "ruler"], "lesson"], ["You run and play sports in this lesson.", "Bu derste koşar ve spor yaparsın.", ["P.E.", "Maths", "Turkish", "Art"], "P.E."], ["You learn how to use computers in this lesson.", "Bu derste bilgisayar kullanmayı öğrenirsin.", ["IT", "P.E.", "Art", "Music"], "IT"], ["This is the first day of the school week.", "Bu, okul haftasının ilk günüdür.", ["Monday", "Friday", "Wednesday", "Sunday"], "Monday"], ["This day is between Tuesday and Thursday.", "Bu gün Salı ile Perşembe arasındadır.", ["Wednesday", "Monday", "Friday", "Saturday"], "Wednesday"], ["This day comes after Wednesday.", "Bu gün Çarşamba’dan sonra gelir.", ["Thursday", "Tuesday", "Monday", "Sunday"], "Thursday"], ["This is the last day of the school week.", "Bu, okul haftasının son günüdür.", ["Friday", "Monday", "Tuesday", "Sunday"], "Friday"], ["This day comes before Monday.", "Bu gün Pazartesi’den önce gelir.", ["Sunday", "Tuesday", "Thursday", "Friday"], "Sunday"], ["Saturday and Sunday make this.", "Cumartesi ve Pazar bunu oluşturur.", ["weekend", "morning", "afternoon", "lunch break"], "weekend"], ["The school day starts at this time.", "Okul günü bu vakitte başlar.", ["morning", "afternoon", "weekend", "lunch break"], "morning"], ["This part of the day comes after lunch.", "Günün bu bölümü öğle yemeğinden sonra gelir.", ["afternoon", "morning", "weekend", "Monday"], "afternoon"]]);
+var TP_CAT = {"maths": 0, "science": 0, "music": 0, "drama": 0, "english": 0, "turkish": 0, "art": 0, "lesson": 0, "homework": 0, "timetable": 0, "pe": 0, "it": 0, "social": 0, "pencil": 1, "ruler": 1, "scissors": 1, "notebook": 1, "dictionary": 1, "bookshelf": 1, "poster": 1, "clock": 1, "crayon": 1, "crayons": 1, "sheet": 1, "computer": 1, "door": 1, "map": 1, "globe": 1, "calendar": 1, "rubber": 1, "seat": 1, "bag": 1, "bin": 1, "rubbish bin": 1, "pencil_case": 1, "pencil case": 1, "board": 1, "board marker": 1, "monday": 2, "tuesday": 2, "wednesday": 2, "thursday": 2, "friday": 2, "saturday": 2, "sunday": 2, "weekend": 2, "morning": 2, "afternoon": 2, "p.e.": 0, "social studies": 0};
+function tpCounts() { var n = TP_NAMES.map(function () { return 0; }); CLUES.forEach(function (x) { n[TP_CAT[x[3].toLowerCase()]]++; }); return n; }
+(function () {
+  var n = tpCounts(), row = document.getElementById('tp-row');
+  [-1].concat(TP_NAMES.map(function (x, i) { return i; })).forEach(function (i) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'tp-chip'; b.setAttribute('data-i', i);
+    b.textContent = i < 0 ? 'All Topics' : TP_NAMES[i] + (n ? ' (' + n[i] + ')' : '');
+    b.addEventListener('click', function () { tpTap(i); }); row.appendChild(b);
+  });
+  tpDraw();
 })();
 </script>
 </body>

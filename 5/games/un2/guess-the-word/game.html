@@ -77,6 +77,7 @@ img.ci{object-fit:contain}
 .ln-card .trl { font-weight: 800; font-size: clamp(.8rem, 1.7vw, 1.15rem); color: #0B5C56; }
 </style>
 <style id="mobil-tr-dugme">@media (pointer:coarse){#trbtn{min-height:38px;min-width:44px}}</style>
+<style>#tp-box{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:94vw}#tp-lbl{font-weight:900;font-size:clamp(.9rem,2.2vw,1.4rem);color:#fff;letter-spacing:.06em;text-transform:uppercase}#tp-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.tp-chip{font:inherit;font-weight:900;font-size:clamp(.85rem,2.1vw,1.35rem);padding:6px 16px;border-radius:999px;border:4px solid #0B2F2C;background:#fff;color:#0B2F2C;opacity:.72;cursor:pointer;min-height:44px}.tp-chip.on{background:#FFD23F;opacity:1;box-shadow:0 3px 0 #0B2F2C}#start-screen{overflow-y:auto;justify-content:safe center}@media (max-height:700px){#start-screen .preview{display:none}#start-screen{gap:1vh;padding:8px}#start-screen .title{font-size:min(10vh,3.4rem);line-height:1}#start-screen .subtitle{font-size:min(4vh,1.2rem);margin:0}#start-screen .big-btn{font-size:min(5.5vh,1.6rem);padding:.15em 1.1em}.tp-chip{min-height:38px;padding:3px 12px}#tp-box{gap:3px}}</style>
 </head>
 <body>
 <button id="fs-btn" onclick="toggleFullScreen()" title="Fullscreen / Exit" aria-label="Fullscreen / Exit">
@@ -86,6 +87,7 @@ img.ci{object-fit:contain}
   <h1 class="title">Guess <br>the Word</h1>
   <p class="subtitle">Pick letters. Do not lose your hearts!</p>
   <div class="preview"><svg viewBox="0 0 24 22" style="width:1.15em;height:1.05em;margin:0 .06em;vertical-align:middle"><path d="M12 20C-5 9 3 -1 12 6c9-7 17 3 0 14z" fill="#E63946" stroke="#0B2E2B" stroke-width="2.4" stroke-linejoin="round"/></svg><svg viewBox="0 0 24 22" style="width:1.15em;height:1.05em;margin:0 .06em;vertical-align:middle"><path d="M12 20C-5 9 3 -1 12 6c9-7 17 3 0 14z" fill="#E63946" stroke="#0B2E2B" stroke-width="2.4" stroke-linejoin="round"/></svg><svg viewBox="0 0 24 22" style="width:1.15em;height:1.05em;margin:0 .06em;vertical-align:middle"><path d="M12 20C-5 9 3 -1 12 6c9-7 17 3 0 14z" fill="#E63946" stroke="#0B2E2B" stroke-width="2.4" stroke-linejoin="round"/></svg></div>
+  <div id="tp-box"><div id="tp-lbl">Topics</div><div id="tp-row"></div></div>
   <button class="big-btn" onclick="startGame()">Start</button>
   <button class="big-btn ln-btn" onclick="lnOpen()">📖 Learn</button>
 </div>
@@ -93,6 +95,7 @@ img.ci{object-fit:contain}
   <h2 class="win-title" id="win-title">You Win!</h2>
   <p class="win-stats" id="win-stats"></p>
   <button class="big-btn" onclick="startGame()">Play Again</button>
+  <button class="big-btn" onclick="tpBack()">Change Topics</button>
 </div>
 <div id="topbar">
   <div class="stat">Word: <span id="rn">1</span>/8</div>
@@ -122,12 +125,12 @@ img.ci{object-fit:contain}
   function setFb(p, tr) { fbParts = [p, tr]; renderFb(); }
   function renderFb() { var f = document.getElementById('fb'); if (f) f.textContent = fbParts ? fbParts[0] + (TR && fbParts[1] ? ' ' + fbParts[1] : '') : ''; }
   function toggleTR() { TR = !TR; document.body.classList.toggle('no-tr', !TR); document.getElementById('trbtn').textContent = 'Turkish: ' + (TR ? 'On' : 'Off'); renderFb(); }
-  var W = [["pencil", "⟦pencil⟧", "kurşun kalem", "Classroom Objects"], ["ruler", "⟦ruler⟧", "cetvel", "Classroom Objects"], ["scissors", "⟦scissors⟧", "makas", "Classroom Objects"], ["notebook", "⟦notebook⟧", "defter", "Classroom Objects"], ["dictionary", "⟦dictionary⟧", "sözlük", "Classroom Objects"], ["calendar", "⟦calendar⟧", "takvim", "Classroom Objects"], ["computer", "⟦computer⟧", "bilgisayar", "Classroom Objects"], ["globe", "⟦globe⟧", "küre", "Classroom Objects"], ["clock", "⟦pencil⟧", "saat", "Classroom Objects"], ["poster", "⟦poster⟧", "poster", "Classroom Objects"], ["bookshelf", "⟦bookshelf⟧", "kitaplık", "Classroom Objects"], ["maths", "⟦maths⟧", "Matematik", "School Subjects"], ["science", "⟦science⟧", "Fen Bilimleri", "School Subjects"], ["music", "⟦music⟧", "Müzik", "School Subjects"], ["drama", "⟦drama_masks⟧", "Drama", "School Subjects"], ["homework", "⟦homework⟧", "ödev", "School Life"], ["timetable", "⟦timetable⟧", "ders programı", "School Life"], ["lesson", "⟦lesson_bell⟧", "ders", "School Life"], ["monday", "1", "Pazartesi", "Days and Time"], ["tuesday", "2", "Salı", "Days and Time"], ["wednesday", "3", "Çarşamba", "Days and Time"], ["friday", "5", "Cuma", "Days and Time"], ["weekend", "⟦weekend⟧", "hafta sonu", "Days and Time"], ["morning", "⟦morning⟧", "sabah", "Days and Time"]];
+  var W = [["pencil", "⟦pencil⟧", "kurşun kalem", "Classroom Objects"], ["ruler", "⟦ruler⟧", "cetvel", "Classroom Objects"], ["scissors", "⟦scissors⟧", "makas", "Classroom Objects"], ["notebook", "⟦notebook⟧", "defter", "Classroom Objects"], ["dictionary", "⟦dictionary⟧", "sözlük", "Classroom Objects"], ["calendar", "⟦calendar⟧", "takvim", "Classroom Objects"], ["computer", "⟦computer⟧", "bilgisayar", "Classroom Objects"], ["globe", "⟦globe⟧", "küre", "Classroom Objects"], ["clock", "⏰", "saat", "Classroom Objects"], ["poster", "⟦poster⟧", "poster", "Classroom Objects"], ["bookshelf", "⟦bookshelf⟧", "kitaplık", "Classroom Objects"], ["maths", "⟦maths⟧", "Matematik", "School Subjects"], ["science", "⟦science⟧", "Fen Bilimleri", "School Subjects"], ["music", "⟦music⟧", "Müzik", "School Subjects"], ["drama", "⟦drama_masks⟧", "Drama", "School Subjects"], ["homework", "⟦homework⟧", "ödev", "School Life"], ["timetable", "⟦timetable⟧", "ders programı", "School Life"], ["lesson", "⟦lesson_bell⟧", "ders", "School Life"], ["monday", "1", "Pazartesi", "Days and Time"], ["tuesday", "2", "Salı", "Days and Time"], ["wednesday", "3", "Çarşamba", "Days and Time"], ["friday", "5", "Cuma", "Days and Time"], ["weekend", "⟦weekend⟧", "hafta sonu", "Days and Time"], ["morning", "⟦morning⟧", "sabah", "Days and Time"]];
   var order, qi, score, lives, cur, guessed, over;
   function startGame() {
     document.getElementById('start-screen').style.display = 'none';
     document.getElementById('win-screen').style.display = 'none';
-    order = shuffle(W.slice()).slice(0, 8); qi = 0; score = 0; document.getElementById('sc').textContent = 0; showWord();
+    order = shuffle(W.filter(function (x) { return tpOn(TP_CAT[x[0]]); })).slice(0, 8); qi = 0; score = 0; document.getElementById('sc').textContent = 0; showWord();
   }
   function hearts() { var s = ''; for (var i = 0; i < 6; i++) s += (i < lives ? HON : HOFF); document.getElementById('hearts').innerHTML = s; }
   var HON = "<svg viewBox=\"0 0 24 22\" style=\"width:1.15em;height:1.05em;margin:0 .06em;vertical-align:middle\"><path d=\"M12 20C-5 9 3 -1 12 6c9-7 17 3 0 14z\" fill=\"#E63946\" stroke=\"#0B2E2B\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/></svg>", HOFF = "<svg viewBox=\"0 0 24 22\" style=\"width:1.15em;height:1.05em;margin:0 .06em;vertical-align:middle\"><path d=\"M12 20C-5 9 3 -1 12 6c9-7 17 3 0 14z\" fill=\"#FFFFFF\" stroke=\"#0B2E2B\" stroke-dasharray=\"3 2.4\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/></svg>";
@@ -247,6 +250,31 @@ function start(){
   }).observe(document.body,{childList:true,subtree:true,characterData:true});
 }
 if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+})();
+</script>
+<script>
+/* konu-secimi */
+var TP_NAMES = ["School Subjects", "Classroom Objects", "Days and Time"], TP_SEL = TP_NAMES.map(function () { return false; });
+function tpOn(i) { return TP_SEL.indexOf(true) < 0 || !!TP_SEL[i]; }
+function tpDraw() {
+  var none = TP_SEL.indexOf(true) < 0;
+  Array.prototype.forEach.call(document.querySelectorAll('.tp-chip'), function (b) {
+    var i = +b.getAttribute('data-i'); b.classList.toggle('on', i < 0 ? none : TP_SEL[i]);
+  });
+}
+function tpTap(i) { if (i < 0) TP_SEL = TP_NAMES.map(function () { return false; }); else TP_SEL[i] = !TP_SEL[i]; if (TP_SEL.indexOf(false) < 0) TP_SEL = TP_NAMES.map(function () { return false; }); tpDraw(); }
+function tpBack() { document.getElementById('win-screen').style.display = 'none'; document.getElementById('start-screen').style.display = 'flex'; }
+W.push.apply(W, [["art", "⟦art⟧", "Resim", "School Subjects"], ["english", "<svg viewBox=\"2 8 96 84\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"English\"><path d=\"M16 14 H84 a10 10 0 0 1 10 10 V56 a10 10 0 0 1 -10 10 H46 L24 88 L28 66 H16 a10 10 0 0 1 -10 -10 V24 a10 10 0 0 1 10 -10 Z\" fill=\"#fff\" stroke=\"#0B2F2C\" stroke-width=\"5\" stroke-linejoin=\"round\"/><text x=\"50\" y=\"42\" font-size=\"30\" font-weight=\"900\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#0A7A2F\" font-family=\"Segoe UI, Verdana, Arial, sans-serif\">Yes!</text></svg>", "İngilizce", "School Subjects"], ["turkish", "<svg viewBox=\"4 19 92 62\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Turkish\"><g transform=\"translate(6 22)\"><rect width=\"88\" height=\"56\" fill=\"#E30A17\"/><circle cx=\"31\" cy=\"28\" r=\"15\" fill=\"#fff\"/><circle cx=\"36\" cy=\"28\" r=\"12\" fill=\"#E30A17\"/><polygon points=\"41.5,28.0 47.2,26.0 47.4,19.9 51.1,24.8 56.9,23.0 53.4,28.0 56.9,33.0 51.1,31.2 47.4,36.1 47.2,30.0\" fill=\"#fff\"/><rect x=\"0\" y=\"0\" width=\"88\" height=\"56\" fill=\"none\" stroke=\"#0B2F2C\" stroke-width=\"3.5\"/></g></svg>", "Türkçe", "School Subjects"], ["thursday", "4", "Perşembe", "Days and Time"], ["saturday", "6", "Cumartesi", "Days and Time"], ["sunday", "7", "Pazar", "Days and Time"], ["afternoon", "⟦afternoon⟧", "öğleden sonra", "Days and Time"]]);
+var TP_CAT = {"maths": 0, "science": 0, "music": 0, "drama": 0, "english": 0, "turkish": 0, "art": 0, "lesson": 0, "homework": 0, "timetable": 0, "pe": 0, "it": 0, "social": 0, "pencil": 1, "ruler": 1, "scissors": 1, "notebook": 1, "dictionary": 1, "bookshelf": 1, "poster": 1, "clock": 1, "crayon": 1, "crayons": 1, "sheet": 1, "computer": 1, "door": 1, "map": 1, "globe": 1, "calendar": 1, "rubber": 1, "seat": 1, "bag": 1, "bin": 1, "rubbish bin": 1, "pencil_case": 1, "pencil case": 1, "board": 1, "board marker": 1, "monday": 2, "tuesday": 2, "wednesday": 2, "thursday": 2, "friday": 2, "saturday": 2, "sunday": 2, "weekend": 2, "morning": 2, "afternoon": 2, "p.e.": 0, "social studies": 0};
+function tpCounts() { var n = TP_NAMES.map(function () { return 0; }); W.forEach(function (x) { n[TP_CAT[x[0]]]++; }); return n; }
+(function () {
+  var n = tpCounts(), row = document.getElementById('tp-row');
+  [-1].concat(TP_NAMES.map(function (x, i) { return i; })).forEach(function (i) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'tp-chip'; b.setAttribute('data-i', i);
+    b.textContent = i < 0 ? 'All Topics' : TP_NAMES[i] + (n ? ' (' + n[i] + ')' : '');
+    b.addEventListener('click', function () { tpTap(i); }); row.appendChild(b);
+  });
+  tpDraw();
 })();
 </script>
 </body>
