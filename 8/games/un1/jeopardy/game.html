@@ -1611,53 +1611,7 @@ video {
     </div>
 
     <script>
-        const wordSets = {
-            // Kişilik Sıfatları & Fiiller
-            set1: [
-                {"en": "Reliable / Dependable (+)", "tr": "Güvenilir"},
-                {"en": "Supportive / Helpful (+)", "tr": "Destekleyici, yardımsever"},
-                {"en": "Generous (+)", "tr": "Cömert, eliaçık"},
-                {"en": "Tactful / Thoughtful (+)", "tr": "İnce düşünceli, nazik"},
-                {"en": "Honest / Sincere (+)", "tr": "Dürüst, samimi"},
-                {"en": "Laid-back / Calm (+)", "tr": "Rahat, gamsız, sakin"},
-                {"en": "Arrogant (-)", "tr": "Kibirli, kendini beğenmiş"},
-                {"en": "Stubborn (-)", "tr": "İnatçı"},
-                {"en": "Jealous / Envious (-)", "tr": "Kıskanç"},
-                {"en": "Unreliable (-)", "tr": "Güvenilmez"},
-                {"en": "Bad-tempered (-)", "tr": "Aksi, huysuz"},
-                {"en": "Selfish (-)", "tr": "Bencil"},
-                {"en": "Count on / Depend on / Trust", "tr": "Güvenmek, bel bağlamak"},
-                {"en": "Back up / Support", "tr": "Arkasında durmak, desteklemek"},
-                {"en": "Get on well with", "tr": "İyi geçinmek, iyi anlaşmak"},
-                {"en": "Come over", "tr": "Uğramak, eve konuk gelmek"},
-                {"en": "Have in common", "tr": "Ortak noktası olmak"},
-                {"en": "Keep a secret", "tr": "Sır tutmak"},
-                {"en": "Tell the truth", "tr": "Doğruyu söylemek"},
-                {"en": "Pick up", "tr": "Birini (araçla) gidip almak"},
-            ],
-            // Davet, Kabul, Red & Etkinlikler
-            set2: [
-                {"en": "Would you like to...?", "tr": "İster misin? / Arzular mısın?"},
-                {"en": "How about / What about...?", "tr": "... -e ne dersin?"},
-                {"en": "Why don't we...?", "tr": "Neden yapmıyoruz?"},
-                {"en": "Shall we...?", "tr": "Yapalım mı? / Edelim mi?"},
-                {"en": "Let's + ...!", "tr": "Hadi!"},
-                {"en": "Yes, I'd love to! / Sure!", "tr": "Evet, çok isterim! / Tabii ki! (Kabul)"},
-                {"en": "That sounds great / awesome!", "tr": "Kulağa harika / müthiş geliyor! (Kabul)"},
-                {"en": "Yeah, why not? I have no plans.", "tr": "Evet, neden olmasın? Yapacak işim yok. (Kabul)"},
-                {"en": "I'd love to, but I can't.", "tr": "Çok isterdim ama gelemem / yapamam. (Red)"},
-                {"en": "No, thanks. I'm full / stuffed.", "tr": "Hayır teşekkürler, karnım tok. (Red)"},
-                {"en": "I'm sorry, but I have to study.", "tr": "Üzgünüm ama ders çalışmak zorundayım. (Bahane)"},
-                {"en": "I'm visiting my relatives.", "tr": "Akrabalarımı ziyaret edeceğim. (Bahane)"},
-                {"en": "I promised my cousin / friend.", "tr": "Kuzenime / arkadaşıma söz verdim. (Bahane)"},
-                {"en": "Slumber party / Pyjama party", "tr": "Pijama partisi"},
-                {"en": "Book fair", "tr": "Kitap fuarı"},
-                {"en": "Amusement park", "tr": "Lunapark"},
-                {"en": "Movie night / Film night", "tr": "Film gecesi"},
-                {"en": "Art exhibition", "tr": "Sanat sergisi"},
-                {"en": "Concert / Music show", "tr": "Konser"},
-            ],
-        };
+        const wordSets = {"set1":[{"en":"Reliable (+)","tr":"Güvenilir"},{"en":"Supportive (+)","tr":"Destekleyici"},{"en":"Honest (+)","tr":"Dürüst"},{"en":"Loyal (+)","tr":"Sadık"},{"en":"Laid-back / Calm (+)","tr":"Rahat, gamsız, sakin"},{"en":"Caring (+)","tr":"Şefkatli, ilgili"},{"en":"Outgoing (+)","tr":"Dışa dönük, girişken"},{"en":"Cool (+)","tr":"Havalı"},{"en":"Funny (+)","tr":"Komik, eğlenceli"},{"en":"Punctual (+)","tr":"Dakik"},{"en":"Selfish (-)","tr":"Bencil"},{"en":"Jealous (-)","tr":"Kıskanç"},{"en":"Count on / Rely on / Trust","tr":"Güvenmek, bel bağlamak"},{"en":"Back up / Support","tr":"Arkasında durmak, desteklemek"},{"en":"Get on well with","tr":"İyi geçinmek, iyi anlaşmak"},{"en":"Come over","tr":"Uğramak, eve konuk gelmek"},{"en":"Share interests","tr":"İlgi alanlarını paylaşmak"},{"en":"Share a secret","tr":"Sır paylaşmak"},{"en":"Tell lies","tr":"Yalan söylemek"},{"en":"Give advice","tr":"Tavsiye vermek"}],"set2":[{"en":"Would you like to...?","tr":"İster misin? / Arzular mısın?"},{"en":"How about / What about...?","tr":"... -e ne dersin?"},{"en":"Why don’t you join us?","tr":"Neden bize katılmıyorsun?"},{"en":"Shall we...?","tr":"Yapalım mı? / Edelim mi?"},{"en":"Let's + ...!","tr":"Hadi!"},{"en":"Yes, I'd love to! / Sure!","tr":"Evet, çok isterim! / Tabii ki! (Kabul)"},{"en":"That sounds great / awesome!","tr":"Kulağa harika / müthiş geliyor! (Kabul)"},{"en":"Yeah, why not? I have no plans.","tr":"Evet, neden olmasın? Yapacak işim yok. (Kabul)"},{"en":"I'd love to, but I can't.","tr":"Çok isterdim ama gelemem / yapamam. (Red)"},{"en":"No, thanks. I'm full / stuffed.","tr":"Hayır teşekkürler, karnım tok. (Red)"},{"en":"I'm sorry, but I have to study.","tr":"Üzgünüm ama ders çalışmak zorundayım. (Bahane)"},{"en":"I’m visiting my grandparents.","tr":"Büyükannemle büyükbabamı ziyaret ediyorum. (Bahane)"},{"en":"I promised my cousin / friend.","tr":"Kuzenime / arkadaşıma söz verdim. (Bahane)"},{"en":"Pizza party","tr":"Pizza partisi"},{"en":"Online game party","tr":"Çevrimiçi oyun partisi"},{"en":"Birthday party","tr":"Doğum günü partisi"},{"en":"Movie night / Film night","tr":"Film gecesi"},{"en":"Guitar performance","tr":"Gitar konseri"},{"en":"Concert","tr":"Konser"}]};
 
         let activeWordList = [];
         let numGroups = 1;
