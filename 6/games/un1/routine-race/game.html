@@ -81,6 +81,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
 .ln-card .trl { font-weight: 800; font-size: clamp(.8rem, 1.7vw, 1.15rem); color: #0B5C56; }
 </style>
 <style id="mobil-tr-dugme">@media (pointer:coarse){#trbtn{min-height:38px;min-width:44px}}</style>
+<style>#tp-box{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:94vw}#tp-lbl{font-weight:900;font-size:clamp(.9rem,2.2vw,1.4rem);color:#fff;letter-spacing:.06em;text-transform:uppercase}#tp-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.tp-chip{font:inherit;font-weight:900;font-size:clamp(.85rem,2.1vw,1.35rem);padding:6px 16px;border-radius:999px;border:4px solid #0B2F2C;background:#fff;color:#0B2F2C;opacity:.72;cursor:pointer;min-height:44px}.tp-chip.on{background:#FFD23F;opacity:1;box-shadow:0 3px 0 #0B2F2C}#start-screen{overflow-y:auto;justify-content:safe center}@media (max-height:700px){#start-screen .preview{display:none}#start-screen{gap:1vh;padding:8px}#start-screen .title{font-size:min(10vh,3.4rem);line-height:1}#start-screen .subtitle{font-size:min(4vh,1.2rem);margin:0}#start-screen .big-btn{font-size:min(5.5vh,1.6rem);padding:.15em 1.1em}.tp-chip{min-height:38px;padding:3px 12px}#tp-box{gap:3px}}</style>
 </head>
 <body>
 <button id="fs-btn" onclick="toggleFullScreen()" title="Fullscreen / Exit" aria-label="Fullscreen / Exit">
@@ -91,6 +92,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   <p class="subtitle">Routines, Frequency and Pronouns</p>
   <div class="preview">⟦bus⟧ ⟦alarm_clock⟧ ⟦backpack⟧ ⟦library⟧</div>
   <div id="team-row"><span class="tc-lbl">Number of teams<small>Takım sayısı</small></span><button type="button" class="tc-btn" onclick="setTeams(-1)" aria-label="Fewer teams">-</button><span id="tc-val">3</span><button type="button" class="tc-btn" onclick="setTeams(1)" aria-label="More teams">+</button></div>
+  <div id="tp-box"><div id="tp-lbl">Topics</div><div id="tp-row"></div></div>
   <button class="big-btn" onclick="startGame()">Start</button>
   <button class="big-btn ln-btn" onclick="lnOpen()">⟦book⟧ Learn</button>
 </div>
@@ -98,6 +100,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   <h2 class="win-title" id="win-title">You Win!</h2>
   <p class="win-stats" id="win-stats"></p>
   <button class="big-btn" onclick="startGame()">Play Again</button>
+  <button class="big-btn" onclick="tpBack()">Change Topics</button>
 </div>
 <div id="game">
   <div id="lanes">
@@ -165,7 +168,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   function startGame() {
     document.getElementById('start-screen').style.display = 'none';
     document.getElementById('win-screen').style.display = 'none';
-    order = shuffle(Q.slice()); qi = 0; turn = 0; applyTeams(); steps = TEAMS.map(function () { return 0; }); locked = false;
+    order = shuffle(Q.filter(function (x) { return tpOn(x.tp); })); qi = 0; turn = 0; applyTeams(); steps = TEAMS.map(function () { return 0; }); locked = false;
     place(); showQ();
   }
   function place() {
@@ -288,6 +291,31 @@ function start(){
   }).observe(document.body,{childList:true,subtree:true,characterData:true});
 }
 if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+})();
+</script>
+<script>
+/* konu-secimi */
+var TP_NAMES = ["Present Simple", "How Often?", "Object Pronouns"], TP_SEL = TP_NAMES.map(function () { return false; });
+function tpOn(i) { return TP_SEL.indexOf(true) < 0 || !!TP_SEL[i]; }
+function tpDraw() {
+  var none = TP_SEL.indexOf(true) < 0;
+  Array.prototype.forEach.call(document.querySelectorAll('.tp-chip'), function (b) {
+    var i = +b.getAttribute('data-i'); b.classList.toggle('on', i < 0 ? none : TP_SEL[i]);
+  });
+}
+function tpTap(i) { if (i < 0) TP_SEL = TP_NAMES.map(function () { return false; }); else TP_SEL[i] = !TP_SEL[i]; if (TP_SEL.indexOf(false) < 0) TP_SEL = TP_NAMES.map(function () { return false; }); tpDraw(); }
+function tpBack() { document.getElementById('win-screen').style.display = 'none'; document.getElementById('start-screen').style.display = 'flex'; }
+var TR_C = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2]; Q.forEach(function (x, i) { if (i < TR_C.length) x.tp = TR_C[i]; });
+Q.push.apply(Q, [{"a": "⟦teacher⟧", "s": "Our teacher ___ the lesson at nine o’clock.", "o": ["starts", "start", "starting"], "c": 0, "tr": "Öğretmenimiz derse saat dokuzda başlar.", "tp": 0}, {"a": "⟦backpack⟧", "s": "The students ___ their school bags in the morning.", "o": ["pack", "packs", "packing"], "c": 0, "tr": "Öğrenciler sabah okul çantalarını hazırlar.", "tp": 0}, {"a": "⟦library⟧", "s": "Sude goes to the library every day. She ___ goes to the library.", "o": ["always", "never", "sometimes"], "c": 0, "tr": "Sude her gün kütüphaneye gider. O her zaman kütüphaneye gider.", "tp": 1}, {"a": "⟦quiet_shh⟧", "s": "We don’t shout in the library. We ___ shout there.", "o": ["never", "always", "usually"], "c": 0, "tr": "Kütüphanede bağırmayız. Orada asla bağırmayız.", "tp": 1}, {"a": "⟦teacher⟧", "s": "Mrs Sedef is very kind. We like ___ very much.", "o": ["her", "him", "them"], "c": 0, "tr": "Bayan Sedef çok naziktir. Onu çok severiz.", "tp": 2}, {"a": "⟦book⟧", "s": "These books are heavy. Can you carry ___ for me?", "o": ["them", "it", "us"], "c": 0, "tr": "Bu kitaplar ağır. Onları benim için taşıyabilir misin?", "tp": 2}]);
+function tpCounts() { var n = TP_NAMES.map(function () { return 0; }); Q.forEach(function (x) { n[x.tp]++; }); return n; }
+(function () {
+  var n = tpCounts(), row = document.getElementById('tp-row');
+  [-1].concat(TP_NAMES.map(function (x, i) { return i; })).forEach(function (i) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'tp-chip'; b.setAttribute('data-i', i);
+    b.textContent = i < 0 ? 'All Topics' : TP_NAMES[i] + (n ? ' (' + n[i] + ')' : '');
+    b.addEventListener('click', function () { tpTap(i); }); row.appendChild(b);
+  });
+  tpDraw();
 })();
 </script>
 </body>

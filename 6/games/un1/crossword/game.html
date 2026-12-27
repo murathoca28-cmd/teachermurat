@@ -88,6 +88,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
 .ln-card .trl { font-weight: 800; font-size: clamp(.8rem, 1.7vw, 1.15rem); color: #0B5C56; }
 </style>
 <style id="mobil-tr-dugme">@media (pointer:coarse){#trbtn{min-height:38px;min-width:44px}}</style>
+<style>#tp-box{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:94vw}#tp-lbl{font-weight:900;font-size:clamp(.9rem,2.2vw,1.4rem);color:#fff;letter-spacing:.06em;text-transform:uppercase}#tp-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.tp-chip{font:inherit;font-weight:900;font-size:clamp(.85rem,2.1vw,1.35rem);padding:6px 16px;border-radius:999px;border:4px solid #0B2F2C;background:#fff;color:#0B2F2C;opacity:.72;cursor:pointer;min-height:44px}.tp-chip.on{background:#FFD23F;opacity:1;box-shadow:0 3px 0 #0B2F2C}#start-screen{overflow-y:auto;justify-content:safe center}@media (max-height:700px){#start-screen .preview{display:none}#start-screen{gap:1vh;padding:8px}#start-screen .title{font-size:min(10vh,3.4rem);line-height:1}#start-screen .subtitle{font-size:min(4vh,1.2rem);margin:0}#start-screen .big-btn{font-size:min(5.5vh,1.6rem);padding:.15em 1.1em}.tp-chip{min-height:38px;padding:3px 12px}#tp-box{gap:3px}}</style>
 </head>
 <body>
 <button id="fs-btn" onclick="toggleFullScreen()" title="Fullscreen / Exit" aria-label="Fullscreen / Exit">
@@ -97,6 +98,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   <h1 class="title">Crossword</h1>
   <p class="subtitle">Read the clues. Fill in the words!</p>
   <div class="preview">⟦puzzle_piece⟧ ⟦pencil⟧</div>
+  <div id="tp-box"><div id="tp-lbl">Topics</div><div id="tp-row"></div></div>
   <button class="big-btn" onclick="startGame()">Start</button>
   <button class="big-btn ln-btn" onclick="lnOpen()">⟦book⟧ Learn</button>
 </div>
@@ -104,6 +106,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   <h2 class="win-title" id="win-title">Puzzle Solved!</h2>
   <p class="win-stats" id="win-stats"></p>
   <button class="big-btn" id="win-btn" onclick="nextPuzzle()">Next Puzzle</button>
+  <button class="big-btn" onclick="tpBack()">Change Topics</button>
 </div>
 <div id="topbar">
   <button class="restart-btn pbtn" id="pb0" onclick="loadPuzzle(0)">Puzzle 1</button>
@@ -134,8 +137,8 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
 
   var P = [{"title": "School Life", "n": 10, "entries": [{"w": "LIBRARY", "r": 9, "c": 1, "d": 0, "num": 8, "emoji": "⟦library⟧", "en": "You borrow books from this place.", "tr": "Kitapları bu yerden ödünç alırsın."}, {"w": "CHOIR", "r": 5, "c": 4, "d": 1, "num": 6, "emoji": "⟦choir⟧", "en": "A group of students sing songs together.", "tr": "Bir grup öğrenci birlikte şarkı söyler."}, {"w": "TEACHER", "r": 5, "c": 1, "d": 0, "num": 5, "emoji": "⟦teacher⟧", "en": "This person teaches the lessons.", "tr": "Bu kişi dersleri anlatır."}, {"w": "COACH", "r": 7, "c": 3, "d": 0, "num": 7, "emoji": "⟦coach⟧", "en": "The sports team listens to this person.", "tr": "Spor takımı bu kişiyi dinler."}, {"w": "GARDEN", "r": 1, "c": 2, "d": 1, "num": 3, "emoji": "⟦school_garden⟧", "en": "You can explore nature in this place.", "tr": "Bu yerde doğayı keşfedebilirsin."}, {"w": "PARADE", "r": 3, "c": 0, "d": 0, "num": 4, "emoji": "⟦parade⟧", "en": "People march in this on a national day.", "tr": "İnsanlar milli günde bunda yürür."}, {"w": "SPEECH", "r": 0, "c": 5, "d": 1, "num": 1, "emoji": "⟦speech⟧", "en": "The headmaster gives this at a ceremony.", "tr": "Müdür bunu törende yapar."}, {"w": "LEADER", "r": 0, "c": 7, "d": 1, "num": 2, "emoji": "⟦leader⟧", "en": "This person guides the group.", "tr": "Bu kişi grubu yönetir."}]}, {"title": "Action Verbs", "n": 10, "entries": [{"w": "ORGANISE", "r": 7, "c": 0, "d": 0, "num": 7, "emoji": "⟦organise⟧", "en": "You prepare and arrange an event.", "tr": "Bir etkinlik hazırlar ve düzenlersin."}, {"w": "SUPPORT", "r": 3, "c": 0, "d": 1, "num": 4, "emoji": "⟦support⟧", "en": "You help a friend and say “You can do it!”", "tr": "Bir arkadaşına yardım eder ve “Yapabilirsin!” dersin."}, {"w": "LEAD", "r": 6, "c": 7, "d": 1, "num": 6, "emoji": "⟦leader⟧", "en": "You guide a group.", "tr": "Bir grubu yönlendirirsin."}, {"w": "SOLVE", "r": 3, "c": 0, "d": 0, "num": 4, "emoji": "⟦solving_problems⟧", "en": "You find the answer to a problem.", "tr": "Bir problemin cevabını bulursun."}, {"w": "FOLLOW", "r": 0, "c": 2, "d": 1, "num": 1, "emoji": "⟦follow⟧", "en": "You walk behind the teacher.", "tr": "Öğretmenin arkasından yürürsün."}, {"w": "GREET", "r": 0, "c": 4, "d": 1, "num": 2, "emoji": "⟦greet⟧", "en": "You say hello to a person.", "tr": "Bir kişiye merhaba dersin."}, {"w": "BORROW", "r": 1, "c": 1, "d": 0, "num": 3, "emoji": "⟦borrow_books⟧", "en": "You take a book from the library for a short time.", "tr": "Kütüphaneden kısa süreliğine kitap alırsın."}, {"w": "PACK", "r": 6, "c": 3, "d": 1, "num": 5, "emoji": "⟦backpack⟧", "en": "You put things in your bag.", "tr": "Eşyaları çantana koyarsın."}]}, {"title": "Ceremony Day", "n": 11, "entries": [{"w": "SECRETARY", "r": 9, "c": 1, "d": 0, "num": 8, "emoji": "⟦secretary⟧", "en": "This person helps the headmaster at a desk.", "tr": "Bu kişi bir masada okul müdürüne yardım eder."}, {"w": "ROUTINE", "r": 3, "c": 5, "d": 1, "num": 4, "emoji": "⟦alarm_clock⟧", "en": "Things you do every day in the same way.", "tr": "Her gün aynı şekilde yaptığın şeyler."}, {"w": "CEREMONY", "r": 4, "c": 0, "d": 0, "num": 5, "emoji": "⟦school_ceremony⟧", "en": "A special event at school.", "tr": "Okulda özel bir etkinlik."}, {"w": "FLAG", "r": 7, "c": 7, "d": 1, "num": 7, "emoji": "⟦flag⟧", "en": "A student carries it in front of the class.", "tr": "Bir öğrenci bunu sınıfın önünde taşır."}, {"w": "POEM", "r": 7, "c": 2, "d": 1, "num": 6, "emoji": "⟦poem⟧", "en": "A short text that you can read aloud.", "tr": "Sesli okuyabileceğin kısa bir metin."}, {"w": "STUDENT", "r": 0, "c": 3, "d": 1, "num": 2, "emoji": "⟦student⟧", "en": "You are one at school.", "tr": "Okulda sen birisin."}, {"w": "ASSEMBLY", "r": 2, "c": 9, "d": 1, "num": 3, "emoji": "⟦assembly⟧", "en": "All the students and teachers meet in this.", "tr": "Bütün öğrenciler ve öğretmenler bunda buluşur."}, {"w": "ANTHEM", "r": 0, "c": 1, "d": 1, "num": 1, "emoji": "⟦sheet_music⟧", "en": "We all sing this song for our country.", "tr": "Ülkemiz için bu şarkıyı hepimiz söyleriz."}]}];
   var cur = 0, N, cells, val, selE, selR, selC, solved = [false, false, false], hints = 0, fbt;
-  function startGame() { document.getElementById('start-screen').style.display = 'none'; document.getElementById('win-screen').style.display = 'none'; loadPuzzle(0); }
-  function nextPuzzle() { document.getElementById('win-screen').style.display = 'none'; loadPuzzle((cur + 1) % P.length); }
+  function startGame() { document.getElementById('start-screen').style.display = 'none'; document.getElementById('win-screen').style.display = 'none'; var L = tpList(); [0, 1, 2].forEach(function (k) { document.getElementById('pb' + k).style.display = L.indexOf(k) < 0 ? 'none' : ''; }); loadPuzzle(L[0]); }
+  function nextPuzzle() { document.getElementById('win-screen').style.display = 'none'; var L = tpList(); loadPuzzle(L[(L.indexOf(cur) + 1) % L.length]); }
   function setFb(t) { document.getElementById('fb').textContent = t; clearTimeout(fbt); if (t) fbt = setTimeout(function () { document.getElementById('fb').textContent = ''; }, 3500); }
 
   function loadPuzzle(i) {
@@ -240,7 +243,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
     solved[cur] = true;
     document.getElementById('win-title').textContent = 'Puzzle Solved!';
     document.getElementById('win-stats').textContent = P[cur].title + ' | Hints used: ' + hints;
-    document.getElementById('win-btn').textContent = (cur === P.length - 1) ? 'Play Again' : 'Next Puzzle';
+    document.getElementById('win-btn').textContent = (cur === tpList()[tpList().length - 1]) ? 'Play Again' : 'Next Puzzle';
     setTimeout(function () { document.getElementById('win-screen').style.display = 'flex'; }, 700);
   }
   (function buildKb() {
@@ -333,6 +336,30 @@ function start(){
   }).observe(document.body,{childList:true,subtree:true,characterData:true});
 }
 if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+})();
+</script>
+<script>
+/* konu-secimi */
+var TP_NAMES = ["School Life", "Action Verbs", "Ceremony Day"], TP_SEL = TP_NAMES.map(function () { return false; });
+function tpOn(i) { return TP_SEL.indexOf(true) < 0 || !!TP_SEL[i]; }
+function tpDraw() {
+  var none = TP_SEL.indexOf(true) < 0;
+  Array.prototype.forEach.call(document.querySelectorAll('.tp-chip'), function (b) {
+    var i = +b.getAttribute('data-i'); b.classList.toggle('on', i < 0 ? none : TP_SEL[i]);
+  });
+}
+function tpTap(i) { if (i < 0) TP_SEL = TP_NAMES.map(function () { return false; }); else TP_SEL[i] = !TP_SEL[i]; if (TP_SEL.indexOf(false) < 0) TP_SEL = TP_NAMES.map(function () { return false; }); tpDraw(); }
+function tpBack() { document.getElementById('win-screen').style.display = 'none'; document.getElementById('start-screen').style.display = 'flex'; }
+function tpCounts() { return null; }
+function tpList() { return [0, 1, 2].filter(tpOn); }
+(function () {
+  var n = tpCounts(), row = document.getElementById('tp-row');
+  [-1].concat(TP_NAMES.map(function (x, i) { return i; })).forEach(function (i) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'tp-chip'; b.setAttribute('data-i', i);
+    b.textContent = i < 0 ? 'All Topics' : TP_NAMES[i] + (n ? ' (' + n[i] + ')' : '');
+    b.addEventListener('click', function () { tpTap(i); }); row.appendChild(b);
+  });
+  tpDraw();
 })();
 </script>
 </body>

@@ -78,6 +78,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
 .ln-card .trl { font-weight: 800; font-size: clamp(.8rem, 1.7vw, 1.15rem); color: #0B5C56; }
 </style>
 <style id="mobil-tr-dugme">@media (pointer:coarse){#trbtn{min-height:38px;min-width:44px}}</style>
+<style>#tp-box{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:94vw}#tp-lbl{font-weight:900;font-size:clamp(.9rem,2.2vw,1.4rem);color:#fff;letter-spacing:.06em;text-transform:uppercase}#tp-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.tp-chip{font:inherit;font-weight:900;font-size:clamp(.85rem,2.1vw,1.35rem);padding:6px 16px;border-radius:999px;border:4px solid #0B2F2C;background:#fff;color:#0B2F2C;opacity:.72;cursor:pointer;min-height:44px}.tp-chip.on{background:#FFD23F;opacity:1;box-shadow:0 3px 0 #0B2F2C}#start-screen{overflow-y:auto;justify-content:safe center}@media (max-height:700px){#start-screen .preview{display:none}#start-screen{gap:1vh;padding:8px}#start-screen .title{font-size:min(10vh,3.4rem);line-height:1}#start-screen .subtitle{font-size:min(4vh,1.2rem);margin:0}#start-screen .big-btn{font-size:min(5.5vh,1.6rem);padding:.15em 1.1em}.tp-chip{min-height:38px;padding:3px 12px}#tp-box{gap:3px}}</style>
 </head>
 <body>
 <button id="fs-btn" onclick="toggleFullScreen()" title="Fullscreen / Exit" aria-label="Fullscreen / Exit">
@@ -87,6 +88,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   <h1 class="title">Balloon <br>Pop</h1>
   <p class="subtitle">Read the clue and pop the right balloon!</p>
   <div class="preview"><svg class="bl" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 29c-1 1.5 1 2 0 3" fill="none" stroke="#0B3D41" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="12" cy="11" rx="8.6" ry="10" fill="#E5484D" stroke="#0B3D41" stroke-width="2"/><path d="M12 21l-2.2 3.4h4.4z" fill="#E5484D" stroke="#0B3D41" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.2 8c.6-2.2 2.2-3.4 4-3.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".8"/></svg> <svg class="bl" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 29c-1 1.5 1 2 0 3" fill="none" stroke="#0B3D41" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="12" cy="11" rx="8.6" ry="10" fill="#FFD23F" stroke="#0B3D41" stroke-width="2"/><path d="M12 21l-2.2 3.4h4.4z" fill="#FFD23F" stroke="#0B3D41" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.2 8c.6-2.2 2.2-3.4 4-3.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".8"/></svg> <svg class="bl" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 29c-1 1.5 1 2 0 3" fill="none" stroke="#0B3D41" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="12" cy="11" rx="8.6" ry="10" fill="#2F6FDE" stroke="#0B3D41" stroke-width="2"/><path d="M12 21l-2.2 3.4h4.4z" fill="#2F6FDE" stroke="#0B3D41" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.2 8c.6-2.2 2.2-3.4 4-3.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".8"/></svg></div>
+  <div id="tp-box"><div id="tp-lbl">Topics</div><div id="tp-row"></div></div>
   <button class="big-btn" onclick="startGame()">Start</button>
   <button class="big-btn ln-btn" onclick="lnOpen()">⟦book⟧ Learn</button>
 </div>
@@ -94,6 +96,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   <h2 class="win-title" id="win-title">You Win!</h2>
   <p class="win-stats" id="win-stats"></p>
   <button class="big-btn" onclick="startGame()">Play Again</button>
+  <button class="big-btn" onclick="tpBack()">Change Topics</button>
 </div>
 <div id="topbar">
   <div class="stat">Clue: <span id="rn">1</span>/10</div>
@@ -119,12 +122,12 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   function setFb(p, tr) { fbParts = [p, tr]; renderFb(); }
   function renderFb() { var f = document.getElementById('fb'); if (f) f.textContent = fbParts ? fbParts[0] + (TR && fbParts[1] ? ' ' + fbParts[1] : '') : ''; }
   function toggleTR() { TR = !TR; document.body.classList.toggle('no-tr', !TR); document.getElementById('trbtn').textContent = 'Turkish: ' + (TR ? 'On' : 'Off'); renderFb(); }
-  var CLUES = [["You borrow books from here.", "Kitapları buradan ödünç alırsın.", ["library", "garden", "lunch hall", "sports field"], "library"], ["You eat your lunch here.", "Öğle yemeğini burada yersin.", ["lunch hall", "library", "lab", "classroom"], "lunch hall"], ["You do experiments here.", "Burada deney yaparsın.", ["science lab", "art club", "garden", "library"], "science lab"], ["This person is the head of the school.", "Bu kişi okulun başıdır.", ["headmaster", "coach", "cook", "secretary"], "headmaster"], ["This person trains the sports team.", "Bu kişi spor takımını çalıştırır.", ["coach", "secretary", "cook", "headmaster"], "coach"], ["Students sing songs together in this group.", "Öğrenciler bu grupta birlikte şarkı söyler.", ["choir", "parade", "flag", "poem"], "choir"], ["Students carry this on a national day.", "Öğrenciler bunu milli günde taşır.", ["flag", "poem", "speech", "anthem"], "flag"], ["The headmaster gives this at a ceremony.", "Müdür bunu törende yapar.", ["speech", "parade", "choir", "routine"], "speech"], ["You say hello to a person.", "Bir kişiye merhaba dersin.", ["greet", "follow", "borrow", "pack"], "greet"], ["You put your things in your bag.", "Eşyalarını çantana koyarsın.", ["pack", "borrow", "lead", "greet"], "pack"], ["You do not do well in a test.", "Bir sınavda başarılı olamazsın.", ["fail", "pass", "lead", "volunteer"], "fail"], ["You want to help, so you say “I will do it!”", "Yardım etmek istersin, bu yüzden “Ben yaparım!” dersin.", ["volunteer", "borrow", "fail", "greet"], "volunteer"], ["A friend is kind and always gives a hand.", "Bir arkadaş naziktir ve her zaman yardım eder.", ["helpful", "routine", "ceremony", "assembly"], "helpful"], ["Things you do every day in the same way.", "Her gün aynı şekilde yaptığın şeyler.", ["routine", "speech", "parade", "poem"], "routine"]];
+  var CLUES = [["You borrow books from here.", "Kitapları buradan ödünç alırsın.", ["library", "garden", "lunch hall", "sports field"], "library"], ["You eat your lunch here.", "Öğle yemeğini burada yersin.", ["lunch hall", "library", "lab", "classroom"], "lunch hall"], ["You do experiments here.", "Burada deney yaparsın.", ["science lab", "art club", "garden", "library"], "science lab"], ["This person is the head of the school.", "Bu kişi okulun başıdır.", ["headmaster", "coach", "cook", "secretary"], "headmaster"], ["This person trains the sports team.", "Bu kişi spor takımını çalıştırır.", ["coach", "secretary", "cook", "headmaster"], "coach"], ["Students sing songs together in this group.", "Öğrenciler bu grupta birlikte şarkı söyler.", ["choir", "parade", "flag", "poem"], "choir"], ["Students carry this on a national day.", "Öğrenciler bunu milli günde taşır.", ["flag", "poem", "speech", "anthem"], "flag"], ["The headmaster gives this at a ceremony.", "Müdür bunu törende yapar.", ["speech", "parade", "choir", "routine"], "speech"], ["You say hello to a person.", "Bir kişiye merhaba dersin.", ["greet", "follow", "borrow", "pack"], "greet"], ["You put your things in your bag.", "Eşyalarını çantana koyarsın.", ["pack", "borrow", "lead", "greet"], "pack"], ["You do not do well in a test.", "Bir sınavda başarılı olamazsın.", ["fail", "pass", "lead", "volunteer"], "fail"], ["You want to help, so you say “I will do it!”", "Yardım etmek istersin, bu yüzden “Ben yaparım!” dersin.", ["volunteer", "borrow", "fail", "greet"], "volunteer"], ["A friend is kind and always gives a hand.", "Bir arkadaş naziktir ve her zaman yardım eder.", ["helpful", "routine", "ceremony", "assembly"], "helpful"], ["Things you do every day in the same way.", "Her gün aynı şekilde yaptığın şeyler.", ["routine", "speech", "parade", "poem"], "routine"], ["You have lessons here with your classmates.", "Burada sınıf arkadaşlarınla ders yaparsın.", ["classroom", "sports field", "lunch hall", "garden"], "classroom"], ["This person works at a desk and helps the headmaster.", "Bu kişi bir masada çalışır ve okul müdürüne yardım eder.", ["secretary", "cook", "coach", "student"], "secretary"], ["This person gives you homework.", "Bu kişi sana ödev verir.", ["teacher", "cook", "coach", "secretary"], "teacher"], ["This person makes lunch at school.", "Bu kişi okulda öğle yemeği yapar.", ["cook", "headmaster", "secretary", "coach"], "cook"], ["You can explore nature here.", "Burada doğayı keşfedebilirsin.", ["school garden", "library", "science lab", "conference hall"], "school garden"], ["You read it aloud. It has short lines.", "Onu yüksek sesle okursun. Kısa dizeleri vardır.", ["poem", "flag", "parade", "choir"], "poem"], ["People walk together and carry flags.", "İnsanlar birlikte yürür ve bayrak taşır.", ["parade", "choir", "speech", "assembly"], "parade"], ["We sing this song on national days.", "Bu şarkıyı milli bayramlarda söyleriz.", ["national anthem", "speech", "poem", "flag"], "national anthem"], ["All the students come together for this school meeting.", "Bütün öğrenciler bu okul toplantısı için bir araya gelir.", ["assembly", "anthem", "flag", "poem"], "assembly"], ["This is a special school event with speeches.", "Bu, konuşmaların yapıldığı özel bir okul etkinliğidir.", ["ceremony", "library", "routine", "test"], "ceremony"], ["People have this happy event on a special day.", "İnsanlar bu neşeli etkinliği özel bir günde yapar.", ["celebration", "routine", "test", "lesson"], "celebration"], ["Students sing or dance on a stage, and others watch them.", "Öğrenciler sahnede şarkı söyler ya da dans eder, diğerleri de onları izler.", ["talent show", "assembly", "flag", "poem"], "talent show"], ["You take a book from the library and bring it back later.", "Kütüphaneden bir kitap alır ve sonra geri getirirsin.", ["borrow", "pack", "greet", "fail"], "borrow"], ["You do this with school rules.", "Bunu okul kurallarıyla yaparsın.", ["follow", "borrow", "pack", "greet"], "follow"], ["You do well in a test.", "Bir sınavda başarılı olursun.", ["pass", "fail", "pack", "borrow"], "pass"], ["You do this with a maths problem.", "Bunu bir matematik problemiyle yaparsın.", ["solve", "greet", "pack", "follow"], "solve"]];
   var COLORS = ['#D62828', '#1F5FBF', '#0A7A2F', '#7B2CBF'], order, qi, score, tries, done;
   function startGame() {
     document.getElementById('start-screen').style.display = 'none';
     document.getElementById('win-screen').style.display = 'none';
-    order = shuffle(CLUES.slice()).slice(0, 10); qi = 0; score = 0; document.getElementById('sc').textContent = 0; showClue();
+    order = shuffle(CLUES.filter(function (x) { return tpOn(TP_CAT[x[3].toLowerCase()]); })).slice(0, 10); qi = 0; score = 0; document.getElementById('sc').textContent = 0; showClue();
   }
   function showClue() {
     var q = order[qi]; tries = 0; done = false;
@@ -235,6 +238,30 @@ function start(){
   }).observe(document.body,{childList:true,subtree:true,characterData:true});
 }
 if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+})();
+</script>
+<script>
+/* konu-secimi */
+var TP_NAMES = ["School People and Places", "Ceremonies and Celebrations", "Verbs and School Life"], TP_SEL = TP_NAMES.map(function () { return false; });
+function tpOn(i) { return TP_SEL.indexOf(true) < 0 || !!TP_SEL[i]; }
+function tpDraw() {
+  var none = TP_SEL.indexOf(true) < 0;
+  Array.prototype.forEach.call(document.querySelectorAll('.tp-chip'), function (b) {
+    var i = +b.getAttribute('data-i'); b.classList.toggle('on', i < 0 ? none : TP_SEL[i]);
+  });
+}
+function tpTap(i) { if (i < 0) TP_SEL = TP_NAMES.map(function () { return false; }); else TP_SEL[i] = !TP_SEL[i]; if (TP_SEL.indexOf(false) < 0) TP_SEL = TP_NAMES.map(function () { return false; }); tpDraw(); }
+function tpBack() { document.getElementById('win-screen').style.display = 'none'; document.getElementById('start-screen').style.display = 'flex'; }
+var TP_CAT = {"headmaster": 0, "secretary": 0, "teacher": 0, "student": 0, "coach": 0, "cook": 0, "leader": 0, "library": 0, "garden": 0, "classroom": 0, "lunch hall": 0, "science lab": 0, "school garden": 0, "parade": 1, "flag": 1, "anthem": 1, "speech": 1, "choir": 1, "poem": 1, "assembly": 1, "ceremony": 1, "celebration": 1, "talent": 1, "national anthem": 1, "talent show": 1, "greet": 2, "follow": 2, "lead": 2, "organise": 2, "volunteer": 2, "support": 2, "borrow": 2, "pack": 2, "pass": 2, "fail": 2, "solve": 2, "routine": 2, "helpful": 2};
+function tpCounts() { var n = TP_NAMES.map(function () { return 0; }); CLUES.forEach(function (x) { var c = TP_CAT[x[3].toLowerCase()]; if (c >= 0) n[c]++; }); return n; }
+(function () {
+  var n = tpCounts(), row = document.getElementById('tp-row');
+  [-1].concat(TP_NAMES.map(function (x, i) { return i; })).forEach(function (i) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'tp-chip'; b.setAttribute('data-i', i);
+    b.textContent = i < 0 ? 'All Topics' : TP_NAMES[i] + (n ? ' (' + n[i] + ')' : '');
+    b.addEventListener('click', function () { tpTap(i); }); row.appendChild(b);
+  });
+  tpDraw();
 })();
 </script>
 </body>

@@ -65,6 +65,27 @@ img.ci{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
 .bin .bh .be img.ei{height:1.15em;vertical-align:middle;background:#fff;border-radius:50%;padding:2px}/*baslik-yatay-tek-satir*/@media (min-aspect-ratio:1/1){#start-screen .title br{display:none}}
 </style>
 <style id="mobil-tr-dugme">@media (pointer:coarse){#trbtn{min-height:38px;min-width:44px}}</style>
+<style>#tp-box{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:94vw}#tp-lbl{font-weight:900;font-size:clamp(.9rem,2.2vw,1.4rem);color:#fff;letter-spacing:.06em;text-transform:uppercase}#tp-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.tp-chip{font:inherit;font-weight:900;font-size:clamp(.85rem,2.1vw,1.35rem);padding:6px 16px;border-radius:999px;border:4px solid #0B2F2C;background:#fff;color:#0B2F2C;opacity:.72;cursor:pointer;min-height:44px}.tp-chip.on{background:#FFD23F;opacity:1;box-shadow:0 3px 0 #0B2F2C}#start-screen{overflow-y:auto;justify-content:safe center}@media (max-height:700px){#start-screen .preview{display:none}#start-screen{gap:1vh;padding:8px}#start-screen .title{font-size:min(10vh,3.4rem);line-height:1}#start-screen .subtitle{font-size:min(4vh,1.2rem);margin:0}#start-screen .big-btn{font-size:min(5.5vh,1.6rem);padding:.15em 1.1em}.tp-chip{min-height:38px;padding:3px 12px}#tp-box{gap:3px}}</style>
+<style id="ln-css">
+.ln-btn { background: #fff !important; font-size: clamp(1.1rem, 2.6vw, 1.9rem) !important; }
+:where(.tile .e, .cell .e, .wc .e, .fe, .ct, #qmark, .w .e, .word .e, #pic) svg { width: 1em; height: 1em; display: inline-block; vertical-align: middle; }
+.ln-card .le img{height:1.12em!important;width:auto!important;max-width:100%;object-fit:contain}
+@media (max-width:700px) and (max-aspect-ratio:1/1){#ln-tabs{order:3;flex:0 0 100%!important;gap:6px!important}#ln-title{flex:1}.ln-tab{border-width:3px;font-size:.85rem}}
+#ln-screen { display: none; position: fixed; inset: 0; z-index: 70; background: #0E8F86; flex-direction: column; gap: 8px; padding: 8px 10px 10px; font-family: 'Segoe UI', Verdana, Tahoma, Arial, system-ui, sans-serif; color: #0B2F2C; }
+#ln-top { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#ln-title { font-weight: 900; font-size: clamp(1.3rem, 3.4vw, 2.4rem); color: #fff; text-shadow: 3px 3px 0 #0B2F2C; margin-right: 6px; }
+#ln-tabs { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; }
+.ln-tab { font-weight: 900; font-size: clamp(.9rem, 2.1vw, 1.5rem); padding: .05em .8em; border: 4px solid #0B2F2C; border-radius: 12px; background: #fff; color: #0B2F2C; cursor: pointer; font-family: inherit; }
+.ln-tab.act { background: #FFD23F; border-color: #D62828; }
+#ln-close { font-weight: 900; font-size: clamp(.95rem, 2.2vw, 1.5rem); padding: .05em .9em; border: 4px solid #0B2F2C; border-radius: 12px; background: #D62828; color: #fff; cursor: pointer; font-family: inherit; }
+#ln-grid { flex: 1; min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(140px, 17vw, 240px), 1fr)); gap: 10px; align-content: start; padding: 2px; }
+.ln-card { background: #fff; border: 5px solid #0B2F2C; border-radius: 16px; padding: 6px 8px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.ln-card.wide { grid-column: span 2; }
+.ln-card .le { font-size: clamp(2rem, 7vh, 3.6rem); line-height: 1.1; }
+.ln-card .le svg { width: clamp(2.4rem, 8vh, 4rem); height: clamp(2.4rem, 8vh, 4rem); display: block; }
+.ln-card .en { font-weight: 900; font-size: clamp(1rem, 2.3vw, 1.6rem); line-height: 1.15; }
+.ln-card .trl { font-weight: 800; font-size: clamp(.8rem, 1.7vw, 1.15rem); color: #0B5C56; }
+</style>
 </head>
 <body>
 <button id="fs-btn" onclick="toggleFullScreen()" title="Fullscreen / Exit" aria-label="Fullscreen / Exit">
@@ -74,12 +95,15 @@ img.ci{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   <h1 class="title">Sort <br>It Out</h1>
   <p class="subtitle">Put each word in the right box!</p>
   <div class="preview">⟦broccoli⟧ ⟦sun⟧ ⟦shopping_cart⟧</div>
+  <div id="tp-box"><div id="tp-lbl">Topics</div><div id="tp-row"></div></div>
   <button class="big-btn" onclick="startGame()">Start</button>
+  <button class="big-btn ln-btn" onclick="lnOpen()">⟦book⟧ Learn</button>
 </div>
 <div id="win-screen">
   <h2 class="win-title" id="win-title">You Win!</h2>
   <p class="win-stats" id="win-stats"></p>
   <button class="big-btn" onclick="startGame()">Play Again</button>
+  <button class="big-btn" onclick="tpBack()">Change Topics</button>
 </div>
 <div id="topbar">
   <div class="stat">Round: <span id="rn">1</span>/3</div>
@@ -111,10 +135,11 @@ img.ci{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   function startGame() {
     document.getElementById('start-screen').style.display = 'none';
     document.getElementById('win-screen').style.display = 'none';
+    RL = ROUNDS.filter(function (x, i) { return tpOn(i); }); document.getElementById('rn').parentNode.lastChild.textContent = '/' + RL.length;
     ri = 0; mistakes = 0; document.getElementById('mi').textContent = 0; showRound();
   }
   function showRound() {
-    var r = ROUNDS[ri]; sel = null; left = r[3].length;
+    var r = RL[ri]; sel = null; left = r[3].length;
     document.getElementById('rn').textContent = ri + 1;
     document.getElementById('h-en').textContent = r[0]; document.getElementById('h-tr').textContent = r[1];
     fbParts = null; renderFb(); document.getElementById('next').style.display = 'none';
@@ -142,7 +167,7 @@ img.ci{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
       sel.classList.add('gone'); sel = null; left--; fbParts = null; renderFb();
       if (left === 0) {
         setFb('✔ All sorted!', 'Hepsi doğru yerde!');
-        var nx = document.getElementById('next'); nx.textContent = (ri === ROUNDS.length - 1) ? 'Finish' : 'Next'; nx.style.display = 'inline-block';
+        var nx = document.getElementById('next'); nx.textContent = (ri === RL.length - 1) ? 'Finish' : 'Next'; nx.style.display = 'inline-block';
       }
     } else {
       mistakes++; document.getElementById('mi').textContent = mistakes;
@@ -152,13 +177,37 @@ img.ci{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   }
   function nextRound() {
     ri++;
-    if (ri >= ROUNDS.length) {
+    if (ri >= RL.length) {
       document.getElementById('win-title').textContent = mistakes <= 2 ? 'Super Sorter!' : (mistakes <= 6 ? 'Well Done!' : 'Good Try!');
       document.getElementById('win-stats').textContent = 'Mistakes: ' + mistakes;
       document.getElementById('win-screen').style.display = 'flex'; return;
     }
     showRound();
   }
+</script>
+<div id="ln-screen">
+  <div id="ln-top"><div id="ln-title"> Learn</div><div id="ln-tabs"></div><button id="ln-close" onclick="lnClose()">Close</button></div>
+  <div id="ln-grid"></div>
+</div>
+<script>
+(function () {
+  var LN = [["Healthy Food", "Sağlıklı Yiyecek", [["⟦broccoli⟧", "Healthy food", "Sağlıklı yiyecek"], ["⟦chips⟧", "Unhealthy food", "Sağlıksız yiyecek"], ["⟦broccoli⟧", "broccoli", "brokoli"], ["⟦green_salad⟧", "green salad", "yeşil salata"], ["⟦spinach⟧", "spinach", "ıspanak"], ["⟦fish⟧", "fish", "balık"], ["⟦egg_carton⟧", "eggs", "yumurta"], ["⟦nuts⟧", "nuts", "kuruyemiş"], ["⟦chips⟧", "chips", "patates kızartması"], ["⟦hamburger⟧", "hamburger", "hamburger"], ["⟦sweets⟧", "sweets", "şekerleme"], ["⟦chocolate⟧", "chocolate", "çikolata"], ["⟦ice_cream⟧", "ice cream", "dondurma"], ["⟦sausages⟧", "sausages", "sosis"]]], ["Weather and Clothes", "Hava ve Kıyafet", [["⟦sun⟧", "Hot and sunny", "Sıcak ve güneşli"], ["⟦snowman⟧", "Cold and snowy", "Soğuk ve karlı"], ["⟦rain⟧", "Rainy", "Yağmurlu"], ["⟦sunglasses⟧", "sunglasses", "güneş gözlüğü"], ["⟦hat⟧", "hat", "şapka"], ["⟦sandals⟧", "sandals", "sandalet"], ["⟦gloves⟧", "gloves", "eldiven"], ["⟦scarf⟧", "scarf", "atkı"], ["⟦coat⟧", "coat", "mont"], ["⟦boots⟧", "boots", "bot"], ["⟦umbrella⟧", "umbrella", "şemsiye"], ["<img class=\"ci\" data-i=\"b_raincoat\" alt=\"\">", "raincoat", "yağmurluk"]]], ["Places", "Mekânlar", [["⟦shopping_cart⟧", "To buy things", "Alışveriş için"], ["🎉", "For fun", "Eğlence için"], ["⟦book⟧", "To learn", "Öğrenmek için"], ["⟦bakery⟧", "bakery", "fırın"], ["⟦chemist⟧", "chemist's", "eczane"], ["⟦greengrocer⟧", "greengrocer's", "manav"], ["⟦shopping_cart⟧", "supermarket", "süpermarket"], ["⟦park⟧", "park", "park"], ["⟦cinema⟧", "cinema", "sinema"], ["⟦stadium⟧", "stadium", "stadyum"], ["⟦museum⟧", "museum", "müze"], ["⟦library_shelf⟧", "library", "kütüphane"], ["⟦school⟧", "school", "okul"]]]];
+  function lnShow(i) {
+    Array.prototype.forEach.call(document.querySelectorAll('.ln-tab'), function (b, k) { b.classList.toggle('act', k === i); });
+    document.getElementById('ln-grid').innerHTML = LN[i][2].map(function (it) {
+      var wide = it[1].length > 26 && it[0].indexOf('<svg') < 0;
+      return '<div class="ln-card' + (wide ? ' wide' : '') + '"><div class="le">' + it[0] + '</div><div class="en">' + it[1] + '</div><div class="trl">' + it[2] + '</div></div>';
+    }).join('');
+    document.getElementById('ln-grid').scrollTop = 0;
+  }
+  window.lnOpen = function () {
+    var tabs = document.getElementById('ln-tabs'); tabs.innerHTML = '';
+    LN.forEach(function (s, i) { var b = document.createElement('button'); b.className = 'ln-tab'; b.textContent = s[0]; b.onclick = function () { lnShow(i); }; tabs.appendChild(b); });
+    document.getElementById('ln-screen').style.display = 'flex'; lnShow(0);
+  };
+  window.lnClose = function () { document.getElementById('ln-screen').style.display = 'none'; };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') window.lnClose(); });
+})();
 </script>
 <script>
 (function(){
@@ -211,6 +260,30 @@ function start(){
   }).observe(document.body,{childList:true,subtree:true,characterData:true});
 }
 if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+})();
+</script>
+<script>
+/* konu-secimi */
+var TP_NAMES = ["Healthy Food", "Weather and Clothes", "Places"], TP_SEL = TP_NAMES.map(function () { return false; });
+function tpOn(i) { return TP_SEL.indexOf(true) < 0 || !!TP_SEL[i]; }
+function tpDraw() {
+  var none = TP_SEL.indexOf(true) < 0;
+  Array.prototype.forEach.call(document.querySelectorAll('.tp-chip'), function (b) {
+    var i = +b.getAttribute('data-i'); b.classList.toggle('on', i < 0 ? none : TP_SEL[i]);
+  });
+}
+function tpTap(i) { if (i < 0) TP_SEL = TP_NAMES.map(function () { return false; }); else TP_SEL[i] = !TP_SEL[i]; if (TP_SEL.indexOf(false) < 0) TP_SEL = TP_NAMES.map(function () { return false; }); tpDraw(); }
+function tpBack() { document.getElementById('win-screen').style.display = 'none'; document.getElementById('start-screen').style.display = 'flex'; }
+function tpCounts() { return null; }
+var RL = ROUNDS;
+(function () {
+  var n = tpCounts(), row = document.getElementById('tp-row');
+  [-1].concat(TP_NAMES.map(function (x, i) { return i; })).forEach(function (i) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'tp-chip'; b.setAttribute('data-i', i);
+    b.textContent = i < 0 ? 'All Topics' : TP_NAMES[i] + (n ? ' (' + n[i] + ')' : '');
+    b.addEventListener('click', function () { tpTap(i); }); row.appendChild(b);
+  });
+  tpDraw();
 })();
 </script>
 </body>
