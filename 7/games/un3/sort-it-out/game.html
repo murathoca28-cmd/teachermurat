@@ -97,6 +97,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
 .ln-card .trl { font-weight: 800; font-size: clamp(.8rem, 1.7vw, 1.15rem); color: #0B5C56; }
 </style>
 <style id="mobil-tr-dugme">@media (pointer:coarse){#trbtn{min-height:38px;min-width:44px}}</style>
+<style>#tp-box{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:94vw}#tp-lbl{font-weight:900;font-size:clamp(.9rem,2.2vw,1.4rem);color:#fff;letter-spacing:.06em;text-transform:uppercase}#tp-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.tp-chip{font:inherit;font-weight:900;font-size:clamp(.85rem,2.1vw,1.35rem);padding:6px 16px;border-radius:999px;border:4px solid #0B2F2C;background:#fff;color:#0B2F2C;opacity:.72;cursor:pointer;min-height:44px}.tp-chip.on{background:#FFD23F;opacity:1;box-shadow:0 3px 0 #0B2F2C}#start-screen{overflow-y:auto;justify-content:safe center}@media (max-height:700px){#start-screen .preview{display:none}#start-screen{gap:1vh;padding:8px}#start-screen .title{font-size:min(10vh,3.4rem);line-height:1}#start-screen .subtitle{font-size:min(4vh,1.2rem);margin:0}#start-screen .big-btn{font-size:min(5.5vh,1.6rem);padding:.15em 1.1em}.tp-chip{min-height:38px;padding:3px 12px}#tp-box{gap:3px}}</style>
 </head>
 <body>
 <button id="fs-btn" onclick="toggleFullScreen()" title="Fullscreen / Exit" aria-label="Fullscreen / Exit">
@@ -106,6 +107,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   <h1 class="title">Sort <br>It Out</h1>
   <p class="subtitle">Put each word in the right box!</p>
   <div class="preview">⟦rew⟧ ⟦microscope⟧ ⟦clk_315⟧</div>
+  <div id="tp-box"><div id="tp-lbl">Topics</div><div id="tp-row"></div></div>
   <button class="big-btn" onclick="startGame()">Start</button>
   <button class="big-btn ln-btn" onclick="lnOpen()">📖 Learn</button>
 </div>
@@ -113,6 +115,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   <h2 class="win-title" id="win-title">You Win!</h2>
   <p class="win-stats" id="win-stats"></p>
   <button class="big-btn" onclick="startGame()">Play Again</button>
+  <button class="big-btn" onclick="tpBack()">Change Topics</button>
 </div>
 <div id="topbar">
   <div class="stat">Round: <span id="rn">1</span>/3</div>
@@ -144,10 +147,11 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   function startGame() {
     document.getElementById('start-screen').style.display = 'none';
     document.getElementById('win-screen').style.display = 'none';
+    RL = ROUNDS.filter(function (x, i) { return tpOn(i); }); document.getElementById('rn').parentNode.lastChild.textContent = '/' + RL.length;
     ri = 0; mistakes = 0; document.getElementById('mi').textContent = 0; showRound();
   }
   function showRound() {
-    var r = ROUNDS[ri]; sel = null; left = r[3].length;
+    var r = RL[ri]; sel = null; left = r[3].length;
     document.getElementById('rn').textContent = ri + 1;
     document.getElementById('h-en').textContent = r[0]; document.getElementById('h-tr').textContent = r[1];
     fbParts = null; renderFb(); document.getElementById('next').style.display = 'none';
@@ -175,7 +179,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
       sel.classList.add('gone'); sel = null; left--; fbParts = null; renderFb();
       if (left === 0) {
         setFb('✔ All sorted!', 'Hepsi doğru yerde!');
-        var nx = document.getElementById('next'); nx.textContent = (ri === ROUNDS.length - 1) ? 'Finish' : 'Next'; nx.style.display = 'inline-block';
+        var nx = document.getElementById('next'); nx.textContent = (ri === RL.length - 1) ? 'Finish' : 'Next'; nx.style.display = 'inline-block';
       }
     } else {
       mistakes++; document.getElementById('mi').textContent = mistakes;
@@ -185,7 +189,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   }
   function nextRound() {
     ri++;
-    if (ri >= ROUNDS.length) {
+    if (ri >= RL.length) {
       document.getElementById('win-title').textContent = mistakes <= 2 ? 'Super Sorter!' : (mistakes <= 6 ? 'Well Done!' : 'Good Try!');
       document.getElementById('win-stats').textContent = 'Mistakes: ' + mistakes;
       document.getElementById('win-screen').style.display = 'flex'; return;
@@ -268,6 +272,30 @@ function start(){
   }).observe(document.body,{childList:true,subtree:true,characterData:true});
 }
 if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+})();
+</script>
+<script>
+/* konu-secimi */
+var TP_NAMES = ["Present or Past?", "People and Work", "What Time Is It?"], TP_SEL = TP_NAMES.map(function () { return false; });
+function tpOn(i) { return TP_SEL.indexOf(true) < 0 || !!TP_SEL[i]; }
+function tpDraw() {
+  var none = TP_SEL.indexOf(true) < 0;
+  Array.prototype.forEach.call(document.querySelectorAll('.tp-chip'), function (b) {
+    var i = +b.getAttribute('data-i'); b.classList.toggle('on', i < 0 ? none : TP_SEL[i]);
+  });
+}
+function tpTap(i) { if (i < 0) TP_SEL = TP_NAMES.map(function () { return false; }); else TP_SEL[i] = !TP_SEL[i]; if (TP_SEL.indexOf(false) < 0) TP_SEL = TP_NAMES.map(function () { return false; }); tpDraw(); }
+function tpBack() { document.getElementById('win-screen').style.display = 'none'; document.getElementById('start-screen').style.display = 'flex'; }
+function tpCounts() { return null; }
+var RL = ROUNDS;
+(function () {
+  var n = tpCounts(), row = document.getElementById('tp-row');
+  [-1].concat(TP_NAMES.map(function (x, i) { return i; })).forEach(function (i) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'tp-chip'; b.setAttribute('data-i', i);
+    b.textContent = i < 0 ? 'All Topics' : TP_NAMES[i] + (n ? ' (' + n[i] + ')' : '');
+    b.addEventListener('click', function () { tpTap(i); }); row.appendChild(b);
+  });
+  tpDraw();
 })();
 </script>
 </body>

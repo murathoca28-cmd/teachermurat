@@ -88,6 +88,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
 .ln-card .trl { font-weight: 800; font-size: clamp(.8rem, 1.7vw, 1.15rem); color: #0B5C56; }
 </style>
 <style id="mobil-tr-dugme">@media (pointer:coarse){#trbtn{min-height:38px;min-width:44px}}</style>
+<style>#tp-box{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:94vw}#tp-lbl{font-weight:900;font-size:clamp(.9rem,2.2vw,1.4rem);color:#fff;letter-spacing:.06em;text-transform:uppercase}#tp-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.tp-chip{font:inherit;font-weight:900;font-size:clamp(.85rem,2.1vw,1.35rem);padding:6px 16px;border-radius:999px;border:4px solid #0B2F2C;background:#fff;color:#0B2F2C;opacity:.72;cursor:pointer;min-height:44px}.tp-chip.on{background:#FFD23F;opacity:1;box-shadow:0 3px 0 #0B2F2C}#start-screen{overflow-y:auto;justify-content:safe center}@media (max-height:700px){#start-screen .preview{display:none}#start-screen{gap:1vh;padding:8px}#start-screen .title{font-size:min(10vh,3.4rem);line-height:1}#start-screen .subtitle{font-size:min(4vh,1.2rem);margin:0}#start-screen .big-btn{font-size:min(5.5vh,1.6rem);padding:.15em 1.1em}.tp-chip{min-height:38px;padding:3px 12px}#tp-box{gap:3px}}</style>
 </head>
 <body>
 <button id="fs-btn" onclick="toggleFullScreen()" title="Fullscreen / Exit" aria-label="Fullscreen / Exit">
@@ -97,6 +98,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   <h1 class="title">Crossword</h1>
   <p class="subtitle">Read the clues. Fill in the words!</p>
   <div class="preview"><svg class="pv" viewBox="0 0 56 56" aria-hidden="true"><rect x="3" y="3" width="11" height="11" rx="2" fill="#fff" stroke="#0B3D41" stroke-width="2"/><rect x="15" y="3" width="11" height="11" rx="2" fill="#fff" stroke="#0B3D41" stroke-width="2"/><rect x="27" y="3" width="11" height="11" rx="2" fill="#0B3D41" stroke="#0B3D41" stroke-width="2"/><rect x="39" y="3" width="11" height="11" rx="2" fill="#fff" stroke="#0B3D41" stroke-width="2"/><rect x="3" y="15" width="11" height="11" rx="2" fill="#0B3D41" stroke="#0B3D41" stroke-width="2"/><rect x="15" y="15" width="11" height="11" rx="2" fill="#fff" stroke="#0B3D41" stroke-width="2"/><rect x="27" y="15" width="11" height="11" rx="2" fill="#fff" stroke="#0B3D41" stroke-width="2"/><rect x="39" y="15" width="11" height="11" rx="2" fill="#fff" stroke="#0B3D41" stroke-width="2"/><rect x="3" y="27" width="11" height="11" rx="2" fill="#fff" stroke="#0B3D41" stroke-width="2"/><rect x="15" y="27" width="11" height="11" rx="2" fill="#fff" stroke="#0B3D41" stroke-width="2"/><rect x="27" y="27" width="11" height="11" rx="2" fill="#fff" stroke="#0B3D41" stroke-width="2"/><rect x="39" y="27" width="11" height="11" rx="2" fill="#0B3D41" stroke="#0B3D41" stroke-width="2"/><rect x="3" y="39" width="11" height="11" rx="2" fill="#fff" stroke="#0B3D41" stroke-width="2"/><rect x="15" y="39" width="11" height="11" rx="2" fill="#0B3D41" stroke="#0B3D41" stroke-width="2"/><rect x="27" y="39" width="11" height="11" rx="2" fill="#fff" stroke="#0B3D41" stroke-width="2"/><rect x="39" y="39" width="11" height="11" rx="2" fill="#fff" stroke="#0B3D41" stroke-width="2"/><path d="M33 49l2-6 12-12 4 4-12 12z" fill="#F7C531" stroke="#0B3D41" stroke-width="2" stroke-linejoin="round"/></svg></div>
+  <div id="tp-box"><div id="tp-lbl">Topics</div><div id="tp-row"></div></div>
   <button class="big-btn" onclick="startGame()">Start</button>
   <button class="big-btn ln-btn" onclick="lnOpen()">📖 Learn</button>
 </div>
@@ -104,6 +106,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   <h2 class="win-title" id="win-title">Puzzle Solved!</h2>
   <p class="win-stats" id="win-stats"></p>
   <button class="big-btn" id="win-btn" onclick="nextPuzzle()">Next Puzzle</button>
+  <button class="big-btn" onclick="tpBack()">Change Topics</button>
 </div>
 <div id="topbar">
   <button class="restart-btn pbtn" id="pb0" onclick="loadPuzzle(0)">Puzzle 1</button>
@@ -134,8 +137,8 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
 
   var P = [{"title": "Sports", "n": 11, "entries": [{"w": "FOOTBALL", "r": 3, "c": 0, "d": 0, "num": 3, "emoji": "⟦football⟧", "en": "Eleven players in each team play with a ball and try to score.", "tr": "Her takımda on bir oyuncu topla oynar ve gol atmaya çalışır."}, {"w": "TENNIS", "r": 3, "c": 3, "d": 1, "num": 4, "emoji": "⟦tennis⟧", "en": "Two players hit a yellow ball over a net with rackets.", "tr": "İki oyuncu raketlerle sarı bir topu ağın üzerinden vurur."}, {"w": "SWIMMING", "r": 8, "c": 3, "d": 0, "num": 7, "emoji": "⟦swimming⟧", "en": "You move in a pool with your arms and legs.", "tr": "Havuzda kollarını ve bacaklarını kullanarak ilerlersin."}, {"w": "BOXING", "r": 5, "c": 5, "d": 1, "num": 6, "emoji": "⟦boxing_gloves⟧", "en": "Two athletes hit each other with their hands.", "tr": "İki sporcu birbirine elleriyle vurur."}, {"w": "SKIING", "r": 10, "c": 0, "d": 0, "num": 8, "emoji": "⟦skis⟧", "en": "You do this sport in cold weather. It is not ice skating.", "tr": "Bu sporu soğuk havada yaparsın. Buz pateni değildir."}, {"w": "CYCLING", "r": 4, "c": 8, "d": 1, "num": 5, "emoji": "⟦bicycle⟧", "en": "You ride a bike fast in this sport.", "tr": "Bu sporda bisikleti hızlı sürersin."}, {"w": "JUDO", "r": 0, "c": 2, "d": 1, "num": 1, "emoji": "⟦judo⟧", "en": "A sport from Japan. Athletes in white try to throw each other.", "tr": "Japonya’dan gelen bir spor. Beyazlı sporcular birbirini yere atmaya çalışır."}, {"w": "BOWLING", "r": 2, "c": 10, "d": 1, "num": 2, "emoji": "⟦bowling⟧", "en": "You throw a heavy ball in this indoor sport.", "tr": "Bu kapalı alan sporunda ağır bir top atarsın."}]}, {"title": "Sports Words", "n": 10, "entries": [{"w": "EQUIPMENT", "r": 4, "c": 1, "d": 0, "num": 4, "emoji": "⟦sports_bag⟧", "en": "Rackets, balls and skates are sports ...", "tr": "Raketler, toplar ve patenler spor ..."}, {"w": "MEDAL", "r": 3, "c": 7, "d": 1, "num": 3, "emoji": "⟦gold_medal⟧", "en": "A champion gets this prize. It can be gold.", "tr": "Şampiyon bu ödülü alır. Altın olabilir."}, {"w": "SCORE", "r": 0, "c": 1, "d": 1, "num": 1, "emoji": "⟦scoreboard⟧", "en": "The numbers that show who is winning.", "tr": "Kimin kazandığını gösteren sayılar."}, {"w": "GOAL", "r": 7, "c": 4, "d": 0, "num": 6, "emoji": "⟦goal⟧", "en": "The ball goes into the net. It is a ...", "tr": "Top fileye girer. Bu bir ..."}, {"w": "TROPHY", "r": 4, "c": 9, "d": 1, "num": 5, "emoji": "⟦trophy⟧", "en": "A big gold prize for the winning team.", "tr": "Kazanan takım için büyük altın bir ödül."}, {"w": "COACH", "r": 2, "c": 0, "d": 0, "num": 2, "emoji": "⟦coach⟧", "en": "This person trains a team.", "tr": "Bu kişi bir takımı çalıştırır."}, {"w": "INJURY", "r": 9, "c": 4, "d": 0, "num": 7, "emoji": "⟦injury⟧", "en": "A player hurts his leg. It is an ...", "tr": "Bir oyuncu bacağını incitir. Bu bir ..."}, {"w": "STADIUM", "r": 0, "c": 1, "d": 0, "num": 1, "emoji": "⟦stadium⟧", "en": "Thousands of spectators watch a match in this big place.", "tr": "Binlerce seyirci bu büyük yerde maç izler."}]}, {"title": "How Often?", "n": 10, "entries": [{"w": "SOMETIMES", "r": 3, "c": 1, "d": 0, "num": 5, "emoji": "🔄", "en": "Not every time, but from time to time.", "tr": "Her zaman değil, ara sıra."}, {"w": "DAILY", "r": 1, "c": 6, "d": 1, "num": 3, "emoji": "⟦calendar⟧", "en": "Every day.", "tr": "Her gün."}, {"w": "OFTEN", "r": 3, "c": 2, "d": 1, "num": 6, "emoji": "👍", "en": "Many times, again and again.", "tr": "Birçok kez, tekrar tekrar."}, {"w": "NEVER", "r": 0, "c": 4, "d": 1, "num": 1, "emoji": "🚫", "en": "Not at any time: 0%.", "tr": "Hiçbir zaman: %0."}, {"w": "USUALLY", "r": 2, "c": 9, "d": 1, "num": 4, "emoji": "🔼", "en": "Most of the time, about 80%.", "tr": "Çoğu zaman, yaklaşık %80."}, {"w": "SELDOM", "r": 1, "c": 3, "d": 0, "num": 2, "emoji": "🔽", "en": "Not often, only a few times.", "tr": "Sık değil, yalnızca birkaç kez."}, {"w": "WEEKLY", "r": 6, "c": 0, "d": 0, "num": 8, "emoji": "📆️", "en": "Once every week.", "tr": "Her hafta bir kez."}, {"w": "ALWAYS", "r": 4, "c": 0, "d": 1, "num": 7, "emoji": "💯", "en": "100% of the time.", "tr": "Zamanın %100’ü."}]}];
   var cur = 0, N, cells, val, selE, selR, selC, solved = [false, false, false], hints = 0, fbt;
-  function startGame() { document.getElementById('start-screen').style.display = 'none'; document.getElementById('win-screen').style.display = 'none'; loadPuzzle(0); }
-  function nextPuzzle() { document.getElementById('win-screen').style.display = 'none'; loadPuzzle((cur + 1) % P.length); }
+  function startGame() { document.getElementById('start-screen').style.display = 'none'; document.getElementById('win-screen').style.display = 'none'; var L = tpList(); [0, 1, 2].forEach(function (k) { document.getElementById('pb' + k).style.display = L.indexOf(k) < 0 ? 'none' : ''; }); loadPuzzle(L[0]); }
+  function nextPuzzle() { document.getElementById('win-screen').style.display = 'none'; var L = tpList(); loadPuzzle(L[(L.indexOf(cur) + 1) % L.length]); }
   function setFb(t) { document.getElementById('fb').textContent = t; clearTimeout(fbt); if (t) fbt = setTimeout(function () { document.getElementById('fb').textContent = ''; }, 3500); }
 
   function loadPuzzle(i) {
@@ -240,7 +243,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
     solved[cur] = true;
     document.getElementById('win-title').textContent = 'Puzzle Solved!';
     document.getElementById('win-stats').textContent = P[cur].title + ' | Hints used: ' + hints;
-    document.getElementById('win-btn').textContent = (cur === P.length - 1) ? 'Play Again' : 'Next Puzzle';
+    document.getElementById('win-btn').textContent = (cur === tpList()[tpList().length - 1]) ? 'Play Again' : 'Next Puzzle';
     setTimeout(function () { document.getElementById('win-screen').style.display = 'flex'; }, 700);
   }
   (function buildKb() {
@@ -333,6 +336,30 @@ function start(){
   }).observe(document.body,{childList:true,subtree:true,characterData:true});
 }
 if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+})();
+</script>
+<script>
+/* konu-secimi */
+var TP_NAMES = ["Sports", "Sports Words", "How Often?"], TP_SEL = TP_NAMES.map(function () { return false; });
+function tpOn(i) { return TP_SEL.indexOf(true) < 0 || !!TP_SEL[i]; }
+function tpDraw() {
+  var none = TP_SEL.indexOf(true) < 0;
+  Array.prototype.forEach.call(document.querySelectorAll('.tp-chip'), function (b) {
+    var i = +b.getAttribute('data-i'); b.classList.toggle('on', i < 0 ? none : TP_SEL[i]);
+  });
+}
+function tpTap(i) { if (i < 0) TP_SEL = TP_NAMES.map(function () { return false; }); else TP_SEL[i] = !TP_SEL[i]; if (TP_SEL.indexOf(false) < 0) TP_SEL = TP_NAMES.map(function () { return false; }); tpDraw(); }
+function tpBack() { document.getElementById('win-screen').style.display = 'none'; document.getElementById('start-screen').style.display = 'flex'; }
+function tpCounts() { return null; }
+function tpList() { return [0, 1, 2].filter(tpOn); }
+(function () {
+  var n = tpCounts(), row = document.getElementById('tp-row');
+  [-1].concat(TP_NAMES.map(function (x, i) { return i; })).forEach(function (i) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'tp-chip'; b.setAttribute('data-i', i);
+    b.textContent = i < 0 ? 'All Topics' : TP_NAMES[i] + (n ? ' (' + n[i] + ')' : '');
+    b.addEventListener('click', function () { tpTap(i); }); row.appendChild(b);
+  });
+  tpDraw();
 })();
 </script>
 </body>

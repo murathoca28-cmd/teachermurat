@@ -88,6 +88,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
 .ln-card .trl { font-weight: 800; font-size: clamp(.8rem, 1.7vw, 1.15rem); color: #0B5C56; }
 </style>
 <style id="mobil-tr-dugme">@media (pointer:coarse){#trbtn{min-height:38px;min-width:44px}}</style>
+<style>#tp-box{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:94vw}#tp-lbl{font-weight:900;font-size:clamp(.9rem,2.2vw,1.4rem);color:#fff;letter-spacing:.06em;text-transform:uppercase}#tp-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.tp-chip{font:inherit;font-weight:900;font-size:clamp(.85rem,2.1vw,1.35rem);padding:6px 16px;border-radius:999px;border:4px solid #0B2F2C;background:#fff;color:#0B2F2C;opacity:.72;cursor:pointer;min-height:44px}.tp-chip.on{background:#FFD23F;opacity:1;box-shadow:0 3px 0 #0B2F2C}#start-screen{overflow-y:auto;justify-content:safe center}@media (max-height:700px){#start-screen .preview{display:none}#start-screen{gap:1vh;padding:8px}#start-screen .title{font-size:min(10vh,3.4rem);line-height:1}#start-screen .subtitle{font-size:min(4vh,1.2rem);margin:0}#start-screen .big-btn{font-size:min(5.5vh,1.6rem);padding:.15em 1.1em}.tp-chip{min-height:38px;padding:3px 12px}#tp-box{gap:3px}}</style>
 </head>
 <body>
 <button id="fs-btn" onclick="toggleFullScreen()" title="Fullscreen / Exit" aria-label="Fullscreen / Exit">
@@ -98,6 +99,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   <p class="subtitle">Unscramble the word to move ahead!</p>
   <div class="preview">⟦football⟧ 🔤 🏁</div>
   <div id="team-row"><span class="tc-lbl">Number of teams<small>Takım sayısı</small></span><button type="button" class="tc-btn" onclick="setTeams(-1)" aria-label="Fewer teams">-</button><span id="tc-val">3</span><button type="button" class="tc-btn" onclick="setTeams(1)" aria-label="More teams">+</button></div>
+  <div id="tp-box"><div id="tp-lbl">Topics</div><div id="tp-row"></div></div>
   <button class="big-btn" onclick="startGame()">Start</button>
   <button class="big-btn ln-btn" onclick="lnOpen()">📖 Learn</button>
 </div>
@@ -105,6 +107,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   <h2 class="win-title" id="win-title">You Win!</h2>
   <p class="win-stats" id="win-stats"></p>
   <button class="big-btn" onclick="startGame()">Play Again</button>
+  <button class="big-btn" onclick="tpBack()">Change Topics</button>
 </div>
 <div id="game">
   <div id="lanes">
@@ -136,7 +139,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   function setFb(p, tr) { fbParts = [p, tr]; renderFb(); }
   function renderFb() { var f = document.getElementById('fb'); if (f) f.textContent = fbParts ? fbParts[0] + (TR && fbParts[1] ? ' ' + fbParts[1] : '') : ''; }
   function toggleTR() { TR = !TR; document.body.classList.toggle('no-tr', !TR); document.getElementById('trbtn').textContent = 'Turkish: ' + (TR ? 'On' : 'Off'); renderFb(); }
-  var W = [["football", "⟦football⟧", "futbol", "Sport"], ["basketball", "⟦basketball⟧", "basketbol", "Sport"], ["tennis", "⟦tennis⟧", "tenis", "Sport"], ["volleyball", "⟦volleyball⟧", "voleybol", "Sport"], ["boxing", "⟦boxing_gloves⟧", "boks", "Sport"], ["judo", "⟦judo⟧", "judo", "Sport"], ["skiing", "⟦skis⟧", "kayak", "Sport"], ["cycling", "⟦bicycle⟧", "bisiklet sürme", "Sport"], ["swimming", "⟦swimming⟧", "yüzme", "Sport"], ["jogging", "⟦go_jogging⟧", "hafif tempolu koşu", "Sport"], ["hiking", "⟦hiking_boots⟧", "doğa yürüyüşü", "Sport"], ["bowling", "⟦bowling⟧", "bowling", "Sport"], ["badminton", "⟦badminton⟧", "badminton", "Sport"], ["medal", "⟦gold_medal⟧", "madalya", "Word"], ["trophy", "⟦trophy⟧", "kupa", "Word"], ["stadium", "⟦stadium⟧", "stadyum", "Word"], ["coach", "⟦coach⟧", "antrenör", "Word"], ["goal", "⟦goal⟧", "gol, kale", "Word"], ["score", "⟦scoreboard⟧", "skor, sayı", "Word"], ["injury", "⟦injury⟧", "sakatlık", "Word"], ["spectator", "⟦spectator_seats⟧", "seyirci", "Word"], ["equipment", "⟦sports_bag⟧", "ekipman", "Word"], ["always", "💯", "her zaman", "How often"], ["never", "🚫", "asla", "How often"], ["usually", "🔼", "genellikle", "How often"], ["sometimes", "🔄", "bazen", "How often"]];
+  var W = [["football", "⟦football⟧", "futbol", "Sport"], ["basketball", "⟦basketball⟧", "basketbol", "Sport"], ["tennis", "⟦tennis⟧", "tenis", "Sport"], ["volleyball", "⟦volleyball⟧", "voleybol", "Sport"], ["boxing", "⟦boxing_gloves⟧", "boks", "Sport"], ["judo", "⟦judo⟧", "judo", "Sport"], ["skiing", "⟦skis⟧", "kayak", "Sport"], ["cycling", "⟦bicycle⟧", "bisiklet sürme", "Sport"], ["swimming", "⟦swimming⟧", "yüzme", "Sport"], ["jogging", "⟦go_jogging⟧", "hafif tempolu koşu", "Sport"], ["hiking", "⟦hiking_boots⟧", "doğa yürüyüşü", "Sport"], ["bowling", "⟦bowling⟧", "bowling", "Sport"], ["badminton", "⟦badminton⟧", "badminton", "Sport"], ["medal", "⟦gold_medal⟧", "madalya", "Word"], ["trophy", "⟦trophy⟧", "kupa", "Word"], ["stadium", "⟦stadium⟧", "stadyum", "Word"], ["coach", "⟦coach⟧", "antrenör", "Word"], ["goal", "⟦goal⟧", "gol, kale", "Word"], ["score", "⟦scoreboard⟧", "skor, sayı", "Word"], ["injury", "⟦injury⟧", "sakatlık", "Word"], ["spectator", "⟦spectator_seats⟧", "seyirci", "Word"], ["equipment", "⟦sports_bag⟧", "ekipman", "Word"], ["always", "💯", "her zaman", "How often"], ["never", "🚫", "asla", "How often"], ["usually", "🔼", "genellikle", "How often"], ["sometimes", "🔄", "bazen", "How often"], ["draw", "⟦draw⟧", "beraberlik", "Word"], ["often", "👍", "sık sık", "How often"], ["seldom", "🔽", "nadiren", "How often"], ["once", "①", "bir kez", "How often"], ["twice", "②", "iki kez", "How often"], ["daily", "⟦calendar⟧", "günlük, her gün", "How often"], ["weekly", "⟦calendar⟧", "haftalık, haftada bir", "How often"]];
   var GOAL = 5, TEAM_COUNT = 3, SKEY = 'g7_un2_anagram_race_settings', TEAMS, COLORS;
   var TEAMS_ALL = ['Team 1', 'Team 2', 'Team 3', 'Team 4'], COLORS_ALL = ['#D62828', '#1F5FBF', '#0A7A2F', '#7B2FA8'];
   try { var so = JSON.parse(localStorage.getItem(SKEY) || '{}'); if (so.teams >= 2 && so.teams <= 4) TEAM_COUNT = so.teams | 0; } catch (e) {}
@@ -147,7 +150,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   function startGame() {
     document.getElementById('start-screen').style.display = 'none';
     document.getElementById('win-screen').style.display = 'none';
-    order = shuffle(W.slice()); qi = 0; turn = 0; applyTeams(); steps = TEAMS.map(function () { return 0; });
+    order = shuffle(W.filter(function (x) { return tpOn(TP_CAT[x[0]]); })); if (order.length < 24) order = order.concat(shuffle(order.slice())); qi = 0; turn = 0; applyTeams(); steps = TEAMS.map(function () { return 0; });
     place(); showW();
   }
   function place() { for (var t = 0; t < TEAMS.length; t++) document.getElementById('r' + t).style.left = (14 + steps[t] / GOAL * 68) + '%'; }
@@ -220,7 +223,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
 </div>
 <script>
 (function () {
-  var LN = [["Sports", "Spor Dalları", [["⟦football⟧", "football", "futbol"], ["⟦basketball⟧", "basketball", "basketbol"], ["⟦tennis⟧", "tennis", "tenis"], ["⟦volleyball⟧", "volleyball", "voleybol"], ["⟦table_tennis⟧", "table tennis", "masa tenisi"], ["⟦badminton⟧", "badminton", "badminton"], ["⟦boxing_gloves⟧", "boxing", "boks"], ["⟦judo⟧", "judo", "judo"], ["⟦ice_skates⟧", "ice skating", "buz pateni"], ["⟦skis⟧", "skiing", "kayak"], ["⟦bicycle⟧", "cycling", "bisiklet sürme"], ["⟦swimming⟧", "swimming", "yüzme"], ["⟦go_jogging⟧", "jogging", "hafif tempolu koşu"], ["⟦hiking_boots⟧", "hiking", "doğa yürüyüşü"], ["⟦bowling⟧", "bowling", "bowling"]]], ["Sports Words", "Spor Kelimeleri", [["⟦injury⟧", "injury", "sakatlık, yaralanma"], ["⟦sports_bag⟧", "equipment", "ekipman, malzeme"], ["⟦spectator_seats⟧", "spectator", "seyirci"], ["⟦dumbbells⟧", "gym", "spor salonu"], ["", "achievement", "başarı"], ["⟦draw⟧", "draw", "beraberlik"], ["⟦goal⟧", "goal", "gol, kale"], ["⟦scoreboard⟧", "score", "skor, sayı"], ["⟦sports_hall⟧", "indoor", "kapalı alan (salon)"], ["⟦sports_field⟧", "outdoor", "açık hava"], ["⟦healthy_plate⟧", "special diet", "özel diyet"], ["", "keep fit", "formda kalmak"], ["", "opponent", "rakip"], ["⟦coach⟧", "coach", "antrenör"]]], ["How Often?", "Ne Sıklıkla?", [["💯", "always", "her zaman (%100)"], ["🔼", "usually", "genellikle"], ["👍", "often", "sık sık"], ["🔄", "sometimes", "bazen"], ["🔽", "seldom", "nadiren"], ["🚫", "never", "asla (%0)"], ["⟦calendar⟧", "every day", "her gün"], ["②", "twice a week", "haftada iki kez"], ["③", "three times a week", "haftada üç kez"], ["①", "once a month", "ayda bir kez"]]]];
+  var LN = [["Sports", "Spor Dalları", [["⟦football⟧", "football", "futbol"], ["⟦basketball⟧", "basketball", "basketbol"], ["⟦tennis⟧", "tennis", "tenis"], ["⟦volleyball⟧", "volleyball", "voleybol"], ["⟦table_tennis⟧", "table tennis", "masa tenisi"], ["⟦badminton⟧", "badminton", "badminton"], ["⟦boxing_gloves⟧", "boxing", "boks"], ["⟦judo⟧", "judo", "judo"], ["⟦ice_skates⟧", "ice skating", "buz pateni"], ["⟦skis⟧", "skiing", "kayak"], ["⟦bicycle⟧", "cycling", "bisiklet sürme"], ["⟦swimming⟧", "swimming", "yüzme"], ["⟦go_jogging⟧", "jogging", "hafif tempolu koşu"], ["⟦hiking_boots⟧", "hiking", "doğa yürüyüşü"], ["⟦bowling⟧", "bowling", "bowling"]]], ["Sports Words", "Spor Kelimeleri", [["⟦injury⟧", "injury", "sakatlık, yaralanma"], ["⟦sports_bag⟧", "equipment", "ekipman, malzeme"], ["⟦spectator_seats⟧", "spectator", "seyirci"], ["⟦dumbbells⟧", "gym", "spor salonu"], ["", "achievement", "başarı"], ["⟦draw⟧", "draw", "beraberlik"], ["⟦goal⟧", "goal", "gol, kale"], ["⟦scoreboard⟧", "score", "skor, sayı"], ["⟦sports_hall⟧", "indoor", "kapalı alan (salon)"], ["⟦sports_field⟧", "outdoor", "açık hava"], ["⟦healthy_plate⟧", "special diet", "özel diyet"], ["", "keep fit", "formda kalmak"], ["", "opponent", "rakip"], ["⟦coach⟧", "coach", "antrenör"]]], ["How Often?", "Ne Sıklıkla?", [["💯", "always", "her zaman (%100)"], ["🔼", "usually", "genellikle"], ["👍", "often", "sık sık"], ["🔄", "sometimes", "bazen"], ["🔽", "seldom", "nadiren"], ["🚫", "never", "asla (%0)"], ["⟦calendar⟧", "every day", "her gün"], ["②", "twice a week", "haftada iki kez"], ["③", "three times a week", "haftada üç kez"], ["①", "once a month", "ayda bir kez"], ["①", "once", "bir kez"], ["②", "twice", "iki kez"], ["⟦calendar⟧", "daily", "günlük, her gün"], ["⟦calendar⟧", "weekly", "haftalık, haftada bir"]]]];
   function lnShow(i) {
     Array.prototype.forEach.call(document.querySelectorAll('.ln-tab'), function (b, k) { b.classList.toggle('act', k === i); });
     document.getElementById('ln-grid').innerHTML = LN[i][2].map(function (it) {
@@ -289,6 +292,30 @@ function start(){
   }).observe(document.body,{childList:true,subtree:true,characterData:true});
 }
 if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+})();
+</script>
+<script>
+/* konu-secimi */
+var TP_NAMES = ["Sports", "Sports Words", "How Often?"], TP_SEL = TP_NAMES.map(function () { return false; });
+function tpOn(i) { return TP_SEL.indexOf(true) < 0 || !!TP_SEL[i]; }
+function tpDraw() {
+  var none = TP_SEL.indexOf(true) < 0;
+  Array.prototype.forEach.call(document.querySelectorAll('.tp-chip'), function (b) {
+    var i = +b.getAttribute('data-i'); b.classList.toggle('on', i < 0 ? none : TP_SEL[i]);
+  });
+}
+function tpTap(i) { if (i < 0) TP_SEL = TP_NAMES.map(function () { return false; }); else TP_SEL[i] = !TP_SEL[i]; if (TP_SEL.indexOf(false) < 0) TP_SEL = TP_NAMES.map(function () { return false; }); tpDraw(); }
+function tpBack() { document.getElementById('win-screen').style.display = 'none'; document.getElementById('start-screen').style.display = 'flex'; }
+var TP_CAT = {"football": 0, "basketball": 0, "tennis": 0, "volleyball": 0, "boxing": 0, "judo": 0, "skiing": 0, "cycling": 0, "swimming": 0, "jogging": 0, "hiking": 0, "bowling": 0, "badminton": 0, "medal": 1, "trophy": 1, "stadium": 1, "coach": 1, "goal": 1, "score": 1, "injury": 1, "spectator": 1, "equipment": 1, "always": 2, "never": 2, "usually": 2, "sometimes": 2, "draw": 1, "often": 2, "seldom": 2, "once": 2, "twice": 2, "daily": 2, "weekly": 2};
+function tpCounts() { var n = TP_NAMES.map(function () { return 0; }); W.forEach(function (x) { var c = TP_CAT[x[0]]; if (c >= 0) n[c]++; }); return n; }
+(function () {
+  var n = tpCounts(), row = document.getElementById('tp-row');
+  [-1].concat(TP_NAMES.map(function (x, i) { return i; })).forEach(function (i) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'tp-chip'; b.setAttribute('data-i', i);
+    b.textContent = i < 0 ? 'All Topics' : TP_NAMES[i] + (n ? ' (' + n[i] + ')' : '');
+    b.addEventListener('click', function () { tpTap(i); }); row.appendChild(b);
+  });
+  tpDraw();
 })();
 </script>
 </body>

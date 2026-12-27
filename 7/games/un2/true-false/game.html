@@ -77,6 +77,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
 .ln-card .trl { font-weight: 800; font-size: clamp(.8rem, 1.7vw, 1.15rem); color: #0B5C56; }
 </style>
 <style id="mobil-tr-dugme">@media (pointer:coarse){#trbtn{min-height:38px;min-width:44px}}</style>
+<style>#tp-box{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:94vw}#tp-lbl{font-weight:900;font-size:clamp(.9rem,2.2vw,1.4rem);color:#fff;letter-spacing:.06em;text-transform:uppercase}#tp-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.tp-chip{font:inherit;font-weight:900;font-size:clamp(.85rem,2.1vw,1.35rem);padding:6px 16px;border-radius:999px;border:4px solid #0B2F2C;background:#fff;color:#0B2F2C;opacity:.72;cursor:pointer;min-height:44px}.tp-chip.on{background:#FFD23F;opacity:1;box-shadow:0 3px 0 #0B2F2C}#start-screen{overflow-y:auto;justify-content:safe center}@media (max-height:700px){#start-screen .preview{display:none}#start-screen{gap:1vh;padding:8px}#start-screen .title{font-size:min(10vh,3.4rem);line-height:1}#start-screen .subtitle{font-size:min(4vh,1.2rem);margin:0}#start-screen .big-btn{font-size:min(5.5vh,1.6rem);padding:.15em 1.1em}.tp-chip{min-height:38px;padding:3px 12px}#tp-box{gap:3px}}</style>
 </head>
 <body>
 <button id="fs-btn" onclick="toggleFullScreen()" title="Fullscreen / Exit" aria-label="Fullscreen / Exit">
@@ -86,6 +87,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   <h1 class="title">True <br>or False?</h1>
   <p class="subtitle">Read fast. Decide fast!</p>
   <div class="preview">✔ ❌</div>
+  <div id="tp-box"><div id="tp-lbl">Topics</div><div id="tp-row"></div></div>
   <button class="big-btn" onclick="startGame()">Start</button>
   <button class="big-btn ln-btn" onclick="lnOpen()">📖 Learn</button>
 </div>
@@ -93,6 +95,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   <h2 class="win-title" id="win-title">You Win!</h2>
   <p class="win-stats" id="win-stats"></p>
   <button class="big-btn" onclick="startGame()">Play Again</button>
+  <button class="big-btn" onclick="tpBack()">Change Topics</button>
 </div>
 <div id="topbar">
   <div class="stat">Question: <span id="rn">1</span>/12</div>
@@ -118,7 +121,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
 
   function toggleTR() { var off = document.body.classList.toggle('no-tr'); document.getElementById('trbtn').textContent = 'Turkish: ' + (off ? 'Off' : 'On'); }
 
-  var Q = [["A medal is a prize for a winner.", "Madalya, kazanan için bir ödüldür.", true, "", ""], ["A spectator is a person who plays in the match.", "Seyirci, maçta oynayan kişidir.", false, "A spectator is a person who watches the match.", "Seyirci, maçı izleyen kişidir."], ["Table tennis is an indoor sport.", "Masa tenisi kapalı alan sporudur.", true, "", ""], ["Skiing is an indoor sport.", "Kayak kapalı alan sporudur.", false, "Skiing is an outdoor sport.", "Kayak açık hava sporudur."], ["If a match ends 1-1, the score is a draw.", "Maç 1-1 biterse skor beraberliktir.", true, "", ""], ["If a team scores more goals, it loses the match.", "Bir takım daha çok gol atarsa maçı kaybeder.", false, "If a team scores more goals, it wins the match.", "Bir takım daha çok gol atarsa maçı kazanır."], ["“Always” is 100% of the time.", "“Always”, zamanın %100’üdür.", true, "", ""], ["“Never” is every day.", "“Never”, her gündür.", false, "“Never” is 0% of the time.", "“Never”, zamanın %0’ıdır."], ["“Twice a week” is two times in seven days.", "“Twice a week”, yedi günde iki kez demektir.", true, "", ""], ["“Seldom” is very often.", "“Seldom”, çok sık demektir.", false, "“Seldom” is not often.", "“Seldom”, sık değil demektir."], ["An athlete trains to get better.", "Bir atlet daha iyi olmak için antrenman yapar.", true, "", ""], ["Junk food is the best food for athletes.", "Abur cubur, atletler için en iyi yiyecektir.", false, "Healthy food is better for athletes than junk food.", "Sağlıklı yiyecek, atletler için abur cuburdan daha iyidir."], ["Sportspeople can get injuries.", "Sporcular sakatlanabilir.", true, "", ""], ["A coach never helps the team.", "Antrenör takıma hiç yardım etmez.", false, "A coach trains and helps the team.", "Antrenör takımı çalıştırır ve takıma yardım eder."], ["A basketball team has five players on the court.", "Bir basketbol takımının sahada beş oyuncusu vardır.", true, "", ""], ["A tennis player hits the ball with his head.", "Bir tenisçi topa kafasıyla vurur.", false, "A tennis player hits the ball with a racket.", "Bir tenisçi topa raketle vurur."], ["Swimmers train in a pool.", "Yüzücüler havuzda antrenman yapar.", true, "", ""], ["Ice skating is done in the sea.", "Buz pateni denizde yapılır.", false, "Ice skating is done on ice.", "Buz pateni buzun üzerinde yapılır."], ["Cycling is good for your legs.", "Bisiklet sürmek bacaklarınız için iyidir.", true, "", ""], ["In a draw, one team wins.", "Beraberlikte bir takım kazanır.", false, "In a draw, no team wins.", "Beraberlikte hiçbir takım kazanmaz."], ["We use a net in volleyball.", "Voleybolda file kullanırız.", true, "", ""], ["In a race, the last athlete wins.", "Yarışı sonuncu sporcu kazanır.", false, "In a race, the first athlete wins.", "Yarışı birinci gelen sporcu kazanır."], ["A gold medal is for the first place.", "Altın madalya birinci olana verilir.", true, "", ""], ["The Olympic Games are every year.", "Olimpiyat Oyunları her yıl yapılır.", false, "The Olympic Games are every four years.", "Olimpiyat Oyunları dört yılda bir yapılır."]], ROUNDS = 12, TIME = 15000;
+  var Q = [["A medal is a prize for a winner.", "Madalya, kazanan için bir ödüldür.", true, "", ""], ["A spectator is a person who plays in the match.", "Seyirci, maçta oynayan kişidir.", false, "A spectator is a person who watches the match.", "Seyirci, maçı izleyen kişidir."], ["Table tennis is an indoor sport.", "Masa tenisi kapalı alan sporudur.", true, "", ""], ["Skiing is an indoor sport.", "Kayak kapalı alan sporudur.", false, "Skiing is an outdoor sport.", "Kayak açık hava sporudur."], ["If a match ends 1-1, the score is a draw.", "Maç 1-1 biterse skor beraberliktir.", true, "", ""], ["If a team scores more goals, it loses the match.", "Bir takım daha çok gol atarsa maçı kaybeder.", false, "If a team scores more goals, it wins the match.", "Bir takım daha çok gol atarsa maçı kazanır."], ["“Always” is 100% of the time.", "“Always”, zamanın %100’üdür.", true, "", ""], ["“Never” is every day.", "“Never”, her gündür.", false, "“Never” is 0% of the time.", "“Never”, zamanın %0’ıdır."], ["“Twice a week” is two times in seven days.", "“Twice a week”, yedi günde iki kez demektir.", true, "", ""], ["“Seldom” is very often.", "“Seldom”, çok sık demektir.", false, "“Seldom” is not often.", "“Seldom”, sık değil demektir."], ["An athlete trains to get better.", "Bir atlet daha iyi olmak için antrenman yapar.", true, "", ""], ["Junk food is the best food for athletes.", "Abur cubur, atletler için en iyi yiyecektir.", false, "Healthy food is better for athletes than junk food.", "Sağlıklı yiyecek, atletler için abur cuburdan daha iyidir."], ["Sportspeople can get injuries.", "Sporcular sakatlanabilir.", true, "", ""], ["A coach never helps the team.", "Antrenör takıma hiç yardım etmez.", false, "A coach trains and helps the team.", "Antrenör takımı çalıştırır ve takıma yardım eder."], ["A basketball team has five players on the court.", "Bir basketbol takımının sahada beş oyuncusu vardır.", true, "", ""], ["A tennis player hits the ball with his head.", "Bir tenisçi topa kafasıyla vurur.", false, "A tennis player hits the ball with a racket.", "Bir tenisçi topa raketle vurur."], ["Swimmers train in a pool.", "Yüzücüler havuzda antrenman yapar.", true, "", ""], ["Ice skating is done in the sea.", "Buz pateni denizde yapılır.", false, "Ice skating is done on ice.", "Buz pateni buzun üzerinde yapılır."], ["Cycling is good for your legs.", "Bisiklet sürmek bacaklarınız için iyidir.", true, "", ""], ["In a draw, one team wins.", "Beraberlikte bir takım kazanır.", false, "In a draw, no team wins.", "Beraberlikte hiçbir takım kazanmaz."], ["We use a net in volleyball.", "Voleybolda file kullanırız.", true, "", ""], ["In a race, the last athlete wins.", "Yarışı sonuncu sporcu kazanır.", false, "In a race, the first athlete wins.", "Yarışı birinci gelen sporcu kazanır."], ["A gold medal is for the first place.", "Altın madalya birinci olana verilir.", true, "", ""], ["The Olympic Games are every year.", "Olimpiyat Oyunları her yıl yapılır.", false, "The Olympic Games are every four years.", "Olimpiyat Oyunları dört yılda bir yapılır."], ["We play football with a ball.", "Futbolu bir topla oynarız.", true, "", ""], ["We use a racket in swimming.", "Yüzmede raket kullanırız.", false, "We use a racket in tennis.", "Teniste raket kullanırız."], ["“Usually” means “most of the time”.", "“Usually”, “çoğu zaman” demektir.", true, "", ""], ["“Sometimes” means “from time to time”.", "“Sometimes”, “ara sıra” demektir.", true, "", ""], ["“Often” means “many times”.", "“Often”, “birçok kez” demektir.", true, "", ""], ["“Every day” means seven days a week.", "“Every day”, haftanın yedi günü demektir.", true, "", ""], ["“Once a month” means every week.", "“Once a month”, her hafta demektir.", false, "“Once a month” is one time in a month.", "“Once a month”, ayda bir kez demektir."], ["“Three times a week” means three times in a day.", "“Three times a week”, günde üç kez demektir.", false, "“Three times a week” is three times in seven days.", "“Three times a week”, yedi günde üç kez demektir."]], ROUNDS = 12, TIME = 15000;
   var order, qi, score, streak, best, locked, timerOn = true, t0, tid;
 
   function toggleTimer() { timerOn = !timerOn; document.getElementById('tmbtn').textContent = 'Timer: ' + (timerOn ? 'On' : 'Off'); if (!locked) runTimer(); }
@@ -135,7 +138,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   function startGame() {
     document.getElementById('start-screen').style.display = 'none';
     document.getElementById('win-screen').style.display = 'none';
-    order = shuffle(Q.slice()).slice(0, ROUNDS); qi = 0; score = 0; streak = 0; best = 0;
+    order = shuffle(Q.filter(function (x) { return tpOn(x[5]); })).slice(0, ROUNDS); document.getElementById('rn').parentNode.lastChild.textContent = '/' + order.length; qi = 0; score = 0; streak = 0; best = 0;
     document.getElementById('sc').textContent = 0; document.getElementById('sk').textContent = 0;
     showQ();
   }
@@ -246,6 +249,30 @@ function start(){
   }).observe(document.body,{childList:true,subtree:true,characterData:true});
 }
 if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+})();
+</script>
+<script>
+/* konu-secimi */
+var TP_NAMES = ["Sports", "Sports Words", "How Often?"], TP_SEL = TP_NAMES.map(function () { return false; });
+function tpOn(i) { return TP_SEL.indexOf(true) < 0 || !!TP_SEL[i]; }
+function tpDraw() {
+  var none = TP_SEL.indexOf(true) < 0;
+  Array.prototype.forEach.call(document.querySelectorAll('.tp-chip'), function (b) {
+    var i = +b.getAttribute('data-i'); b.classList.toggle('on', i < 0 ? none : TP_SEL[i]);
+  });
+}
+function tpTap(i) { if (i < 0) TP_SEL = TP_NAMES.map(function () { return false; }); else TP_SEL[i] = !TP_SEL[i]; if (TP_SEL.indexOf(false) < 0) TP_SEL = TP_NAMES.map(function () { return false; }); tpDraw(); }
+function tpBack() { document.getElementById('win-screen').style.display = 'none'; document.getElementById('start-screen').style.display = 'flex'; }
+var TF_T = [1, 1, 0, 0, 1, 1, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 0, 2, 2, 2, 2, 2, 2]; Q.forEach(function (x, i) { x[5] = TF_T[i]; });
+function tpCounts() { var n = [0, 0, 0]; Q.forEach(function (x) { n[x[5]]++; }); return n; }
+(function () {
+  var n = tpCounts(), row = document.getElementById('tp-row');
+  [-1].concat(TP_NAMES.map(function (x, i) { return i; })).forEach(function (i) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'tp-chip'; b.setAttribute('data-i', i);
+    b.textContent = i < 0 ? 'All Topics' : TP_NAMES[i] + (n ? ' (' + n[i] + ')' : '');
+    b.addEventListener('click', function () { tpTap(i); }); row.appendChild(b);
+  });
+  tpDraw();
 })();
 </script>
 </body>

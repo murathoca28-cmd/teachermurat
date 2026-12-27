@@ -126,6 +126,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
 .ln-card .trl { font-weight: 800; font-size: clamp(.8rem, 1.7vw, 1.15rem); color: #0B5C56; }
 </style>
 <style id="mobil-tr-dugme">@media (pointer:coarse){#trbtn{min-height:38px;min-width:44px}}</style>
+<style>#tp-box{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:94vw}#tp-lbl{font-weight:900;font-size:clamp(.9rem,2.2vw,1.4rem);color:#fff;letter-spacing:.06em;text-transform:uppercase}#tp-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.tp-chip{font:inherit;font-weight:900;font-size:clamp(.85rem,2.1vw,1.35rem);padding:6px 16px;border-radius:999px;border:4px solid #0B2F2C;background:#fff;color:#0B2F2C;opacity:.72;cursor:pointer;min-height:44px}.tp-chip.on{background:#FFD23F;opacity:1;box-shadow:0 3px 0 #0B2F2C}#start-screen{overflow-y:auto;justify-content:safe center}@media (max-height:700px){#start-screen .preview{display:none}#start-screen{gap:1vh;padding:8px}#start-screen .title{font-size:min(10vh,3.4rem);line-height:1}#start-screen .subtitle{font-size:min(4vh,1.2rem);margin:0}#start-screen .big-btn{font-size:min(5.5vh,1.6rem);padding:.15em 1.1em}.tp-chip{min-height:38px;padding:3px 12px}#tp-box{gap:3px}}</style>
 </head>
 <body>
 <button id="fs-btn" onclick="toggleFullScreen()" title="Fullscreen / Exit" aria-label="Fullscreen / Exit">
@@ -136,6 +137,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   <p class="subtitle">Past events and reasons</p>
   <div class="preview">⟦k_an_dodo⟧ ⟦k_an_stumps⟧ ⟦flag⟧</div>
   <div id="team-row"><span class="tc-lbl">Number of teams<small>Takım sayısı</small></span><button type="button" class="tc-btn" onclick="setTeams(-1)" aria-label="Fewer teams">-</button><span id="tc-val">3</span><button type="button" class="tc-btn" onclick="setTeams(1)" aria-label="More teams">+</button></div>
+  <div id="tp-box"><div id="tp-lbl">Topics</div><div id="tp-row"></div></div>
   <button class="big-btn" onclick="startGame()">Start</button>
   <button class="big-btn ln-btn" onclick="lnOpen()">⟦book⟧ Learn</button>
 </div>
@@ -143,6 +145,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   <h2 class="win-title" id="win-title">You Win!</h2>
   <p class="win-stats" id="win-stats"></p>
   <button class="big-btn" onclick="startGame()">Play Again</button>
+  <button class="big-btn" onclick="tpBack()">Change Topics</button>
 </div>
 <div id="game">
   <div id="lanes"></div>
@@ -194,7 +197,12 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
     { a: "<span class=\"fe\">⟦cheetah⟧</span>", s: "The cheetah ___ very fast.", o: ["ran", "run", "runs"], c: 0, tr: "Çita çok hızlı koştu." },
     { a: "<span class=\"fe\">⟦k_an_teacher⟧</span>", s: "Last week we ___ about wild animals.", o: ["learned", "learn", "learns"], c: 0, tr: "Geçen hafta vahşi hayvanları öğrendik." },
     { a: "<span class=\"fe\">⟦k_an_gate⟧</span>", s: "Roger ___ a poster to protect wildlife.", o: ["prepared", "prepare", "prepares"], c: 0, tr: "Roger vahşi yaşamı korumak için bir poster hazırladı." },
-    { a: "<span class=\"fe\">⟦project_board⟧</span>", s: "Last week we ___ a poster about wildlife.", o: ["made", "make", "makes"], c: 0, tr: "Geçen hafta vahşi yaşam hakkında bir poster yaptık." }
+    { a: "<span class=\"fe\">⟦project_board⟧</span>", s: "Last week we ___ a poster about wildlife.", o: ["made", "make", "makes"], c: 0, tr: "Geçen hafta vahşi yaşam hakkında bir poster yaptık." },
+    { a: "<span class=\"fe\">⟦k_an_panda⟧</span>", s: "___ are some animals endangered? Because people destroy their habitats.", o: ["Why", "Who", "Where"], c: 0, tr: "Bazı hayvanların nesli neden tehlikede? Çünkü insanlar yaşam alanlarını yok ediyor." },
+    { a: "<span class=\"fe\">⟦k_an_tiger_night⟧</span>", s: "Tigers are in danger ___ people hunt them.", o: ["because", "but", "or"], c: 0, tr: "Kaplanlar tehlikede, çünkü insanlar onları avlıyor." },
+    { a: "<span class=\"fe\">⟦k_an_eagle_fly⟧</span>", s: "Why did the eagle fly high? ___ there was a storm.", o: ["Because", "But", "Or"], c: 0, tr: "Kartal neden yüksekten uçtu? Çünkü fırtına vardı." },
+    { a: "<span class=\"fe\">⟦k_an_furcoat⟧</span>", s: "___ did people hunt tigers? Because they wanted their fur.", o: ["Why", "Who", "Where"], c: 0, tr: "İnsanlar kaplanları neden avladı? Çünkü kürklerini istediler." },
+    { a: "<span class=\"fe\">⟦k_an_gate⟧</span>", s: "We should protect animals ___ we share the same world.", o: ["because", "but", "or"], c: 0, tr: "Hayvanları korumalıyız, çünkü aynı dünyayı paylaşıyoruz." }
   ];
   var GOAL = 5, TEAM_COUNT = 3, SKEY = 'g7u4_past_race_settings', TEAMS, COLORS;
   var TEAMS_ALL = ['Team 1', 'Team 2', 'Team 3', 'Team 4'], COLORS_ALL = ['#D62828', '#1F5FBF', '#0A7A2F', '#7B2FA8'];
@@ -212,7 +220,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   function startGame() {
     document.getElementById('start-screen').style.display = 'none';
     document.getElementById('win-screen').style.display = 'none';
-    order = shuffle(Q.slice()); qi = 0; turn = 0; applyTeams(); buildLanes(); steps = TEAMS.map(function () { return 0; }); locked = false;
+    order = shuffle(Q.filter(function (x) { return tpOn(x.tp); })); while (order.length && order.length < 24) order = order.concat(shuffle(order.slice())); qi = 0; turn = 0; applyTeams(); buildLanes(); steps = TEAMS.map(function () { return 0; }); locked = false;
     place(); showQ();
   }
   function LB() { return (innerWidth < 700 && innerHeight > innerWidth) ? 27 : 14; }
@@ -268,7 +276,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
 </div>
 <script>
 (function () {
-  var LN = [["Past Events and Reasons", "Geçmiş Olaylar ve Nedenler", [["⟦k_an_dodo⟧", "became extinct", "nesli tükendi"], ["⟦k_an_furcoat⟧", "hunted animals for their fur", "hayvanları kürkleri için avladı"], ["⟦k_an_stumps⟧", "destroyed their habitats", "yaşam alanlarını yok etti"], ["⟦k_an_polluted⟧", "polluted the environment", "çevreyi kirletti"], ["⟦k_an_tuskpile⟧", "killed elephants for their tusks", "fillerin dişleri için onları öldürdü"], ["⟦penguin⟧", "lost the ability to fly", "uçma yeteneğini kaybetti"]]], ["Actions", "Eylemler", [["⟦k_an_tiger_night⟧", "to hunt", "avlamak"], ["⟦k_an_bird_hide⟧", "to hide", "saklanmak"], ["⟦k_an_deer_eat⟧", "to feed on", "ile beslenmek"], ["⟦k_an_stumps⟧", "to destroy", "yok etmek"], ["⟦k_an_polluted⟧", "to pollute", "kirletmek"], ["⟦k_an_gate⟧", "to protect", "korumak"], ["⟦k_an_vet⟧", "to vaccinate", "aşılamak"], ["⟦k_an_teacher⟧", "to educate", "eğitmek, bilinçlendirmek"]]], ["Describing Animals", "Hayvanları Tanımlama", [["⟦k_an_fang⟧", "poisonous", "zehirli"], ["⟦k_an_dodo⟧", "extinct", "nesli tükenmiş"], ["⟦k_an_panda⟧", "endangered", "nesli tehlike altında"], ["⟦k_an_whale⟧", "enormous", "kocaman, devasa"], ["⟦k_an_cage⟧", "a cage", "kafes"], ["⟦k_an_thermo⟧", "cold-blooded", "soğukkanlı"]]]];
+  var LN = [["Past Events and Reasons", "Geçmiş Olaylar ve Nedenler", [["⟦k_an_dodo⟧", "became extinct", "nesli tükendi"], ["⟦k_an_furcoat⟧", "hunted animals for their fur", "hayvanları kürkleri için avladı"], ["⟦k_an_stumps⟧", "destroyed their habitats", "yaşam alanlarını yok etti"], ["⟦k_an_polluted⟧", "polluted the environment", "çevreyi kirletti"], ["⟦k_an_tuskpile⟧", "killed elephants for their tusks", "fillerin dişleri için onları öldürdü"], ["⟦penguin⟧", "lost the ability to fly", "uçma yeteneğini kaybetti"], ["⟦k_an_dodo⟧", "Why?", "Neden?"], ["⟦k_an_stumps⟧", "because", "çünkü"]]], ["Actions", "Eylemler", [["⟦k_an_tiger_night⟧", "to hunt", "avlamak"], ["⟦k_an_bird_hide⟧", "to hide", "saklanmak"], ["⟦k_an_deer_eat⟧", "to feed on", "ile beslenmek"], ["⟦k_an_stumps⟧", "to destroy", "yok etmek"], ["⟦k_an_polluted⟧", "to pollute", "kirletmek"], ["⟦k_an_gate⟧", "to protect", "korumak"], ["⟦k_an_vet⟧", "to vaccinate", "aşılamak"], ["⟦k_an_teacher⟧", "to educate", "eğitmek, bilinçlendirmek"]]], ["Describing Animals", "Hayvanları Tanımlama", [["⟦k_an_fang⟧", "poisonous", "zehirli"], ["⟦k_an_dodo⟧", "extinct", "nesli tükenmiş"], ["⟦k_an_panda⟧", "endangered", "nesli tehlike altında"], ["⟦k_an_whale⟧", "enormous", "kocaman, devasa"], ["⟦k_an_cage⟧", "a cage", "kafes"], ["⟦k_an_thermo⟧", "cold-blooded", "soğukkanlı"]]]];
   function lnShow(i) {
     Array.prototype.forEach.call(document.querySelectorAll('.ln-tab'), function (b, k) { b.classList.toggle('act', k === i); });
     document.getElementById('ln-grid').innerHTML = LN[i][2].map(function (it) {
@@ -337,6 +345,30 @@ function start(){
   }).observe(document.body,{childList:true,subtree:true,characterData:true});
 }
 if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+})();
+</script>
+<script>
+/* konu-secimi */
+var TP_NAMES = ["Past Verbs", "Why and Because"], TP_SEL = TP_NAMES.map(function () { return false; });
+function tpOn(i) { return TP_SEL.indexOf(true) < 0 || !!TP_SEL[i]; }
+function tpDraw() {
+  var none = TP_SEL.indexOf(true) < 0;
+  Array.prototype.forEach.call(document.querySelectorAll('.tp-chip'), function (b) {
+    var i = +b.getAttribute('data-i'); b.classList.toggle('on', i < 0 ? none : TP_SEL[i]);
+  });
+}
+function tpTap(i) { if (i < 0) TP_SEL = TP_NAMES.map(function () { return false; }); else TP_SEL[i] = !TP_SEL[i]; if (TP_SEL.indexOf(false) < 0) TP_SEL = TP_NAMES.map(function () { return false; }); tpDraw(); }
+function tpBack() { document.getElementById('win-screen').style.display = 'none'; document.getElementById('start-screen').style.display = 'flex'; }
+var PR_T = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1]; Q.forEach(function (x, i) { x.tp = PR_T[i]; });
+function tpCounts() { var n = [0, 0]; Q.forEach(function (x) { n[x.tp]++; }); return n; }
+(function () {
+  var n = tpCounts(), row = document.getElementById('tp-row');
+  [-1].concat(TP_NAMES.map(function (x, i) { return i; })).forEach(function (i) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'tp-chip'; b.setAttribute('data-i', i);
+    b.textContent = i < 0 ? 'All Topics' : TP_NAMES[i] + (n ? ' (' + n[i] + ')' : '');
+    b.addEventListener('click', function () { tpTap(i); }); row.appendChild(b);
+  });
+  tpDraw();
 })();
 </script>
 </body>

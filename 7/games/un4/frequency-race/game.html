@@ -229,7 +229,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   function startGame() {
     document.getElementById('start-screen').style.display = 'none';
     document.getElementById('win-screen').style.display = 'none';
-    order = shuffle(pool()); qi = 0; turn = 0; applyTeams(); buildLanes(); steps = TEAMS.map(function () { return 0; }); locked = false;
+    order = shuffle(pool()); while (order.length && order.length < 24) order = order.concat(shuffle(order.slice())); qi = 0; turn = 0; applyTeams(); buildLanes(); steps = TEAMS.map(function () { return 0; }); locked = false;
     place(); showQ();
   }
   function LB() { return (innerWidth < 700 && innerHeight > innerWidth) ? 27 : 14; }

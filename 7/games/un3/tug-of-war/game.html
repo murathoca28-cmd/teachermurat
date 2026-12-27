@@ -98,6 +98,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
 }
 </style>
 <style id="mobil-tr-dugme">@media (pointer:coarse){#trbtn{min-height:38px;min-width:44px}}</style>
+<style>#tp-box{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:94vw}#tp-lbl{font-weight:900;font-size:clamp(.9rem,2.2vw,1.4rem);color:#fff;letter-spacing:.06em;text-transform:uppercase}#tp-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.tp-chip{font:inherit;font-weight:900;font-size:clamp(.85rem,2.1vw,1.35rem);padding:6px 16px;border-radius:999px;border:4px solid #0B2F2C;background:#fff;color:#0B2F2C;opacity:.72;cursor:pointer;min-height:44px}.tp-chip.on{background:#FFD23F;opacity:1;box-shadow:0 3px 0 #0B2F2C}#start-screen{overflow-y:auto;justify-content:safe center}@media (max-height:700px){#start-screen .preview{display:none}#start-screen{gap:1vh;padding:8px}#start-screen .title{font-size:min(10vh,3.4rem);line-height:1}#start-screen .subtitle{font-size:min(4vh,1.2rem);margin:0}#start-screen .big-btn{font-size:min(5.5vh,1.6rem);padding:.15em 1.1em}.tp-chip{min-height:38px;padding:3px 12px}#tp-box{gap:3px}}</style>
 </head>
 <body>
 <button id="fs-btn" onclick="toggleFullScreen()" title="Fullscreen / Exit" aria-label="Fullscreen / Exit">
@@ -107,6 +108,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   <h1 class="title">Tug of War</h1>
   <p class="subtitle">Answer correctly and pull the flag to your side!</p>
   <div class="preview"><svg class="pv" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="11.5" fill="#E5484D" stroke="#0B3D41" stroke-width="3"/></svg> <svg class="pv" viewBox="0 0 30 40" aria-hidden="true"><path d="M7 3v34" stroke="#0B3D41" stroke-width="3.4" stroke-linecap="round"/><path d="M8.5 4.5h18l-5 7 5 7h-18z" fill="#E5484D" stroke="#0B3D41" stroke-width="2.6" stroke-linejoin="round"/></svg> <svg class="pv" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="11.5" fill="#2F6FDE" stroke="#0B3D41" stroke-width="3"/></svg></div>
+  <div id="tp-box"><div id="tp-lbl">Topics</div><div id="tp-row"></div></div>
   <button class="big-btn" onclick="startGame()">Start</button>
   <button class="big-btn ln-btn" onclick="lnOpen()">📖 Learn</button>
 </div>
@@ -114,6 +116,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   <h2 class="win-title" id="win-title">You Win!</h2>
   <p class="win-stats" id="win-stats"></p>
   <button class="big-btn" onclick="startGame()">Play Again</button>
+  <button class="big-btn" onclick="tpBack()">Change Topics</button>
 </div>
 <div id="topbar">
   <div class="stat">Question: <span id="qn">1</span></div>
@@ -146,11 +149,11 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   function toggleTR() { var off = document.body.classList.toggle('no-tr'); document.getElementById('trbtn').textContent = 'Turkish: ' + (off ? 'Off' : 'On'); }
   function $(id) { return document.getElementById(id); }
 
-  var Q = [["⟦baby_crib⟧", "doğmak", ["be born", "receive a medal", "calendar"]], ["⟦growing_plant⟧", "büyümek", ["grow up", "scientist", "at night"]], ["⟦school_building⟧", "okula gitmek", ["go to school", "biography", "month"]], ["⟦graduation_cap⟧", "mezun olmak", ["graduate", "win an award", "half past six"]], ["⟦moving_truck⟧", "yeni bir şehre taşınmak", ["move to a new city", "discover a star", "midnight"]], ["⟦ring⟧", "nişanlanmak", ["get engaged", "composer", "calendar"]], ["⟦wedding_chapel⟧", "evlenmek", ["get married", "achievement", "at night"]], ["⟦baby_bottle⟧", "çocuk yetiştirmek", ["raise a child", "invent a machine", "month"]], ["⟦beach⟧", "emekli olmak", ["retire", "painter", "half past six"]], ["⟦trophy⟧", "ödül kazanmak", ["win an award", "birthday", "go to school"]], ["⟦gold_medal⟧", "madalya almak", ["receive a medal", "at night", "move to a new city"]], ["⟦light_bulb⟧", "bir makine icat etmek", ["invent a machine", "year", "get married"]], ["⟦telescope⟧", "bir yıldız keşfetmek", ["discover a star", "midnight", "retire"]], ["⟦microscope⟧", "bilim insanı", ["scientist", "in the morning", "be born"]], ["⟦painting_palette⟧", "ressam", ["painter", "month", "go to school"]], ["⟦sheet_music⟧", "besteci", ["composer", "a quarter to four", "move to a new city"]], ["⟦biography_book⟧", "biyografi", ["biography", "calendar", "get married"]], ["⟦brain_spark⟧", "dahi", ["genius", "a long time ago", "retire"]], ["⟦target_arrow⟧", "başarı", ["achievement", "half past six", "be born"]], ["⟦moon⟧", "gece yarısı", ["midnight", "grow up", "invent a machine"]], ["⟦birthday_cake⟧", "doğum günü", ["birthday", "move to a new city", "scientist"]], ["⟦calendar⟧", "takvim", ["calendar", "raise a child", "composer"]], ["⟦sunrise⟧", "sabah", ["in the morning", "be born", "genius"]], ["⟦night_sky⟧", "geceleyin", ["at night", "graduate", "win an award"]], ["⟦ago_clock⟧", "uzun zaman önce", ["a long time ago", "get married", "invent a machine"]], ["⟦weekly_calendar⟧", "ay", ["month", "retire", "scientist"]], ["⟦year_grid⟧", "yıl", ["year", "go to school", "composer"]], ["⟦clk_630⟧", "altı buçuk", ["half past six", "get engaged", "genius"]], ["⟦clk_345⟧", "dörde çeyrek var", ["a quarter to four", "retire", "win an award"]]];
+  var Q = [["⟦baby_crib⟧", "doğmak", ["be born", "receive a medal", "calendar"]], ["⟦growing_plant⟧", "büyümek", ["grow up", "scientist", "at night"]], ["⟦school_building⟧", "okula gitmek", ["go to school", "biography", "month"]], ["⟦graduation_cap⟧", "mezun olmak", ["graduate", "win an award", "half past six"]], ["⟦moving_truck⟧", "yeni bir şehre taşınmak", ["move to a new city", "discover a star", "midnight"]], ["⟦ring⟧", "nişanlanmak", ["get engaged", "composer", "calendar"]], ["⟦wedding_chapel⟧", "evlenmek", ["get married", "achievement", "at night"]], ["⟦baby_bottle⟧", "çocuk yetiştirmek", ["raise a child", "invent a machine", "month"]], ["⟦beach⟧", "emekli olmak", ["retire", "painter", "half past six"]], ["⟦trophy⟧", "ödül kazanmak", ["win an award", "birthday", "go to school"]], ["⟦gold_medal⟧", "madalya almak", ["receive a medal", "at night", "move to a new city"]], ["⟦light_bulb⟧", "bir makine icat etmek", ["invent a machine", "year", "get married"]], ["⟦telescope⟧", "bir yıldız keşfetmek", ["discover a star", "midnight", "retire"]], ["⟦microscope⟧", "bilim insanı", ["scientist", "in the morning", "be born"]], ["⟦painting_palette⟧", "ressam", ["painter", "month", "go to school"]], ["⟦sheet_music⟧", "besteci", ["composer", "a quarter to four", "move to a new city"]], ["⟦biography_book⟧", "biyografi", ["biography", "calendar", "get married"]], ["⟦brain_spark⟧", "dahi", ["genius", "a long time ago", "retire"]], ["⟦target_arrow⟧", "başarı", ["achievement", "half past six", "be born"]], ["⟦moon⟧", "gece yarısı", ["midnight", "grow up", "invent a machine"]], ["⟦birthday_cake⟧", "doğum günü", ["birthday", "move to a new city", "scientist"]], ["⟦calendar⟧", "takvim", ["calendar", "raise a child", "composer"]], ["⟦sunrise⟧", "sabah", ["in the morning", "be born", "genius"]], ["⟦night_sky⟧", "geceleyin", ["at night", "graduate", "win an award"]], ["⟦ago_clock⟧", "uzun zaman önce", ["a long time ago", "get married", "invent a machine"]], ["⟦weekly_calendar⟧", "ay", ["month", "retire", "scientist"]], ["⟦year_grid⟧", "yıl", ["year", "go to school", "composer"]], ["⟦clk_630⟧", "altı buçuk", ["half past six", "get engaged", "genius"]], ["⟦clk_345⟧", "dörde çeyrek var", ["a quarter to four", "retire", "win an award"]], ["⟦house⟧", "kalmak", ["stay", "genius", "midnight"]]];
   var GOAL = 5, COLORS = ['#D62828', '#1F5FBF'], order, qi, turn, pos, pulls, locked;
   function startGame() {
     $('start-screen').style.display = 'none'; $('win-screen').style.display = 'none';
-    order = shuffle(Q.slice()); qi = 0; turn = 0; pos = 0; pulls = [0, 0]; place(); showQ();
+    order = shuffle(Q.filter(function (x) { return tpOn(TP_CAT[x[2][0]]); })); qi = 0; turn = 0; pos = 0; pulls = [0, 0]; place(); showQ();
   }
   function place() { $('mark').style.left = (50 + pos * 8.4) + '%'; }
   function drawScore() {
@@ -267,6 +270,30 @@ function start(){
   }).observe(document.body,{childList:true,subtree:true,characterData:true});
 }
 if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+})();
+</script>
+<script>
+/* konu-secimi */
+var TP_NAMES = ["Life Events", "Career and Success", "Time and Dates"], TP_SEL = TP_NAMES.map(function () { return false; });
+function tpOn(i) { return TP_SEL.indexOf(true) < 0 || !!TP_SEL[i]; }
+function tpDraw() {
+  var none = TP_SEL.indexOf(true) < 0;
+  Array.prototype.forEach.call(document.querySelectorAll('.tp-chip'), function (b) {
+    var i = +b.getAttribute('data-i'); b.classList.toggle('on', i < 0 ? none : TP_SEL[i]);
+  });
+}
+function tpTap(i) { if (i < 0) TP_SEL = TP_NAMES.map(function () { return false; }); else TP_SEL[i] = !TP_SEL[i]; if (TP_SEL.indexOf(false) < 0) TP_SEL = TP_NAMES.map(function () { return false; }); tpDraw(); }
+function tpBack() { document.getElementById('win-screen').style.display = 'none'; document.getElementById('start-screen').style.display = 'flex'; }
+var TP_CAT = {"be born": 0, "grow up": 0, "go to school": 0, "graduate": 0, "move to a new city": 0, "get engaged": 0, "get married": 0, "raise a child": 0, "retire": 0, "win an award": 1, "receive a medal": 1, "invent a machine": 1, "discover a star": 1, "scientist": 1, "painter": 1, "composer": 1, "biography": 1, "genius": 1, "achievement": 1, "midnight": 2, "birthday": 2, "calendar": 2, "in the morning": 2, "at night": 2, "a long time ago": 2, "month": 2, "year": 2, "half past six": 2, "a quarter to four": 2, "stay": 0};
+function tpCounts() { var n = TP_NAMES.map(function () { return 0; }); Q.forEach(function (x) { var c = TP_CAT[x[2][0]]; if (c >= 0) n[c]++; }); return n; }
+(function () {
+  var n = tpCounts(), row = document.getElementById('tp-row');
+  [-1].concat(TP_NAMES.map(function (x, i) { return i; })).forEach(function (i) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'tp-chip'; b.setAttribute('data-i', i);
+    b.textContent = i < 0 ? 'All Topics' : TP_NAMES[i] + (n ? ' (' + n[i] + ')' : '');
+    b.addEventListener('click', function () { tpTap(i); }); row.appendChild(b);
+  });
+  tpDraw();
 })();
 </script>
 </body>
