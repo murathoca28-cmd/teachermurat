@@ -78,6 +78,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
 .ln-card .trl { font-weight: 800; font-size: clamp(.8rem, 1.7vw, 1.15rem); color: #0B5C56; }
 </style>
 <style id="mobil-tr-dugme">@media (pointer:coarse){#trbtn{min-height:38px;min-width:44px}}</style>
+<style>#tp-box{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:94vw}#tp-lbl{font-weight:900;font-size:clamp(.9rem,2.2vw,1.4rem);color:#fff;letter-spacing:.06em;text-transform:uppercase}#tp-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.tp-chip{font:inherit;font-weight:900;font-size:clamp(.85rem,2.1vw,1.35rem);padding:6px 16px;border-radius:999px;border:4px solid #0B2F2C;background:#fff;color:#0B2F2C;opacity:.72;cursor:pointer;min-height:44px}.tp-chip.on{background:#FFD23F;opacity:1;box-shadow:0 3px 0 #0B2F2C}#start-screen{overflow-y:auto;justify-content:safe center}@media (max-height:700px){#start-screen .preview{display:none}#start-screen{gap:1vh;padding:8px}#start-screen .title{font-size:min(10vh,3.4rem);line-height:1}#start-screen .subtitle{font-size:min(4vh,1.2rem);margin:0}#start-screen .big-btn{font-size:min(5.5vh,1.6rem);padding:.15em 1.1em}.tp-chip{min-height:38px;padding:3px 12px}#tp-box{gap:3px}}</style>
 </head>
 <body>
 <button id="fs-btn" onclick="toggleFullScreen()" title="Fullscreen / Exit" aria-label="Fullscreen / Exit">
@@ -87,6 +88,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   <h1 class="title">Word <br>Search</h1>
   <p class="subtitle">Find all the hidden words!</p>
   <div class="preview"><svg class="pv" viewBox="0 0 52 52" aria-hidden="true"><rect x="3" y="3" width="11" height="11" rx="2" fill="#fff" stroke="#0B3D41" stroke-width="2"/><text x="8.5" y="12.0" text-anchor="middle" font-size="8" font-weight="800" fill="#0B3D41" font-family="DejaVu Sans,Arial,sans-serif">W</text><rect x="15" y="3" width="11" height="11" rx="2" fill="#fff" stroke="#0B3D41" stroke-width="2"/><text x="20.5" y="12.0" text-anchor="middle" font-size="8" font-weight="800" fill="#0B3D41" font-family="DejaVu Sans,Arial,sans-serif">O</text><rect x="27" y="3" width="11" height="11" rx="2" fill="#fff" stroke="#0B3D41" stroke-width="2"/><text x="32.5" y="12.0" text-anchor="middle" font-size="8" font-weight="800" fill="#0B3D41" font-family="DejaVu Sans,Arial,sans-serif">R</text><rect x="39" y="3" width="11" height="11" rx="2" fill="#fff" stroke="#0B3D41" stroke-width="2"/><text x="44.5" y="12.0" text-anchor="middle" font-size="8" font-weight="800" fill="#0B3D41" font-family="DejaVu Sans,Arial,sans-serif">D</text><rect x="3" y="15" width="11" height="11" rx="2" fill="#fff" stroke="#0B3D41" stroke-width="2"/><text x="8.5" y="24.0" text-anchor="middle" font-size="8" font-weight="800" fill="#0B3D41" font-family="DejaVu Sans,Arial,sans-serif">Q</text><rect x="15" y="15" width="11" height="11" rx="2" fill="#fff" stroke="#0B3D41" stroke-width="2"/><text x="20.5" y="24.0" text-anchor="middle" font-size="8" font-weight="800" fill="#0B3D41" font-family="DejaVu Sans,Arial,sans-serif">U</text><rect x="27" y="15" width="11" height="11" rx="2" fill="#fff" stroke="#0B3D41" stroke-width="2"/><text x="32.5" y="24.0" text-anchor="middle" font-size="8" font-weight="800" fill="#0B3D41" font-family="DejaVu Sans,Arial,sans-serif">I</text><rect x="39" y="15" width="11" height="11" rx="2" fill="#fff" stroke="#0B3D41" stroke-width="2"/><text x="44.5" y="24.0" text-anchor="middle" font-size="8" font-weight="800" fill="#0B3D41" font-family="DejaVu Sans,Arial,sans-serif">Z</text><rect x="3" y="27" width="11" height="11" rx="2" fill="#fff" stroke="#0B3D41" stroke-width="2"/><text x="8.5" y="36.0" text-anchor="middle" font-size="8" font-weight="800" fill="#0B3D41" font-family="DejaVu Sans,Arial,sans-serif">M</text><rect x="15" y="27" width="11" height="11" rx="2" fill="#fff" stroke="#0B3D41" stroke-width="2"/><text x="20.5" y="36.0" text-anchor="middle" font-size="8" font-weight="800" fill="#0B3D41" font-family="DejaVu Sans,Arial,sans-serif">A</text><rect x="27" y="27" width="11" height="11" rx="2" fill="#fff" stroke="#0B3D41" stroke-width="2"/><text x="32.5" y="36.0" text-anchor="middle" font-size="8" font-weight="800" fill="#0B3D41" font-family="DejaVu Sans,Arial,sans-serif">P</text><rect x="39" y="27" width="11" height="11" rx="2" fill="#fff" stroke="#0B3D41" stroke-width="2"/><text x="44.5" y="36.0" text-anchor="middle" font-size="8" font-weight="800" fill="#0B3D41" font-family="DejaVu Sans,Arial,sans-serif">S</text><rect x="3" y="39" width="11" height="11" rx="2" fill="#fff" stroke="#0B3D41" stroke-width="2"/><text x="8.5" y="48.0" text-anchor="middle" font-size="8" font-weight="800" fill="#0B3D41" font-family="DejaVu Sans,Arial,sans-serif">E</text><rect x="15" y="39" width="11" height="11" rx="2" fill="#fff" stroke="#0B3D41" stroke-width="2"/><text x="20.5" y="48.0" text-anchor="middle" font-size="8" font-weight="800" fill="#0B3D41" font-family="DejaVu Sans,Arial,sans-serif">Y</text><rect x="27" y="39" width="11" height="11" rx="2" fill="#fff" stroke="#0B3D41" stroke-width="2"/><text x="32.5" y="48.0" text-anchor="middle" font-size="8" font-weight="800" fill="#0B3D41" font-family="DejaVu Sans,Arial,sans-serif">E</text><rect x="39" y="39" width="11" height="11" rx="2" fill="#fff" stroke="#0B3D41" stroke-width="2"/><text x="44.5" y="48.0" text-anchor="middle" font-size="8" font-weight="800" fill="#0B3D41" font-family="DejaVu Sans,Arial,sans-serif">A</text><path d="M9 9L45 45" stroke="#F7C531" stroke-width="7" stroke-linecap="round" opacity=".55"/></svg></div>
+  <div id="tp-box"><div id="tp-lbl">Topics</div><div id="tp-row"></div></div>
   <button class="big-btn" onclick="startGame()">Start</button>
   <button class="big-btn ln-btn" onclick="lnOpen()">📖 Learn</button>
 </div>
@@ -94,6 +96,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   <h2 class="win-title" id="win-title">You Win!</h2>
   <p class="win-stats" id="win-stats"></p>
   <button class="big-btn" onclick="startGame()">Play Again</button>
+  <button class="big-btn" onclick="tpBack()">Change Topics</button>
 </div>
 <div id="topbar">
   <div class="stat">Puzzle: <span id="rn">1</span>/3</div>
@@ -126,6 +129,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
     document.getElementById('win-screen').style.display = 'none';
     clearInterval(timer); seconds = 0; document.getElementById('time').textContent = '0:00';
     timer = setInterval(function () { seconds++; document.getElementById('time').textContent = fmt(seconds); }, 1000);
+    PL = PUZZLES.filter(function (x, i) { return tpOn(i); }); document.getElementById('rn').parentNode.lastChild.textContent = '/' + PL.length;
     pi = 0; showPuzzle();
   }
   function build(words) {
@@ -155,7 +159,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
     return { g: g, pl: pl };
   }
   function showPuzzle() {
-    var P = PUZZLES[pi]; found = 0; anchor = null; down = null;
+    var P = PL[pi]; found = 0; anchor = null; down = null;
     document.getElementById('rn').textContent = pi + 1; document.getElementById('fd').textContent = 0;
     document.getElementById('theme').textContent = P[0]; fbParts = null; renderFb(); document.getElementById('next').style.display = 'none';
     var b = build(P[2].map(function (w) { return w[0]; })); grid = b.g; placed = b.pl;
@@ -182,13 +186,13 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   function clearAnchor() { if (anchor !== null) cells[anchor].classList.remove('anchor'); anchor = null; }
   function tryLine(l) {
     var s = l.map(function (i) { return grid[i]; }).join(''), r = s.split('').reverse().join(''), hit = null;
-    PUZZLES[pi][2].forEach(function (w) { if ((w[0] === s || w[0] === r) && !document.getElementById('w-' + w[0]).classList.contains('ok')) hit = w; });
+    PL[pi][2].forEach(function (w) { if ((w[0] === s || w[0] === r) && !document.getElementById('w-' + w[0]).classList.contains('ok')) hit = w; });
     if (hit) {
       l.forEach(function (i) { cells[i].classList.add('found'); });
       document.getElementById('w-' + hit[0]).classList.add('ok'); found++; document.getElementById('fd').textContent = found;
       setFb('✔ ' + hit[0] + ' = ' + hit[2], '');
       if (found === 8) {
-        var nx = document.getElementById('next'); nx.textContent = (pi === PUZZLES.length - 1) ? 'Finish' : 'Next'; nx.style.display = 'inline-block';
+        var nx = document.getElementById('next'); nx.textContent = (pi === PL.length - 1) ? 'Finish' : 'Next'; nx.style.display = 'inline-block';
       }
     }
     show([]);
@@ -211,7 +215,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   });
   function nextPuzzle() {
     pi++;
-    if (pi >= PUZZLES.length) {
+    if (pi >= PL.length) {
       clearInterval(timer);
       document.getElementById('win-title').textContent = 'All Words Found!';
       document.getElementById('win-stats').textContent = 'Time: ' + fmt(seconds);
@@ -295,6 +299,30 @@ function start(){
   }).observe(document.body,{childList:true,subtree:true,characterData:true});
 }
 if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+})();
+</script>
+<script>
+/* konu-secimi */
+var TP_NAMES = ["Hair and Face", "Body and Age", "Personality"], TP_SEL = TP_NAMES.map(function () { return false; });
+function tpOn(i) { return TP_SEL.indexOf(true) < 0 || !!TP_SEL[i]; }
+function tpDraw() {
+  var none = TP_SEL.indexOf(true) < 0;
+  Array.prototype.forEach.call(document.querySelectorAll('.tp-chip'), function (b) {
+    var i = +b.getAttribute('data-i'); b.classList.toggle('on', i < 0 ? none : TP_SEL[i]);
+  });
+}
+function tpTap(i) { if (i < 0) TP_SEL = TP_NAMES.map(function () { return false; }); else TP_SEL[i] = !TP_SEL[i]; if (TP_SEL.indexOf(false) < 0) TP_SEL = TP_NAMES.map(function () { return false; }); tpDraw(); }
+function tpBack() { document.getElementById('win-screen').style.display = 'none'; document.getElementById('start-screen').style.display = 'flex'; }
+function tpCounts() { return null; }
+var PL = PUZZLES;
+(function () {
+  var n = tpCounts(), row = document.getElementById('tp-row');
+  [-1].concat(TP_NAMES.map(function (x, i) { return i; })).forEach(function (i) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'tp-chip'; b.setAttribute('data-i', i);
+    b.textContent = i < 0 ? 'All Topics' : TP_NAMES[i] + (n ? ' (' + n[i] + ')' : '');
+    b.addEventListener('click', function () { tpTap(i); }); row.appendChild(b);
+  });
+  tpDraw();
 })();
 </script>
 </body>

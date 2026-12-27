@@ -150,7 +150,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   function startGame() {
     document.getElementById('start-screen').style.display = 'none';
     document.getElementById('win-screen').style.display = 'none';
-    order = shuffle(W.filter(function (x) { return tpOn(TP_CAT[x[0].toLowerCase()]); })); qi = 0; turn = 0; applyTeams(); steps = TEAMS.map(function () { return 0; });
+    order = shuffle(W.filter(function (x) { return tpOn(TP_CAT[x[0].toLowerCase()]); })); while (order.length && order.length < 20) order = order.concat(shuffle(order.slice())); qi = 0; turn = 0; applyTeams(); steps = TEAMS.map(function () { return 0; });
     place(); showW();
   }
   function place() { for (var t = 0; t < TEAMS.length; t++) document.getElementById('r' + t).style.left = (14 + steps[t] / GOAL * 68) + '%'; }
