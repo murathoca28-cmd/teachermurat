@@ -88,6 +88,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
 .ln-card .trl { font-weight: 800; font-size: clamp(.8rem, 1.7vw, 1.15rem); color: #0B5C56; }
 </style>
 <style id="mobil-tr-dugme">@media (pointer:coarse){#trbtn{min-height:38px;min-width:44px}}</style>
+<style>#tp-box{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:94vw}#tp-lbl{font-weight:900;font-size:clamp(.9rem,2.2vw,1.4rem);color:#fff;letter-spacing:.06em;text-transform:uppercase}#tp-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.tp-chip{font:inherit;font-weight:900;font-size:clamp(.85rem,2.1vw,1.35rem);padding:6px 16px;border-radius:999px;border:4px solid #0B2F2C;background:#fff;color:#0B2F2C;opacity:.72;cursor:pointer;min-height:44px}.tp-chip.on{background:#FFD23F;opacity:1;box-shadow:0 3px 0 #0B2F2C}#start-screen{overflow-y:auto;justify-content:safe center}@media (max-height:700px){#start-screen .preview{display:none}#start-screen{gap:1vh;padding:8px}#start-screen .title{font-size:min(10vh,3.4rem);line-height:1}#start-screen .subtitle{font-size:min(4vh,1.2rem);margin:0}#start-screen .big-btn{font-size:min(5.5vh,1.6rem);padding:.15em 1.1em}.tp-chip{min-height:38px;padding:3px 12px}#tp-box{gap:3px}}</style>
 </head>
 <body>
 <button id="fs-btn" onclick="toggleFullScreen()" title="Fullscreen / Exit" aria-label="Fullscreen / Exit">
@@ -97,6 +98,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   <h1 class="title">Crossword</h1>
   <p class="subtitle">Read the clues. Fill in the words!</p>
   <div class="preview">⟦cw_grid⟧ ⟦pencil⟧</div>
+  <div id="tp-box"><div id="tp-lbl">Topics</div><div id="tp-row"></div></div>
   <button class="big-btn" onclick="startGame()">Start</button>
   <button class="big-btn ln-btn" onclick="lnOpen()">📖 Learn</button>
 </div>
@@ -104,6 +106,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   <h2 class="win-title" id="win-title">Puzzle Solved!</h2>
   <p class="win-stats" id="win-stats"></p>
   <button class="big-btn" id="win-btn" onclick="nextPuzzle()">Next Puzzle</button>
+  <button class="big-btn" onclick="tpBack()">Change Topics</button>
 </div>
 <div id="topbar">
   <button class="restart-btn pbtn" id="pb0" onclick="loadPuzzle(0)">Puzzle 1</button>
@@ -134,8 +137,8 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
 
   var P = [{"title":"Plans","n":10,"entries":[{"w":"BIRTHDAY","r":9,"c":0,"d":0,"num":7,"emoji":"⟦birthday_cake⟧","en":"People say “Happy …” to you on this day.","tr":"Bu günde insanlar sana “… kutlu olsun” der."},{"w":"CONCERT","r":3,"c":3,"d":1,"num":3,"emoji":"⟦microphone⟧","en":"You go there to watch a guitar performance.","tr":"Oraya bir gitar konseri izlemeye gidersin."},{"w":"MUSEUM","r":7,"c":0,"d":0,"num":6,"emoji":"⟦museum⟧","en":"You visit this place to see old things and art.","tr":"Eski eşyaları ve sanatı görmek için burayı ziyaret edersin."},{"w":"PICNIC","r":5,"c":0,"d":0,"num":4,"emoji":"⟦picnic_basket⟧","en":"You take food and drinks and eat in the park.","tr":"Yiyecek ve içecek alıp parkta yersin."},{"w":"PARTY","r":5,"c":7,"d":1,"num":5,"emoji":"⟦party⟧","en":"You invite your friends and guests to this.","tr":"Arkadaşlarını ve misafirlerini buna davet edersin."},{"w":"CINEMA","r":3,"c":3,"d":0,"num":3,"emoji":"⟦cinema⟧","en":"You go there to watch a film.","tr":"Film izlemek için oraya gidersin."},{"w":"CAKE","r":0,"c":6,"d":1,"num":1,"emoji":"⟦cake_slice⟧","en":"It can be chocolate. Cafés often have it.","tr":"Çikolatalı olabilir. Kafelerde çoğunlukla bulunur."},{"w":"PIZZA","r":1,"c":2,"d":0,"num":2,"emoji":"⟦pizza⟧","en":"This hot food comes from Italy.","tr":"Bu sıcak yiyecek İtalya’dan gelir."}]},{"title":"Friendship","n":10,"entries":[{"w":"PROMISE","r":6,"c":0,"d":0,"num":8,"emoji":"⟦handshake⟧","en":"You make this when you say, “I will be there.”","tr":"“Orada olacağım.” dediğinde bunu vermiş olursun."},{"w":"SUPPORT","r":2,"c":2,"d":1,"num":4,"emoji":"⟦support⟧","en":"A good friend does this when you need help.","tr":"İyi bir arkadaş yardıma ihtiyacın olduğunda bunu yapar."},{"w":"TRUST","r":3,"c":5,"d":1,"num":6,"emoji":"⟦key⟧","en":"You feel sure that your friend will never lie to you.","tr":"Arkadaşının sana asla yalan söylemeyeceğinden emin olursun."},{"w":"FRIEND","r":4,"c":4,"d":0,"num":7,"emoji":"⟦k_friends_bench⟧","en":"This person likes you, and you like this person.","tr":"Bu kişi seni sever, sen de bu kişiyi seversin."},{"w":"SECRET","r":0,"c":7,"d":1,"num":2,"emoji":"⟦quiet_shh⟧","en":"You tell this only to your best friend. Nobody else knows it.","tr":"Bunu yalnızca en iyi arkadaşına anlatırsın. Başka kimse bilmez."},{"w":"BUDDY","r":1,"c":9,"d":1,"num":3,"emoji":"⟦best_friends⟧","en":"It is another word for a close friend.","tr":"Yakın arkadaş için kullanılan başka bir sözcüktür."},{"w":"RESPECT","r":3,"c":0,"d":1,"num":5,"emoji":"⟦polite⟧","en":"This means you care about your friends’ opinions.","tr":"Arkadaşlarının fikirlerine önem verdiğini gösterir."},{"w":"HONEST","r":0,"c":3,"d":0,"num":1,"emoji":"⟦honest⟧","en":"This person never tells lies.","tr":"Bu kişi asla yalan söylemez."}]},{"title":"Reasons","n":10,"entries":[{"w":"HOMEWORK","r":3,"c":2,"d":0,"num":5,"emoji":"⟦homework⟧","en":"Teachers give it, and you do it at home.","tr":"Öğretmenler verir, sen de evde yaparsın."},{"w":"REASON","r":2,"c":5,"d":1,"num":4,"emoji":"⟦light_bulb⟧","en":"You answer the question “Why?” with this.","tr":"“Neden?” sorusuna bununla cevap verirsin."},{"w":"SORRY","r":0,"c":8,"d":1,"num":2,"emoji":"⟦f_sad⟧","en":"You say this word when you apologize.","tr":"Özür dilediğinde bu sözcüğü söylersin."},{"w":"DENTIST","r":5,"c":0,"d":0,"num":6,"emoji":"⟦tooth⟧","en":"You visit this doctor when your tooth hurts.","tr":"Dişin ağrıdığında bu doktora gidersin."},{"w":"INVITE","r":7,"c":4,"d":0,"num":8,"emoji":"⟦letter_envelope⟧","en":"You ask a friend to come to your party.","tr":"Bir arkadaşından partine gelmesini istersin."},{"w":"EXCUSE","r":0,"c":4,"d":0,"num":1,"emoji":"⟦raise_hand⟧","en":"It is the reason you give for not doing something.","tr":"Bir şeyi yapmamak için verdiğin nedendir."},{"w":"SICK","r":6,"c":7,"d":1,"num":7,"emoji":"⟦f_sick⟧","en":"You feel bad, and you want to stay in bed.","tr":"Kendini kötü hissedersin ve yataktan çıkmak istemezsin."},{"w":"GRANDMA","r":1,"c":0,"d":1,"num":3,"emoji":"⟦grandma⟧","en":"She is your mother’s or father’s mother.","tr":"O, annenin ya da babanın annesidir."}]}];
   var cur = 0, N, cells, val, selE, selR, selC, solved = [false, false, false], hints = 0, fbt;
-  function startGame() { document.getElementById('start-screen').style.display = 'none'; document.getElementById('win-screen').style.display = 'none'; loadPuzzle(0); }
-  function nextPuzzle() { document.getElementById('win-screen').style.display = 'none'; loadPuzzle((cur + 1) % P.length); }
+  function startGame() { document.getElementById('start-screen').style.display = 'none'; document.getElementById('win-screen').style.display = 'none'; var L = tpList(); [0, 1, 2].forEach(function (k) { document.getElementById('pb' + k).style.display = L.indexOf(k) < 0 ? 'none' : ''; }); loadPuzzle(L[0]); }
+  function nextPuzzle() { document.getElementById('win-screen').style.display = 'none'; var L = tpList(); loadPuzzle(L[(L.indexOf(cur) + 1) % L.length]); }
   function setFb(t) { document.getElementById('fb').textContent = t; clearTimeout(fbt); if (t) fbt = setTimeout(function () { document.getElementById('fb').textContent = ''; }, 3500); }
 
   function loadPuzzle(i) {
@@ -240,7 +243,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
     solved[cur] = true;
     document.getElementById('win-title').textContent = 'Puzzle Solved!';
     document.getElementById('win-stats').textContent = P[cur].title + ' | Hints used: ' + hints;
-    document.getElementById('win-btn').textContent = (cur === P.length - 1) ? 'Play Again' : 'Next Puzzle';
+    document.getElementById('win-btn').textContent = (cur === tpList()[tpList().length - 1]) ? 'Play Again' : 'Next Puzzle';
     setTimeout(function () { document.getElementById('win-screen').style.display = 'flex'; }, 700);
   }
   (function buildKb() {
@@ -333,6 +336,30 @@ function start(){
   }).observe(document.body,{childList:true,subtree:true,characterData:true});
 }
 if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+})();
+</script>
+<script>
+/* konu-secimi */
+var TP_NAMES = ["Plans and Invitations", "Friendship", "Reasons and Excuses"], TP_SEL = TP_NAMES.map(function () { return false; });
+function tpOn(i) { return TP_SEL.indexOf(true) < 0 || !!TP_SEL[i]; }
+function tpDraw() {
+  var none = TP_SEL.indexOf(true) < 0;
+  Array.prototype.forEach.call(document.querySelectorAll('.tp-chip'), function (b) {
+    var i = +b.getAttribute('data-i'); b.classList.toggle('on', i < 0 ? none : TP_SEL[i]);
+  });
+}
+function tpTap(i) { if (i < 0) TP_SEL = TP_NAMES.map(function () { return false; }); else TP_SEL[i] = !TP_SEL[i]; if (TP_SEL.indexOf(false) < 0) TP_SEL = TP_NAMES.map(function () { return false; }); tpDraw(); }
+function tpBack() { document.getElementById('win-screen').style.display = 'none'; document.getElementById('start-screen').style.display = 'flex'; }
+function tpCounts() { return null; }
+function tpList() { return [0, 1, 2].filter(tpOn); }
+(function () {
+  var n = tpCounts(), row = document.getElementById('tp-row');
+  [-1].concat(TP_NAMES.map(function (x, i) { return i; })).forEach(function (i) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'tp-chip'; b.setAttribute('data-i', i);
+    b.textContent = i < 0 ? 'All Topics' : TP_NAMES[i] + (n ? ' (' + n[i] + ')' : '');
+    b.addEventListener('click', function () { tpTap(i); }); row.appendChild(b);
+  });
+  tpDraw();
 })();
 </script>
 </body>

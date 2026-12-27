@@ -75,6 +75,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
 .ln-card .trl { font-weight: 800; font-size: clamp(.8rem, 1.7vw, 1.15rem); color: #0B5C56; }
 </style>
 <style id="mobil-tr-dugme">@media (pointer:coarse){#trbtn{min-height:38px;min-width:44px}}</style>
+<style>#tp-box{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:94vw}#tp-lbl{font-weight:900;font-size:clamp(.9rem,2.2vw,1.4rem);color:#fff;letter-spacing:.06em;text-transform:uppercase}#tp-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.tp-chip{font:inherit;font-weight:900;font-size:clamp(.85rem,2.1vw,1.35rem);padding:6px 16px;border-radius:999px;border:4px solid #0B2F2C;background:#fff;color:#0B2F2C;opacity:.72;cursor:pointer;min-height:44px}.tp-chip.on{background:#FFD23F;opacity:1;box-shadow:0 3px 0 #0B2F2C}#start-screen{overflow-y:auto;justify-content:safe center}@media (max-height:700px){#start-screen .preview{display:none}#start-screen{gap:1vh;padding:8px}#start-screen .title{font-size:min(10vh,3.4rem);line-height:1}#start-screen .subtitle{font-size:min(4vh,1.2rem);margin:0}#start-screen .big-btn{font-size:min(5.5vh,1.6rem);padding:.15em 1.1em}.tp-chip{min-height:38px;padding:3px 12px}#tp-box{gap:3px}}</style>
 </head>
 <body>
 <button id="fs-btn" onclick="toggleFullScreen()" title="Fullscreen / Exit" aria-label="Fullscreen / Exit">
@@ -84,6 +85,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   <h1 class="title">Bingo</h1>
   <p class="subtitle">Listen to the clue. Find the picture!</p>
   <div class="preview">⟦guitar⟧ ⟦hiking_boots⟧ ⟦cinema⟧ ⟦shopping_bag⟧</div>
+  <div id="tp-box"><div id="tp-lbl">Topics</div><div id="tp-row"></div></div>
   <button class="big-btn" onclick="startGame()">Start</button>
   <button class="big-btn ln-btn" onclick="lnOpen()">📖 Learn</button>
 </div>
@@ -91,6 +93,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   <h2 class="win-title" id="win-title">You Win!</h2>
   <p class="win-stats" id="win-stats"></p>
   <button class="big-btn" onclick="startGame()">Play Again</button>
+  <button class="big-btn" onclick="tpBack()">Change Topics</button>
 </div>
 <div id="topbar">
   <div class="stat">Found: <span id="fo">0</span>/16</div>
@@ -119,15 +122,23 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
 
   var POOL = [["hiking","⟦hiking_boots⟧","hiking","doğa yürüyüşü","You walk in nature in good weather.","Güzel havada doğada yürürsün."],["camping","⟦tent⟧","camping","kamp yapma","You spend the night in nature, not at home.","Geceyi evde değil, doğada geçirirsin."],["fishing","⟦fishing_rod⟧","fishing","balık tutma","You do this near a river to catch fish.","Balık yakalamak için bunu bir nehrin yanında yaparsın."],["shopping","⟦shopping_bag⟧","shopping","alışveriş","You buy clothes and other things.","Kıyafet ve başka şeyler satın alırsın."],["cinema","⟦cinema⟧","cinema","sinema","You watch films here.","Burada film izlersin."],["concert","⟦spotlight_mic⟧","concert","konser","A band plays music for many people here.","Burada bir grup birçok insan için müzik çalar."],["reading","⟦reading_books⟧","reading","kitap okuma","You do this with a book in your hands.","Bunu elinde bir kitapla yaparsın."],["gaming","⟦game_controller⟧","online games","çevrimiçi oyunlar","You play these on a computer with your friends.","Bunları bilgisayarda arkadaşlarınla oynarsın."],["guitar","⟦guitar⟧","guitar","gitar","A guitarist plays this.","Bunu bir gitarist çalar."],["piano","⟦piano⟧","piano","piyano","It has black and white keys.","Siyah ve beyaz tuşları vardır."],["violin","⟦violin_bow⟧","violin","keman","You can see many of these in a symphony orchestra.","Bir senfoni orkestrasında bunlardan çok görebilirsin."],["drums","⟦drum⟧","drums","davul","A drummer plays these.","Bunları bir davulcu çalar."],["headphones","⟦headphones⟧","headphones","kulaklık","You wear them to listen to music.","Müzik dinlemek için onları takarsın."],["blog","⟦technology_laptop⟧","blog","blog","You write this on the Internet, and people read it.","Bunu internette yazarsın, insanlar da okur."],["dancing","⟦dancing⟧","dancing","dans etme","People love doing this to hip-hop music.","İnsanlar hip-hop müziğiyle bunu yapmaya bayılır."],["chess","⟦chess_board⟧","chess","satranç","Two people play this game at a table.","İki kişi bu oyunu bir masada oynar."],["cycling","⟦bicycle⟧","cycling","bisiklet sürme","You do this on a bike.","Bunu bir bisikletin üstünde yaparsın."],["swimming","⟦swimming⟧","swimming","yüzme","You do this in the water.","Bunu suda yaparsın."],["jazz","⟦treble_clef⟧","jazz","caz","This is a type of music, like rock or pop.","Rock ya da pop gibi bir müzik türüdür."],["message","⟦k_comm_text_message⟧","message","mesaj","You send this to a friend.","Bunu bir arkadaşına gönderirsin."],["documentary","⟦movie_camera⟧","documentary","belgesel","It is an educative film or TV programme.","Öğretici bir film ya da televizyon programıdır."],["ticket","⟦ticket⟧","ticket","bilet","You need this to go to a concert or the cinema.","Konsere ya da sinemaya gitmek için buna ihtiyacın var."],["basketball","⟦basketball⟧","basketball","basketbol","This is a team sport. You can play it in the gym.","Bu bir takım sporudur. Spor salonunda oynayabilirsin."],["family","⟦family⟧","family time","aile zamanı","You spend time with your mother, father and sister.","Annen, baban ve kız kardeşinle zaman geçirirsin."]];
   var board, marked, calls, mistakes, found, over, LINES = [];
-  for (var i = 0; i < 4; i++) { LINES.push([0,1,2,3].map(function (k) { return i*4+k; })); LINES.push([0,1,2,3].map(function (k) { return k*4+i; })); }
-  LINES.push([0,5,10,15]); LINES.push([3,6,9,12]);
+  var SIDE = 4;
+  function setLines() {
+    LINES = []; var d1 = [], d2 = [];
+    for (var i = 0; i < SIDE; i++) { var r = [], c = []; for (var k = 0; k < SIDE; k++) { r.push(i * SIDE + k); c.push(k * SIDE + i); } LINES.push(r, c); d1.push(i * SIDE + i); d2.push(i * SIDE + SIDE - 1 - i); }
+    LINES.push(d1, d2);
+    var bd = document.getElementById('board'); bd.style.gridTemplateColumns = bd.style.gridTemplateRows = 'repeat(' + SIDE + ', minmax(0, 1fr))';
+    document.getElementById('fo').parentNode.lastChild.textContent = '/' + SIDE * SIDE;
+  }
+  
 
   function startGame() {
     document.getElementById('start-screen').style.display = 'none';
     document.getElementById('win-screen').style.display = 'none';
-    var pick = shuffle(POOL.slice()).slice(0, 16);
+    var all = POOL.filter(function (x) { return tpOn(TP_CAT[x[0].toLowerCase()]); }); SIDE = all.length >= 16 ? 4 : 3; setLines();
+    var pick = shuffle(all).slice(0, SIDE * SIDE);
     board = shuffle(pick.slice()); calls = shuffle(pick.slice());
-    marked = []; for (var i = 0; i < 16; i++) marked.push(false);
+    marked = []; for (var i = 0; i < SIDE * SIDE; i++) marked.push(false);
     mistakes = 0; found = 0; over = false;
     document.getElementById('mi').textContent = 0; document.getElementById('fo').textContent = 0;
     var b = document.getElementById('board'); b.innerHTML = '';
@@ -243,6 +254,30 @@ function start(){
   }).observe(document.body,{childList:true,subtree:true,characterData:true});
 }
 if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+})();
+</script>
+<script>
+/* konu-secimi */
+var TP_NAMES = ["Activities", "Music and Things"], TP_SEL = TP_NAMES.map(function () { return false; });
+function tpOn(i) { return TP_SEL.indexOf(true) < 0 || !!TP_SEL[i]; }
+function tpDraw() {
+  var none = TP_SEL.indexOf(true) < 0;
+  Array.prototype.forEach.call(document.querySelectorAll('.tp-chip'), function (b) {
+    var i = +b.getAttribute('data-i'); b.classList.toggle('on', i < 0 ? none : TP_SEL[i]);
+  });
+}
+function tpTap(i) { if (i < 0) TP_SEL = TP_NAMES.map(function () { return false; }); else TP_SEL[i] = !TP_SEL[i]; if (TP_SEL.indexOf(false) < 0) TP_SEL = TP_NAMES.map(function () { return false; }); tpDraw(); }
+function tpBack() { document.getElementById('win-screen').style.display = 'none'; document.getElementById('start-screen').style.display = 'flex'; }
+var TP_CAT = {"hiking": 0, "camping": 0, "fishing": 0, "shopping": 0, "cinema": 0, "concert": 1, "reading": 0, "gaming": 0, "guitar": 1, "piano": 1, "violin": 1, "drums": 1, "headphones": 1, "blog": 1, "dancing": 0, "chess": 0, "cycling": 0, "swimming": 0, "jazz": 1, "message": 1, "documentary": 1, "ticket": 1, "basketball": 0, "family": 0};
+function tpCounts() { var n = TP_NAMES.map(function () { return 0; }); POOL.forEach(function (x) { var c = TP_CAT[x[0]]; if (c >= 0) n[c]++; }); return n; }
+(function () {
+  var n = tpCounts(), row = document.getElementById('tp-row');
+  [-1].concat(TP_NAMES.map(function (x, i) { return i; })).forEach(function (i) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'tp-chip'; b.setAttribute('data-i', i);
+    b.textContent = i < 0 ? 'All Topics' : TP_NAMES[i] + (n ? ' (' + n[i] + ')' : '');
+    b.addEventListener('click', function () { tpTap(i); }); row.appendChild(b);
+  });
+  tpDraw();
 })();
 </script>
 </body>

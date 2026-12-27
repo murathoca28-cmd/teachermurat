@@ -88,6 +88,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
 .ln-card .trl { font-weight: 800; font-size: clamp(.8rem, 1.7vw, 1.15rem); color: #0B5C56; }
 </style>
 <style id="mobil-tr-dugme">@media (pointer:coarse){#trbtn{min-height:38px;min-width:44px}}</style>
+<style>#tp-box{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:94vw}#tp-lbl{font-weight:900;font-size:clamp(.9rem,2.2vw,1.4rem);color:#fff;letter-spacing:.06em;text-transform:uppercase}#tp-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.tp-chip{font:inherit;font-weight:900;font-size:clamp(.85rem,2.1vw,1.35rem);padding:6px 16px;border-radius:999px;border:4px solid #0B2F2C;background:#fff;color:#0B2F2C;opacity:.72;cursor:pointer;min-height:44px}.tp-chip.on{background:#FFD23F;opacity:1;box-shadow:0 3px 0 #0B2F2C}#start-screen{overflow-y:auto;justify-content:safe center}@media (max-height:700px){#start-screen .preview{display:none}#start-screen{gap:1vh;padding:8px}#start-screen .title{font-size:min(10vh,3.4rem);line-height:1}#start-screen .subtitle{font-size:min(4vh,1.2rem);margin:0}#start-screen .big-btn{font-size:min(5.5vh,1.6rem);padding:.15em 1.1em}.tp-chip{min-height:38px;padding:3px 12px}#tp-box{gap:3px}}</style>
 </head>
 <body>
 <button id="fs-btn" onclick="toggleFullScreen()" title="Fullscreen / Exit" aria-label="Fullscreen / Exit">
@@ -97,6 +98,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   <h1 class="title">Crossword</h1>
   <p class="subtitle">Read the clues. Fill in the words!</p>
   <div class="preview">⟦cw_grid⟧ ⟦pencil⟧</div>
+  <div id="tp-box"><div id="tp-lbl">Topics</div><div id="tp-row"></div></div>
   <button class="big-btn" onclick="startGame()">Start</button>
   <button class="big-btn ln-btn" onclick="lnOpen()">📖 Learn</button>
 </div>
@@ -104,6 +106,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
   <h2 class="win-title" id="win-title">Puzzle Solved!</h2>
   <p class="win-stats" id="win-stats"></p>
   <button class="big-btn" id="win-btn" onclick="nextPuzzle()">Next Puzzle</button>
+  <button class="big-btn" onclick="tpBack()">Change Topics</button>
 </div>
 <div id="topbar">
   <button class="restart-btn pbtn" id="pb0" onclick="loadPuzzle(0)">Puzzle 1</button>
@@ -134,8 +137,8 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
 
   var P = [{"title":"Free Time","n":11,"entries":[{"w":"SHOPPING","r":8,"c":2,"d":0,"num":6,"emoji":"⟦shopping_bag⟧","en":"You go to shops and buy clothes in this activity.","tr":"Bu etkinlikte mağazalara gider ve kıyafet alırsın."},{"w":"FISHING","r":4,"c":7,"d":1,"num":4,"emoji":"⟦fishing_rod⟧","en":"You do this near a river to catch fish.","tr":"Balık yakalamak için bunu bir nehrin yanında yaparsın."},{"w":"HIKING","r":10,"c":2,"d":0,"num":7,"emoji":"⟦hiking_boots⟧","en":"You walk in nature in good weather.","tr":"Güzel havada doğada yürürsün."},{"w":"READING","r":5,"c":3,"d":0,"num":5,"emoji":"⟦reading_books⟧","en":"You do this with a book or a newspaper.","tr":"Bunu bir kitapla ya da gazeteyle yaparsın."},{"w":"CINEMA","r":0,"c":5,"d":1,"num":2,"emoji":"⟦cinema⟧","en":"You watch films here.","tr":"Burada film izlersin."},{"w":"CYCLING","r":2,"c":0,"d":0,"num":3,"emoji":"⟦bicycle⟧","en":"You do this on a bike.","tr":"Bunu bir bisikletin üstünde yaparsın."},{"w":"DANCING","r":0,"c":2,"d":0,"num":1,"emoji":"⟦dancing⟧","en":"People love doing this to hip-hop music.","tr":"İnsanlar hip-hop müziğiyle bunu yapmaya bayılır."},{"w":"CAMPING","r":2,"c":0,"d":1,"num":3,"emoji":"⟦tent⟧","en":"You spend the night in nature, not at home.","tr":"Geceyi evde değil, doğada geçirirsin."}]},{"title":"Music","n":10,"entries":[{"w":"CONCERT","r":9,"c":0,"d":0,"num":8,"emoji":"⟦spotlight_mic⟧","en":"Many people go to this event to listen to a band.","tr":"Birçok insan bir grubu dinlemek için bu etkinliğe gider."},{"w":"GUITAR","r":4,"c":5,"d":1,"num":5,"emoji":"⟦guitar⟧","en":"A guitarist plays it.","tr":"Onu bir gitarist çalar."},{"w":"PIANO","r":5,"c":1,"d":1,"num":6,"emoji":"⟦piano⟧","en":"It has black and white keys.","tr":"Siyah ve beyaz tuşları vardır."},{"w":"SINGER","r":4,"c":2,"d":0,"num":4,"emoji":"⟦microphone⟧","en":"This person sings songs.","tr":"Bu kişi şarkı söyler."},{"w":"JAZZ","r":7,"c":0,"d":0,"num":7,"emoji":"⟦treble_clef⟧","en":"This is a type of music, like rock or pop.","tr":"Rock ya da pop gibi bir müzik türüdür."},{"w":"VIOLIN","r":0,"c":3,"d":1,"num":1,"emoji":"⟦violin_bow⟧","en":"You can see many of these in a symphony orchestra.","tr":"Bir senfoni orkestrasında bunlardan çok görebilirsin."},{"w":"DRUMS","r":3,"c":7,"d":1,"num":3,"emoji":"⟦drum⟧","en":"A drummer plays these.","tr":"Bunları bir davulcu çalar."},{"w":"ROCK","r":2,"c":2,"d":0,"num":2,"emoji":"⟦rock_hand⟧","en":"This type of music often has loud guitars.","tr":"Bu müzik türünde çoğunlukla yüksek sesli gitarlar olur."}]},{"title":"Opinions","n":11,"entries":[{"w":"RELAXING","r":8,"c":0,"d":0,"num":7,"emoji":"⟦f_relaxed⟧","en":"It helps you rest and feel comfortable.","tr":"Dinlenmeni ve rahat hissetmeni sağlar."},{"w":"AMAZING","r":2,"c":7,"d":1,"num":3,"emoji":"⟦f_surprised⟧","en":"It means “fantastic”.","tr":"“Harika” anlamına gelir."},{"w":"TERRIFIC","r":6,"c":1,"d":0,"num":6,"emoji":"⟦sparkles⟧","en":"It means “very good”.","tr":"“Çok iyi” anlamına gelir."},{"w":"AWESOME","r":0,"c":2,"d":1,"num":1,"emoji":"⟦f_excited⟧","en":"It is really great!","tr":"Gerçekten harikadır!"},{"w":"LOUD","r":4,"c":1,"d":0,"num":4,"emoji":"⟦speaker⟧","en":"Heavy metal music is often very …","tr":"Heavy metal müziği çoğunlukla çok …"},{"w":"TIRING","r":5,"c":5,"d":1,"num":5,"emoji":"⟦f_tired⟧","en":"A lot of exercise can be this. You want to rest after it.","tr":"Çok egzersiz böyle olabilir. Sonrasında dinlenmek istersin."},{"w":"TRENDY","r":2,"c":0,"d":0,"num":2,"emoji":"⟦fire⟧","en":"Many people like this fashion now.","tr":"Şu anda birçok insan bu modayı sever."},{"w":"BORING","r":10,"c":0,"d":0,"num":8,"emoji":"⟦f_bored⟧","en":"It is not fun. You do not enjoy it.","tr":"Eğlenceli değildir. Ondan keyif almazsın."}]}];
   var cur = 0, N, cells, val, selE, selR, selC, solved = [false, false, false], hints = 0, fbt;
-  function startGame() { document.getElementById('start-screen').style.display = 'none'; document.getElementById('win-screen').style.display = 'none'; loadPuzzle(0); }
-  function nextPuzzle() { document.getElementById('win-screen').style.display = 'none'; loadPuzzle((cur + 1) % P.length); }
+  function startGame() { document.getElementById('start-screen').style.display = 'none'; document.getElementById('win-screen').style.display = 'none'; var L = tpList(); [0, 1, 2].forEach(function (k) { document.getElementById('pb' + k).style.display = L.indexOf(k) < 0 ? 'none' : ''; }); loadPuzzle(L[0]); }
+  function nextPuzzle() { document.getElementById('win-screen').style.display = 'none'; var L = tpList(); loadPuzzle(L[(L.indexOf(cur) + 1) % L.length]); }
   function setFb(t) { document.getElementById('fb').textContent = t; clearTimeout(fbt); if (t) fbt = setTimeout(function () { document.getElementById('fb').textContent = ''; }, 3500); }
 
   function loadPuzzle(i) {
@@ -240,7 +243,7 @@ img.ei{height:1.12em;width:auto;vertical-align:-.2em;display:inline-block;object
     solved[cur] = true;
     document.getElementById('win-title').textContent = 'Puzzle Solved!';
     document.getElementById('win-stats').textContent = P[cur].title + ' | Hints used: ' + hints;
-    document.getElementById('win-btn').textContent = (cur === P.length - 1) ? 'Play Again' : 'Next Puzzle';
+    document.getElementById('win-btn').textContent = (cur === tpList()[tpList().length - 1]) ? 'Play Again' : 'Next Puzzle';
     setTimeout(function () { document.getElementById('win-screen').style.display = 'flex'; }, 700);
   }
   (function buildKb() {
@@ -333,6 +336,30 @@ function start(){
   }).observe(document.body,{childList:true,subtree:true,characterData:true});
 }
 if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+})();
+</script>
+<script>
+/* konu-secimi */
+var TP_NAMES = ["Free Time", "Music", "Opinions"], TP_SEL = TP_NAMES.map(function () { return false; });
+function tpOn(i) { return TP_SEL.indexOf(true) < 0 || !!TP_SEL[i]; }
+function tpDraw() {
+  var none = TP_SEL.indexOf(true) < 0;
+  Array.prototype.forEach.call(document.querySelectorAll('.tp-chip'), function (b) {
+    var i = +b.getAttribute('data-i'); b.classList.toggle('on', i < 0 ? none : TP_SEL[i]);
+  });
+}
+function tpTap(i) { if (i < 0) TP_SEL = TP_NAMES.map(function () { return false; }); else TP_SEL[i] = !TP_SEL[i]; if (TP_SEL.indexOf(false) < 0) TP_SEL = TP_NAMES.map(function () { return false; }); tpDraw(); }
+function tpBack() { document.getElementById('win-screen').style.display = 'none'; document.getElementById('start-screen').style.display = 'flex'; }
+function tpCounts() { return null; }
+function tpList() { return [0, 1, 2].filter(tpOn); }
+(function () {
+  var n = tpCounts(), row = document.getElementById('tp-row');
+  [-1].concat(TP_NAMES.map(function (x, i) { return i; })).forEach(function (i) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'tp-chip'; b.setAttribute('data-i', i);
+    b.textContent = i < 0 ? 'All Topics' : TP_NAMES[i] + (n ? ' (' + n[i] + ')' : '');
+    b.addEventListener('click', function () { tpTap(i); }); row.appendChild(b);
+  });
+  tpDraw();
 })();
 </script>
 </body>
